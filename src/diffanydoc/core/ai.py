@@ -99,6 +99,39 @@ MODEL_PRESETS: dict[str, dict[str, Any]] = {
             "qwen2.5-1.5b-instruct-q4_k_m.gguf"
         ),
     },
+    "smollm2-1.7b": {
+        "id": "smollm2-1.7b",
+        "name": "SmolLM2-1.7B-Instruct (Q4_K_M · Reasoning · ~1.0 GB)",
+        "filename": "SmolLM2-1.7B-Instruct-Q4_K_M.gguf",
+        "size_mb": 1007,
+        "license": "Apache-2.0",
+        "url": (
+            "https://huggingface.co/bartowski/SmolLM2-1.7B-Instruct-GGUF/resolve/main/"
+            "SmolLM2-1.7B-Instruct-Q4_K_M.gguf"
+        ),
+    },
+    "qwen3-1.7b": {
+        "id": "qwen3-1.7b",
+        "name": "Qwen3-1.7B (Q4_K_M · Next-Gen Balanced · ~1.05 GB)",
+        "filename": "Qwen3-1.7B-Q4_K_M.gguf",
+        "size_mb": 1056,
+        "license": "Apache-2.0",
+        "url": (
+            "https://huggingface.co/unsloth/Qwen3-1.7B-GGUF/resolve/main/"
+            "Qwen3-1.7B-Q4_K_M.gguf"
+        ),
+    },
+    "qwen3-4b": {
+        "id": "qwen3-4b",
+        "name": "Qwen3-4B (Q4_K_M · High Accuracy · ~2.4 GB)",
+        "filename": "Qwen3-4B-Q4_K_M.gguf",
+        "size_mb": 2382,
+        "license": "Apache-2.0",
+        "url": (
+            "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/"
+            "Qwen3-4B-Q4_K_M.gguf"
+        ),
+    },
 }
 
 #: Mozilla Builders llamafile release binary (Apache-2.0, runs on Win/Linux/macOS).
