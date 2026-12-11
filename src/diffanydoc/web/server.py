@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import uuid
+import zipfile
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -19,10 +20,13 @@ from typing import Any
 from .. import __version__
 from ..core.adapters import AdapterError, supported_extensions
 from ..core.diff import DiffOptions, change_rects, compare, file_sha256, preload_document
+from ..core.diff.three_way import compare_three_way
 from ..core.folder import compare_folders
+from ..core.inspect_meta import compare_metadata_and_hidden
 from ..core.model import DiffResult
 from ..core.ocr import OcrError, available as ocr_available, installed_languages
 from ..core.render import is_renderable_path, render_page_png
+from ..core.report.docx_redline import render_redline_docx
 from ..core.report.html import render_html
 from ..core.report.json import result_to_dict
 from ..core.report.pdf import render_pdf
@@ -379,11 +383,42 @@ def create_app() -> FastAPI:
         if not l_path.is_dir() or not r_path.is_dir():
             raise HTTPException(status_code=400, detail="both paths must be existing directories")
         diff_res = compare_folders(l_path, r_path)
+        detailed = bool(body.get("detailed", False))
         buf = io.StringIO()
         writer = csv.writer(buf)
-        writer.writerow(["status", "rel_path", "left_size", "right_size"])
-        for item in diff_res.items:
-            writer.writerow([item.status, item.rel_path, item.left_size or "", item.right_size or ""])
+        if detailed:
+            writer.writerow(
+                ["status", "rel_path", "similarity_pct", "added", "removed", "changed", "left_size", "right_size"]
+            )
+            for item in diff_res.items:
+                sim, add, rem, chg = "", "", "", ""
+                if item.status == "identical":
+                    sim, add, rem, chg = "100.0", "0", "0", "0"
+                elif item.status == "modified":
+                    try:
+                        res = compare(l_path / item.rel_path, r_path / item.rel_path)
+                        sim = f"{res.stats.similarity * 100:.1f}"
+                        add = str(res.stats.added)
+                        rem = str(res.stats.removed)
+                        chg = str(res.stats.changed)
+                    except Exception:
+                        pass
+                writer.writerow(
+                    [
+                        item.status,
+                        item.rel_path,
+                        sim,
+                        add,
+                        rem,
+                        chg,
+                        item.left_size or "",
+                        item.right_size or "",
+                    ]
+                )
+        else:
+            writer.writerow(["status", "rel_path", "left_size", "right_size"])
+            for item in diff_res.items:
+                writer.writerow([item.status, item.rel_path, item.left_size or "", item.right_size or ""])
         return Response(
             content=buf.getvalue().encode("utf-8"),
             media_type="text/csv; charset=utf-8",
@@ -507,6 +542,8 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=404, detail="this file cannot be rendered as pages")
         try:
             data = render_page_png(path, index, max(60, min(dpi, 300)))
+        except (IndexError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=f"invalid page or render input: {exc}") from exc
         except Exception as exc:  # pragma: no cover - renderer specific
             raise HTTPException(status_code=500, detail=f"render failed: {exc}") from exc
         return Response(
@@ -544,6 +581,8 @@ def create_app() -> FastAPI:
             _XRAY_CACHE[cache_key] = data
             if len(_XRAY_CACHE) > _XRAY_CACHE_LIMIT:
                 _XRAY_CACHE.popitem(last=False)
+        except (IndexError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=f"invalid page or xray input: {exc}") from exc
         except Exception as exc:  # pragma: no cover - renderer specific
             raise HTTPException(status_code=500, detail=f"xray render failed: {exc}") from exc
         return Response(
@@ -552,9 +591,70 @@ def create_app() -> FastAPI:
             headers={"Cache-Control": "private, max-age=3600"},
         )
 
+    @app.get("/api/compare/{comparison_id}/metadata")
+    def get_comparison_metadata(comparison_id: str) -> JSONResponse:
+        comparison = _get(comparison_id)
+        left_text = "\n".join(r.left.text for r in comparison.result.rows if r.left is not None)
+        right_text = "\n".join(r.right.text for r in comparison.result.rows if r.right is not None)
+        return JSONResponse(
+            compare_metadata_and_hidden(comparison.left, comparison.right, left_text, right_text)
+        )
+
+    @app.get("/api/compare/{comparison_id}/export-redline")
+    def export_redline_docx(comparison_id: str) -> Response:
+        comparison = _get(comparison_id)
+        payload = render_redline_docx(comparison.result)
+        return Response(
+            content=payload,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={"Content-Disposition": 'attachment; filename="redline.docx"'},
+        )
+
+    @app.post("/api/compare-three-way")
+    def compare_three_way_endpoint(body: dict[str, Any]) -> JSONResponse:
+        base_path = Path(str(body.get("base", ""))).expanduser()
+        left_path = Path(str(body.get("left", ""))).expanduser()
+        right_path = Path(str(body.get("right", ""))).expanduser()
+        if not (base_path.is_file() and left_path.is_file() and right_path.is_file()):
+            raise HTTPException(status_code=400, detail="base, left, and right files must exist")
+        res = compare_three_way(
+            base_path,
+            left_path,
+            right_path,
+            case_sensitive=bool(body.get("case_sensitive", True)),
+            collapse_whitespace=bool(body.get("collapse_whitespace", True)),
+            ocr=bool(body.get("ocr", False)),
+            ocr_language=str(body.get("ocr_language") or "tur+eng"),
+        )
+        return JSONResponse(res.as_dict())
+
     @app.exception_handler(OcrError)
     async def _ocr_error(_request: Any, exc: OcrError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    @app.exception_handler(AdapterError)
+    async def _adapter_error(_request: Any, exc: AdapterError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=422)
+
+    @app.exception_handler(zipfile.BadZipFile)
+    async def _bad_zip_error(_request: Any, exc: zipfile.BadZipFile) -> JSONResponse:
+        return JSONResponse({"detail": f"Corrupt Office/ZIP file: {exc}"}, status_code=422)
+
+    @app.exception_handler(UnicodeDecodeError)
+    async def _unicode_error(_request: Any, exc: UnicodeDecodeError) -> JSONResponse:
+        return JSONResponse({"detail": f"Unsupported text encoding: {exc}"}, status_code=422)
+
+    @app.exception_handler(ValueError)
+    async def _value_error(_request: Any, exc: ValueError) -> JSONResponse:
+        return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    @app.exception_handler(PermissionError)
+    async def _perm_error(_request: Any, exc: PermissionError) -> JSONResponse:
+        return JSONResponse({"detail": f"Permission denied: {exc}"}, status_code=403)
+
+    @app.exception_handler(OSError)
+    async def _os_error(_request: Any, exc: OSError) -> JSONResponse:
+        return JSONResponse({"detail": f"File access error: {exc}"}, status_code=400)
 
     return app
 

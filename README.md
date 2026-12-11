@@ -1,47 +1,48 @@
 # DiffAnyDoc
 
-Desktop app that compares documents side by side: PDF, DOCX, XLSX and plain text.
-It shows text differences and marks changed lines with boxes on PDF pages.
+**Read, align, and understand every change across your documents — 100% offline.**
 
-![DiffAnyDoc screenshot](docs/screenshot.png)
+DiffAnyDoc is a local-first desktop and CLI document intelligence tool for PDF, DOCX, XLSX, scanned pages, images, and source code. It automatically OCRs image-only PDFs, connects moved blocks across pages with numbered arrows, overlays scans in X-Ray mode, and summarizes changes with offline CPU AI models.
+
+Website: **[diffanydoc.com](https://diffanydoc.com)** · Releases: **[GitHub Releases](https://github.com/mcagriaksoy/DiffAnyDoc/releases)**
+
+![DiffAnyDoc v0.7.3 Text & Shift-Arrow View](site/assets/textview.png)
 
 ## Features
 
-- **Cross-Format Semantic Comparison**: PDF, DOCX, DOC/ODT/RTF, XLSX/XLSM, CSV/TSV, images (PNG/JPG/TIFF/WEBP/BMP), and plain text / source code
-- **Fast SHA-256 Checksum & Preloading**: Byte-identical files short-circuit immediately; background preloading starts as soon as the first file is selected
-- **Word-Level & Cell-Aware Diff**: Line alignment with word-level inline highlights, table row/cell matching, merged-cell expansion, and optional numeric tolerance
-- **Numbered Layout Shift Matching (`#1, #2, #3…`)**: Reordered or shifted text blocks across pages/columns are paired and sequentially numbered (`#1`, `#2`, `#3…`) with position-shift badges (`⇄ Δx/Δy`) and connecting vector arrows instead of false delete/insert pairs, plus a one-click **Ignore layout shifts (Text only)** switch
-- **Local AI Semantic Analysis (`✨ AI`)**: 100% offline CPU-based semantic diffing powered by **llamafile** and compact Apache-2.0 GGUF models (**Qwen2.5-0.5B Instruct Q2_K · ~215 MB** by default, plus `SmolLM2`, `Qwen3`, `Qwen2.5-1.5B`, or any custom `.gguf` / local URL) — separates pure layout shifts from real wording/value changes and explains individual rows inline
-- **Page & Visual (Pixel) Diff**: Side-by-side rendered pages with pixel-registered bounding boxes, noise tolerance, and changed-region navigation
-- **X-Ray Vision Overlay**: Pixel-registered composite overlay highlighting removed ink in red and added ink in green, plus interactive bounding-box annotations
-- **Zero-Config Embedded OCR**: Automatic OCR for scanned/hybrid PDFs and images via **RapidOCR** (`rapidocr-onnxruntime`, Apache-2.0) with SHA-256 disk caching
-- **Folder & Directory Comparison**: Recursive directory tree comparison with status filters and one-click file diff tabs
-- **Interactive Merging & Reports**: Multi-tab sessions, side-to-side line/document merge (`A → B`, `B → A`), and offline HTML / printable PDF reports (including AI semantic summaries)
-- **Native Desktop & CLI**: Native desktop window (`pywebview` / GTK), file manager context menu integration, and `diff`, `info`, `formats`, `serve`, `desktop`, `select`, `integrate` commands
+- **Cross-Format Semantic & Table Diff**: PDF, DOCX, DOC/ODT/RTF, XLSX/XLSM, CSV/TSV, images (PNG/JPG/TIFF/WEBP/BMP), and plain text / source code — parsed into a unified `Document -> Page -> Block` model without lossy format conversion
+- **Fast SHA-256 Checksum & Preloading**: Byte-identical files short-circuit in `0 ms`; speculative preloading parses File A in the background while you pick File B
+- **Numbered Layout Shift Matching (`#1, #2, #3…`)**: Reordered or shifted text blocks across pages/columns are paired sequentially with position-shift badges (`⇄ Δx/Δy`) and connecting vector arrows instead of false delete/insert pairs, plus a one-click **Ignore layout shifts (Text only)** switch
+- **Local AI Document Inspection (`✨ AI`)**: 100% offline CPU semantic analysis powered by **llamafile** and Apache-2.0 GGUF models (**Qwen2.5-0.5B Q2_K · ~215 MB** default, **SmolLM2-135M / 360M / 1.7B**, **Qwen3-0.6B / 1.7B / 4B**, **Qwen2.5-1.5B**, or any custom `.gguf` / OpenAI-compatible local URL) — separates pure layout shifts from real wording/value edits and explains individual rows inline
+- **Page & Visual (Pixel) Diff**: Side-by-side rendered pages with a 3-way overlay switch (`Off | Show boxes | Show lines`), pixel-registered bounding boxes, and changed-region navigation
+- **X-Ray Vision Overlay**: Pixel-registered composite overlay (`±4 pt` scanner shift compensation) highlighting removed ink in red and added ink in green, plus interactive bounding-box annotations (`Mark on page`)
+- **Zero-Config Embedded OCR**: Automatic OCR for image-only/scanned PDFs and images via **RapidOCR** (`rapidocr-onnxruntime`, Apache-2.0) with SHA-256 disk caching
+- **Folder Diff & Offline Reports**: Recursive directory tree comparison, side-to-side line/document merging (`→` / `←`), and offline HTML / printable PDF audit reports (including AI semantic summaries)
+- **Native Desktop & CLI**: Native desktop window (`pywebview` / GTK / Edge WebView2), file manager context menu integration, and `diff`, `info`, `formats`, `serve`, `desktop`, `select`, `integrate` commands
 
 ## Screenshots
 
-### Text & Inline Diff View
-Side-by-side text and cell-aware comparison with word-level inline highlights, per-line merge arrows (`→` / `←`), and a diff minimap scrollbar.
+### Text & Inline Diff View (`#1, #2` Shift Badges & Merge Arrows)
+Side-by-side text and cell-aware comparison with word-level inline highlights, shift badges (`Δy`), per-line merge arrows (`→` / `←`), and a diff minimap scrollbar.
 
-![Text and inline diff view](img/Screenshot_Textview.png)
+![Text and inline diff view](site/assets/textview.png)
 
-### Pages View (PDF & Tables)
-Side-by-side rendered pages with customizable bounding boxes (`Show boxes`), visual match percentage, and changed region navigation.
+### Pages View (PDF Shift Arrows & Table Cells)
+Side-by-side rendered pages with numbered shift badges, connecting dashed arrows across pages, and cell-level spreadsheet/table highlighting.
 
-![PDF pages view with change boxes](img/Screenshot_Pageview.png)
+![PDF pages view with shift arrows](site/assets/pageview.png)
 
-![Table and CSV pages view with cell boxes](img/Screenshot_Pageview2.png)
+![Spreadsheet and table pages view with cell boxes](site/assets/pageview-table.png)
 
 ### X-Ray Vision Overlay
-Pixel-registered composite overlay highlighting removed content in red and added content in green.
+Pixel-registered composite overlay highlighting removed ink in red and added ink in green.
 
-![X-Ray Vision composite overlay](img/Screenshot_xrayView.png)
+![X-Ray Vision composite overlay](site/assets/xray.png)
 
-### Offline Comparison Report
-Self-contained HTML/PDF verification report with SHA-256 checksums, similarity summary cards, and side-by-side differences.
+### Offline Verification Report
+Self-contained HTML/PDF verification report with SHA-256 checksums, page mappings, visual match percentage, and side-by-side differences.
 
-![Offline comparison report](img/Screenshot_PDFReport.png)
+![Offline verification report](site/assets/report.png)
 
 > **For AI Coding Agents (Claude Code, OpenCode, Cursor, etc.):** Read [`AGENTS.md`](AGENTS.md) and [`docs/DESIGN.md`](docs/DESIGN.md) before making changes.
 
@@ -241,19 +242,16 @@ reports changed regions in PDF points. It only runs when both files are PDFs;
 `visual.stats` carries `similarity`, `changed_pages`, `changed_pixels` and the
 region count, and `visual.pages` carries the boxes for each page.
 
-The OCR layer is enabled with `--ocr` on the CLI, in the upload options of the
-web UI, or with `"ocr": true` on the API. Pages whose extracted text is shorter
-than 8 non-whitespace characters are rendered at 300 dpi and passed to the
-`tesseract` binary; recognised words become normal text blocks with bounding
-boxes, so the diff, the viewer rectangles and the HTML report all work the same
-way. `--ocr-lang` selects Tesseract languages (default `eng`). Results are
-cached per file hash, page, language, DPI and segmentation mode under the user
-cache directory (`~/.cache/diffanydoc/ocr` on Linux,
+The OCR layer uses embedded **RapidOCR** (`rapidocr-onnxruntime`, Apache-2.0) by
+default (with optional Tesseract fallback via `--ocr-lang` / `DIFFANYDOC_TESSERACT`).
+Pages whose extracted text is shorter than 8 non-whitespace characters are rendered
+at 300 dpi and passed to OCR; recognised words become normal text blocks with
+bounding boxes, so the diff, the viewer rectangles and the HTML report all work
+the same way. Results are cached per file hash, page, language and DPI under the
+user cache directory (`~/.cache/diffanydoc/ocr` on Linux,
 `%LOCALAPPDATA%\DiffAnyDoc\cache\ocr` on Windows,
 `~/Library/Caches/DiffAnyDoc/ocr` on macOS). `DIFFANYDOC_CACHE_DIR` changes the
-base directory and `DIFFANYDOC_TESSERACT` points at a specific binary. If
-Tesseract is missing, only comparisons that actually need OCR fail, with an
-install hint.
+base directory.
 
 ## Licensing strategy
 
@@ -302,10 +300,9 @@ Files under `samples/` are there for manual testing.
 - DOCX/XLSX are read without layout information: page breaks come from explicit
   breaks only, merged cells keep their top-left value, and comments, tracked
   change markup and embedded objects are ignored.
-- Scanned PDFs need `--ocr` (or the UI checkbox) and a Tesseract installation.
-  Without OCR they have no text to compare; the visual layer still reports which
-  regions changed, but not what they say. OCR is only as good as the scan, and
-  handwriting is not supported.
+- Scanned PDFs and images are OCR'd automatically via embedded RapidOCR,
+  though OCR accuracy still depends on scan quality and handwriting is not
+  supported.
 - Line-based alignment can be noisy when paragraphs are reflowed.
 - Borderless (whitespace-aligned) PDF tables are read as lines of text; ruled PDF,
   DOCX and XLSX tables get full row and cell alignment.

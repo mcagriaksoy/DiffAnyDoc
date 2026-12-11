@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.7.3] - 2026-12-11
+
+### Added
+- **Minimalist Delta (`Δ`) App Icon & Loading Spinners**: Replaced the app icon (`tools/make_icon.py`, `icon.svg`, `icon.png`, `icon-32.png`, `icon.ico`, `site/assets/icon.svg`) with a minimalist rounded-corner Delta (`Δ`) mark, and updated `.spinner` / `.canvas-spinner-icon` in `app.css` to rotate a matching Delta indicator during file uploads, page rendering, and AI analysis.
+- **New Apache-2.0 Local AI Model Presets (`src/diffanydoc/core/ai.py`)**: Added `SmolLM2-1.7B-Instruct` (`Q4_K_M`), `Qwen3-1.7B` (`Q4_K_M`), and `Qwen3-4B` (`Q4_K_M`).
+- **Metadata & Hidden Character Inspection (`src/diffanydoc/core/inspect_meta.py`, `GET /api/compare/{id}/metadata`)**: Detects PDF/OOXML metadata differences and invisible/zero-width Unicode characters (`U+200B`, `U+202E`, `U+FEFF`, `U+00AD`).
+- **Track Changes (`.docx`) Redline Export (`src/diffanydoc/core/report/docx_redline.py`, `GET /api/compare/{id}/export-redline`)**: Exports diffs as an OOXML `.docx` with native `<w:trackRevisions/>`, `<w:del>`, and `<w:ins>` revisions.
+- **3-Way Document Comparison (`src/diffanydoc/core/diff/three_way.py`, `POST /api/compare-three-way`)**: Compares Left (A) and Right (B) against a common Base document (`unchanged`, `left_only`, `right_only`, `both_same`, `conflict`).
+- **Detailed Folder Risk Summary CSV (`POST /api/compare-directories/csv`)**: Added `detailed=true` option to include `similarity_pct`, `added`, `removed`, and `changed` columns per file.
+- **Multi-Platform Release Automation (`.github/workflows/release.yml`)**: Added Linux `.tar.gz` / `AppImage` builds, automatic PyPI `sdist`/`wheel` publishing on `v*` tags, and Winget manifest PR automation.
+- **Product Website (`site/`)**: Static `diffanydoc.com` landing page, download page, natural SEO guides, legal pages (`privacy.html`, `terms.html`, `eula.html`), contact form, and `EN/TR` + Light/Dark theme persistence.
+
+### Fixed
+- **Prevented `500 Internal Server Error` on Invalid/Corrupt Inputs (`src/diffanydoc/web/server.py`)**: Added exception handlers for `AdapterError`, `zipfile.BadZipFile`, `UnicodeDecodeError`, `ValueError`, `PermissionError`, and `OSError` to return clean `400`/`403`/`422` JSON responses.
+
 ## [0.7.2] - 2026-11-15
 
 ### Added

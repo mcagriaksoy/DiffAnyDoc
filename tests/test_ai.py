@@ -120,6 +120,9 @@ def test_ai_web_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> No
         "qwen-0.5b",
         "qwen3-0.6b",
         "qwen-1.5b",
+        "smollm2-1.7b",
+        "qwen3-1.7b",
+        "qwen3-4b",
     }.issubset(preset_ids)
 
     cfg_resp = client.post(
