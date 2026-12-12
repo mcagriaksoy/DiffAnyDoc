@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compare PDF and Word (.docx) Offline | DiffAnyDoc</title>
+  <meta name="description" content="How to compare a PDF against a Word document (.docx) side by side without converting formats or uploading files to the cloud.">
+    <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3584e4">
+  <meta property="og:site_name" content="DiffAnyDoc">
+  <link rel="canonical" href="https://diffanydoc.com/compare-pdf-word.html">
+  <meta property="og:title" content="Compare PDF and Word (.docx) Offline | DiffAnyDoc">
+  <meta property="og:description" content="Compare a PDF and a .docx file directly without lossy format conversion.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://diffanydoc.com/compare-pdf-word.html">
+    <meta property="og:image" content="https://diffanydoc.com/assets/textview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compare PDF and Word (.docx) Offline | DiffAnyDoc">
+  <meta name="twitter:description" content="Compare a PDF and a .docx file directly without lossy format conversion.">
+  <meta name="twitter:image" content="https://diffanydoc.com/assets/textview.png">
+    <meta name="author" content="DiffAnyDoc">
+  <meta name="application-name" content="DiffAnyDoc">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:image:alt" content="DiffAnyDoc document comparison interface">
+  <meta name="twitter:image:alt" content="DiffAnyDoc document comparison interface">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
+        <span>DiffAny<span class="brand-accent">Doc</span></span>
+        <span class="version-tag">v0.7.3</span>
+      </a>
+      <nav class="nav">
+        <div class="nav-links">
+          <a href="index.html#features" data-i18n="nav_features">Features</a>
+          <a href="index.html#formats" data-i18n="nav_formats">Formats</a>
+          <a href="download.html" data-i18n="nav_download">Download</a>
+          <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+        </div>
+        <div class="controls">
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal-doc">
+    <h1 data-i18n="guide_pdf_t">Comparing a PDF against a Word document without converting it</h1>
+    <p class="legal-updated">Guide · Cross-format comparison</p>
+
+    <p>
+      A common situation in legal and engineering reviews: you send out a contract as a <code>.docx</code> file, and the other side returns a signed or exported <code>.pdf</code>. When you want to check what changed, most diff tools force you to convert one file into the other's format first.
+    </p>
+    <p>
+      Converting PDF back to Word almost always introduces noise: broken line wraps, split tables, missing headers, or reordered footnotes. You end up spending half your time verifying formatting artifacts instead of actual wording changes.
+    </p>
+
+    <h2>How DiffAnyDoc handles it</h2>
+    <p>
+      DiffAnyDoc does not convert File A into File B. Both files are read by their own parser into a shared structure (Document → Page → Block):
+    </p>
+    <ul>
+      <li><code>.docx</code> files are parsed directly from the OOXML package, including body paragraphs, tables, headers, and footnotes.</li>
+      <li><code>.pdf</code> files are extracted with <code>pdfplumber</code> for text coordinates and ruled table cells. If a page has no text layer, embedded RapidOCR reads it automatically.</li>
+    </ul>
+    <p>
+      Both sides are then aligned line by line and compared at word level. If a paragraph moved to another page because of a page break difference, DiffAnyDoc pairs the shifted block with a numbered marker (<code>#1, #2</code>) instead of showing a fake deletion and insertion.
+    </p>
+
+    <h2>Running a comparison</h2>
+    <pre class="code-block"><code>diffanydoc desktop draft.docx returned.pdf</code></pre>
+    <p>
+      Everything runs locally on your machine. You can also export an offline HTML or printable PDF report with SHA-256 checksums for both source files.
+    </p>
+
+    <p><a class="btn btn-primary" href="index.html#install">Get DiffAnyDoc</a></p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html">
+            <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
+            <span>DiffAny<span class="brand-accent">Doc</span></span>
+          </a>
+          <p class="footer-desc" data-i18n="foot_desc">Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_product">Product</h4>
+          <ul>
+            <li><a href="index.html#features" data-i18n="nav_features">Features</a></li>
+            <li><a href="index.html#formats" data-i18n="nav_formats">Formats</a></li>
+            <li><a href="download.html" data-i18n="nav_download">Download</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_guides">Guides</h4>
+          <ul>
+            <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
+        <span class="mono">v0.7.3</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

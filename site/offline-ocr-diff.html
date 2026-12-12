@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline OCR Document Comparison | DiffAnyDoc</title>
+  <meta name="description" content="Compare scanned PDFs and images locally with embedded RapidOCR (ONNX). No cloud uploads, no Tesseract setup.">
+    <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3584e4">
+  <meta property="og:site_name" content="DiffAnyDoc">
+  <link rel="canonical" href="https://diffanydoc.com/offline-ocr-diff.html">
+  <meta property="og:title" content="Offline OCR Document Comparison | DiffAnyDoc">
+  <meta property="og:description" content="Automatic local OCR for scanned PDFs and images with SHA-256 caching.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://diffanydoc.com/offline-ocr-diff.html">
+    <meta property="og:image" content="https://diffanydoc.com/assets/textview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Offline OCR Document Comparison | DiffAnyDoc">
+  <meta name="twitter:description" content="Automatic local OCR for scanned PDFs and images with SHA-256 caching.">
+  <meta name="twitter:image" content="https://diffanydoc.com/assets/textview.png">
+    <meta name="author" content="DiffAnyDoc">
+  <meta name="application-name" content="DiffAnyDoc">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:image:alt" content="DiffAnyDoc document comparison interface">
+  <meta name="twitter:image:alt" content="DiffAnyDoc document comparison interface">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
+        <span>DiffAny<span class="brand-accent">Doc</span></span>
+        <span class="version-tag">v0.7.3</span>
+      </a>
+      <nav class="nav">
+        <div class="nav-links">
+          <a href="index.html#features" data-i18n="nav_features">Features</a>
+          <a href="index.html#formats" data-i18n="nav_formats">Formats</a>
+          <a href="download.html" data-i18n="nav_download">Download</a>
+          <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+        </div>
+        <div class="controls">
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal-doc">
+    <h1 data-i18n="guide_ocr_t">Comparing scanned contracts offline with built-in OCR</h1>
+    <p class="legal-updated">Guide · Zero-config RapidOCR</p>
+
+    <p>
+      Online PDF diff websites are easy to find, but uploading an NDA, invoice, or medical record to a third-party server is often prohibited by policy. On the other hand, setting up Tesseract language packs and running manual OCR scripts before every comparison slows down daily work.
+    </p>
+
+    <h2>Automatic, cached OCR</h2>
+    <p>
+      DiffAnyDoc bundles <strong>RapidOCR</strong> (<code>rapidocr-onnxruntime</code>) directly in the application. Whenever you open a scanned PDF or an image (<code>.png</code>, <code>.jpg</code>, <code>.tiff</code>, <code>.webp</code>, <code>.bmp</code>) that lacks a text layer, OCR runs automatically in the background without any checkboxes or external tools.
+    </p>
+    <ul>
+      <li><strong>SHA-256 disk cache:</strong> Once a page is recognized, its OCR result is cached by content hash so reloading or re-comparing the same document is instant.</li>
+      <li><strong>Speculative preloading:</strong> As soon as you select the left file, DiffAnyDoc starts parsing and OCR'ing it while you are still picking the right file.</li>
+    </ul>
+
+    <h2>Optional local AI summary</h2>
+    <p>
+      If you want a plain-language explanation of whether a change is just a layout reflow or a real wording edit, you can enable the optional local <code>llamafile</code> runner with a compact GGUF model (around 215 MB). It runs on your CPU with no internet access required.
+    </p>
+
+    <p><a class="btn btn-primary" href="index.html#install">Get DiffAnyDoc</a></p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html">
+            <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
+            <span>DiffAny<span class="brand-accent">Doc</span></span>
+          </a>
+          <p class="footer-desc" data-i18n="foot_desc">Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_product">Product</h4>
+          <ul>
+            <li><a href="index.html#features" data-i18n="nav_features">Features</a></li>
+            <li><a href="index.html#formats" data-i18n="nav_formats">Formats</a></li>
+            <li><a href="download.html" data-i18n="nav_download">Download</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_guides">Guides</h4>
+          <ul>
+            <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
+        <span class="mono">v0.7.3</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

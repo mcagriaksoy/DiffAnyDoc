@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>X-Ray PDF Visual Diff for Scanned Pages | DiffAnyDoc</title>
+  <meta name="description" content="Spot subtle edits on scanned PDFs and drawings using pixel-registered X-Ray overlay that compensates for scanner shift.">
+    <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3584e4">
+  <meta property="og:site_name" content="DiffAnyDoc">
+  <link rel="canonical" href="https://diffanydoc.com/xray-pdf-diff.html">
+  <meta property="og:title" content="X-Ray PDF Visual Diff for Scanned Pages | DiffAnyDoc">
+  <meta property="og:description" content="Pixel-registered red/green overlay for scanned documents and visual layouts.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://diffanydoc.com/xray-pdf-diff.html">
+    <meta property="og:image" content="https://diffanydoc.com/assets/xray.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X-Ray PDF Visual Diff for Scanned Pages | DiffAnyDoc">
+  <meta name="twitter:description" content="Pixel-registered red/green overlay for scanned documents and visual layouts.">
+  <meta name="twitter:image" content="https://diffanydoc.com/assets/xray.png">
+    <meta name="author" content="DiffAnyDoc">
+  <meta name="application-name" content="DiffAnyDoc">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:image:alt" content="DiffAnyDoc document comparison interface">
+  <meta name="twitter:image:alt" content="DiffAnyDoc document comparison interface">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
+        <span>DiffAny<span class="brand-accent">Doc</span></span>
+        <span class="version-tag">v0.7.3</span>
+      </a>
+      <nav class="nav">
+        <div class="nav-links">
+          <a href="index.html#features" data-i18n="nav_features">Features</a>
+          <a href="index.html#formats" data-i18n="nav_formats">Formats</a>
+          <a href="download.html" data-i18n="nav_download">Download</a>
+          <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+        </div>
+        <div class="controls">
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal-doc">
+    <h1 data-i18n="guide_xray_t">Checking scanned PDFs with X-Ray overlay</h1>
+    <p class="legal-updated">Guide · Visual &amp; pixel diffing</p>
+
+    <p>
+      Text diff alone is not enough when you are reviewing a scanned signature page, an engineering drawing, or a form where a checkbox or stamp was altered. At the same time, a naive pixel-by-pixel comparison on two scans usually lights up the entire page because the paper sat two millimeters lower on the scanner glass.
+    </p>
+
+    <h2>Registration before diffing</h2>
+    <p>
+      DiffAnyDoc's X-Ray mode registers the two rendered pages against each other first, compensating for small horizontal and vertical scanner shifts (<code>±4 pt</code>). Once aligned, unchanged ink stays neutral, removed ink is drawn in red, and added ink is drawn in green.
+    </p>
+
+    <div class="feature-media" style="margin: 18px 0;">
+      <img src="assets/xray.png" alt="X-Ray Vision composite overlay showing removed ink in red and added ink in green" class="zoomable" style="height: auto;">
+    </div>
+
+    <h2>Annotating findings</h2>
+    <p>
+      When you spot a visual discrepancy that needs follow-up (a missing stamp, a changed figure in a scanned table, or an altered clause) you can draw a bounding box directly on the page with <strong>Mark on page</strong> and attach a label. Those marks are preserved in the exported verification report.
+    </p>
+
+    <p><a class="btn btn-primary" href="index.html#install">Get DiffAnyDoc</a></p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html">
+            <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
+            <span>DiffAny<span class="brand-accent">Doc</span></span>
+          </a>
+          <p class="footer-desc" data-i18n="foot_desc">Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.</p>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_product">Product</h4>
+          <ul>
+            <li><a href="index.html#features" data-i18n="nav_features">Features</a></li>
+            <li><a href="index.html#formats" data-i18n="nav_formats">Formats</a></li>
+            <li><a href="download.html" data-i18n="nav_download">Download</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_guides">Guides</h4>
+          <ul>
+            <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
+        <span class="mono">v0.7.3</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="img-dialog" class="img-dialog">
+    <div class="dialog-bar">
+      <button id="dialog-close" class="icon-btn" type="button">Close</button>
+    </div>
+    <img id="dialog-img" src="" alt="">
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
