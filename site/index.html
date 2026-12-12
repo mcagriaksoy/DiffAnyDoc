@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiffAnyDoc: Document Intelligence, OCR, Shift Arrows &amp; AI Diff</title>
+  <meta name="description" content="Beyond a basic diff tool: automatic OCR for image PDFs, connecting arrows for moved/similar blocks, X-Ray visual overlay, and offline AI change summaries.">
+  <meta name="keywords" content="document comparison, scanned pdf ocr diff, ai document summary, layout shift arrows, x-ray pdf diff, offline document diff, diffanydoc">
+    <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3584e4">
+  <meta property="og:site_name" content="DiffAnyDoc">
+  <link rel="canonical" href="https://diffanydoc.com/">
+  <meta property="og:title" content="DiffAnyDoc: OCR, Shift Arrows &amp; Offline AI Document Diff">
+  <meta property="og:description" content="OCRs image-only PDFs automatically, connects moved similarities with arrows, and summarizes changes with local AI, 100% offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://diffanydoc.com/">
+  <meta property="og:image" content="https://diffanydoc.com/assets/textview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DiffAnyDoc: Offline Document &amp; File Comparison">
+  <meta name="twitter:description" content="Compare PDF, Word, Excel, scans, and code side by side, completely offline.">
+  <meta name="twitter:image" content="https://diffanydoc.com/assets/textview.png">
+    <meta name="author" content="DiffAnyDoc">
+  <meta name="application-name" content="DiffAnyDoc">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:image:alt" content="DiffAnyDoc document comparison interface">
+  <meta name="twitter:image:alt" content="DiffAnyDoc document comparison interface">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DiffAnyDoc",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Linux, Windows",
+    "softwareVersion": "0.7.3",
+    "url": "https://diffanydoc.com/",
+    "downloadUrl": "https://github.com/mcagriaksoy/DiffAnyDoc/releases",
+    "description": "Local-first desktop and CLI tool to compare PDF, DOCX, XLSX, images, and source code side by side with X-Ray visual diff and embedded RapidOCR.",
+    "author": {
+      "@type": "Person",
+      "name": "Mehmet Cagri Aksoy"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do my documents ever leave my computer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. All parsing, RapidOCR recognition, X-Ray pixel diffing, and local GGUF AI summaries run 100% offline on your own machine."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to install Tesseract or Microsoft Office?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. DiffAnyDoc bundles RapidOCR (ONNX) for scanned PDFs and images, and parses DOCX, XLSX, ODT, and RTF natively without external office suites."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I export Track Changes for Word or audit reports?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. You can export an offline HTML or printable PDF report with SHA-256 checksums, or a Track Changes (.docx) redline file."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="#">
+        <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
+        <span>DiffAny<span class="brand-accent">Doc</span></span>
+        <span class="version-tag">v0.7.3</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <div class="nav-links">
+          <a href="#how-it-works" data-i18n="nav_how">How it works</a>
+          <a href="#features" data-i18n="nav_features">Features</a>
+          <a href="#formats" data-i18n="nav_formats">Formats</a>
+          <a href="download.html" data-i18n="nav_download">Download</a>
+          <a href="#contact" data-i18n="nav_contact">Contact</a>
+          <a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="controls">
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-head">
+          <h1 data-i18n="hero_title">Read, align, and understand every change across your documents.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
+            Automatic OCR for scanned PDFs, visual arrows for moved content, X-Ray page overlays, and offline AI summaries, all running locally on your machine.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="download.html" data-i18n="cta_download">Download</a>
+            <a class="btn btn-secondary" href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener" data-i18n="cta_github">GitHub Repository</a>
+            <div class="cmd-box">
+              <code id="hero-cmd">diffanydoc desktop old.pdf new.pdf</code>
+              <button id="copy-cmd" class="copy-btn" type="button" data-i18n="copy">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase">
+          <div class="showcase-bar">
+            <div class="tab-group" role="tablist" aria-label="Application views">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-view="text" data-i18n="tab_text">Text &amp; Inline Diff</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="pages" data-i18n="tab_pages">Pages (PDF)</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="tables" data-i18n="tab_tables">Tables &amp; CSV</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="xray" data-i18n="tab_xray">X-Ray Vision</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="report" data-i18n="tab_report">PDF Report</button>
+            </div>
+            <span id="showcase-caption" class="showcase-caption">Word-level inline diff, per-line merge arrows (→ / ←), and minimap.</span>
+          </div>
+          <div class="showcase-stage">
+            <img id="showcase-img" src="assets/textview.png" alt="DiffAnyDoc application screenshot">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="how_title">How it works &amp; who it's for</h2>
+        <p class="section-lead" data-i18n="how_lead">
+          Drop any two files, even different formats or scanned PDFs. Everything runs inside a single local pipeline on your CPU.
+        </p>
+
+        <div class="pipeline-wrap">
+          <svg class="pipeline-svg" viewBox="0 0 980 210" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DiffAnyDoc local processing pipeline">
+            <!-- Outer local boundary -->
+            <rect x="2" y="2" width="976" height="206" rx="10" stroke="var(--border-strong)" stroke-dasharray="5 4" fill="none"/>
+            <text x="20" y="194" fill="var(--success)" font-family="ui-monospace, monospace" font-size="11.5" font-weight="600" data-i18n="svg_boundary">100% LOCAL PIPELINE · DOCUMENTS NEVER LEAVE YOUR MACHINE</text>
+
+            <!-- Step 1 -->
+            <rect x="20" y="22" width="205" height="146" rx="8" fill="var(--window-bg)" stroke="var(--border)"/>
+            <text x="34" y="46" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700" data-i18n="svg_s1_k">1. ANY TWO FILES</text>
+            <text x="34" y="70" fill="var(--text)" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" data-i18n="svg_s1_t">Cross-Format Input</text>
+            <text x="34" y="94" fill="var(--dim)" font-family="ui-monospace, monospace" font-size="11.5">PDF · DOCX · XLSX</text>
+            <text x="34" y="113" fill="var(--dim)" font-family="ui-monospace, monospace" font-size="11.5">PNG/TIFF · CSV · Code</text>
+            <text x="34" y="144" fill="var(--success)" font-family="ui-monospace, monospace" font-size="11" data-i18n="svg_s1_n">SHA-256 fast-check (0 ms)</text>
+
+            <!-- Arrow 1->2 -->
+            <path d="M225 95 H258" stroke="var(--dim)" stroke-width="1.6"/>
+            <path d="M253 90 L260 95 L253 100" stroke="var(--dim)" stroke-width="1.6" fill="none"/>
+
+            <!-- Step 2 -->
+            <rect x="262" y="22" width="215" height="146" rx="8" fill="var(--window-bg)" stroke="var(--border)"/>
+            <text x="276" y="46" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700" data-i18n="svg_s2_k">2. PARSE &amp; OCR</text>
+            <text x="276" y="70" fill="var(--text)" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" data-i18n="svg_s2_t">Unified Document IR</text>
+            <text x="276" y="94" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s2_a">Native parsers (no conversion)</text>
+            <text x="276" y="114" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s2_b">Auto RapidOCR for scans</text>
+            <text x="276" y="144" fill="var(--dim)" font-family="ui-monospace, monospace" font-size="11" data-i18n="svg_s2_n">Document → Page → Block</text>
+
+            <!-- Arrow 2->3 -->
+            <path d="M477 95 H510" stroke="var(--dim)" stroke-width="1.6"/>
+            <path d="M505 90 L512 95 L505 100" stroke="var(--dim)" stroke-width="1.6" fill="none"/>
+
+            <!-- Step 3 -->
+            <rect x="514" y="22" width="225" height="146" rx="8" fill="var(--window-bg)" stroke="var(--accent)"/>
+            <text x="528" y="46" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700" data-i18n="svg_s3_k">3. INSPECT &amp; AI</text>
+            <text x="528" y="70" fill="var(--text)" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" data-i18n="svg_s3_t">4-Layer Comparison</text>
+            <text x="528" y="93" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s3_a">• Word &amp; table cell diff</text>
+            <text x="528" y="111" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s3_b">• Shift arrows (#1, #2) + X-Ray</text>
+            <text x="528" y="129" fill="var(--text)" font-family="system-ui, sans-serif" font-size="12" font-weight="600" data-i18n="svg_s3_c">• Local AI (llamafile GGUF)</text>
+            <text x="528" y="149" fill="var(--dim)" font-family="ui-monospace, monospace" font-size="10.5" data-i18n="svg_s3_n">Summarizes &amp; explains edits</text>
+
+            <!-- Arrow 3->4 -->
+            <path d="M739 95 H772" stroke="var(--dim)" stroke-width="1.6"/>
+            <path d="M767 90 L774 95 L767 100" stroke="var(--dim)" stroke-width="1.6" fill="none"/>
+
+            <!-- Step 4 -->
+            <rect x="776" y="22" width="184" height="146" rx="8" fill="var(--window-bg)" stroke="var(--border)"/>
+            <text x="790" y="46" fill="var(--accent)" font-family="ui-monospace, monospace" font-size="11" font-weight="700" data-i18n="svg_s4_k">4. OUTPUT</text>
+            <text x="790" y="70" fill="var(--text)" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" data-i18n="svg_s4_t">Review &amp; Export</text>
+            <text x="790" y="94" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s4_a">Side-by-side merge (→/←)</text>
+            <text x="790" y="113" fill="var(--dim)" font-family="system-ui, sans-serif" font-size="12" data-i18n="svg_s4_b">Page marks &amp; annotations</text>
+            <text x="790" y="144" fill="var(--dim)" font-family="ui-monospace, monospace" font-size="11" data-i18n="svg_s4_n">HTML / PDF Audit Report</text>
+          </svg>
+        </div>
+
+        <div class="ai-box">
+          <div>
+            <h3 data-i18n="ai_title">Local AI Document Inspection (100% Offline CPU)</h3>
+            <p data-i18n="ai_desc">
+              Instead of sending sensitive contracts or spreadsheets to a cloud LLM, DiffAnyDoc runs compact Apache-2.0 GGUF models locally via llamafile. The model inspects aligned diff blocks to separate harmless layout shifts from real wording or numeric changes, generates a summary of the document, and explains individual rows inline (✨ AI).
+            </p>
+          </div>
+          <div class="ai-models">
+            <div class="ai-model-row"><span>Qwen2.5-0.5B Instruct (Q2_K)</span><span data-i18n="ai_def">Default · ~215 MB</span></div>
+            <div class="ai-model-row"><span>Qwen3-0.6B / 1.7B / 4B · SmolLM2-1.7B</span><span data-i18n="ai_built">Built-in presets</span></div>
+            <div class="ai-model-row"><span>Custom .gguf / local URL</span><span data-i18n="ai_cust">Bring your own</span></div>
+          </div>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <h3 data-i18n="aud1_t">Legal &amp; Compliance</h3>
+            <p data-i18n="aud1_p">Compare .docx drafts against signed or scanned .pdf contracts without uploading confidential files.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud2_t">Finance &amp; Operations</h3>
+            <p data-i18n="aud2_p">Catch changed numbers, dates, and merged cells across .xlsx workbooks and .csv exports.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud3_t">Engineering &amp; QA</h3>
+            <p data-i18n="aud3_p">Inspect scanned forms and drawings with X-Ray pixel overlays and Mark-on-page annotations.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud4_t">Developers &amp; Writers</h3>
+            <p data-i18n="aud4_p">Diff source code, Markdown, directory trees, and rich office documents in a single desktop tool.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="feat_title">Beyond plain text diffing</h2>
+        <p class="section-lead" data-i18n="feat_lead">
+          Every format is parsed into a unified Document -&gt; Page -&gt; Block model, combining OCR, visual registration, shift-matching arrows, and local AI summaries.
+        </p>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-head">
+              <h3 data-i18n="f1_title">Cross-Format Semantic &amp; Table Diff</h3>
+              <span class="feature-badge" data-i18n="f1_badge">PDF · DOCX · XLSX</span>
+            </div>
+            <p data-i18n="f1_desc">
+              Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).
+            </p>
+            <div class="feature-media">
+              <img src="assets/pageview-table.png" alt="Table and CSV cell comparison view" loading="lazy" class="zoomable">
+            </div>
+            <div class="feature-meta" data-i18n="f1_meta">Side-to-side merge (→ / ←) + live similarity score</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <h3 data-i18n="f2_title">Shift Arrows &amp; X-Ray Vision</h3>
+              <span class="feature-badge" data-i18n="f2_badge">#1, #2 · ⇄ Arrows</span>
+            </div>
+            <p data-i18n="f2_desc">
+              Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. X-Ray mode aligns scans (±4 pt) and marks red/green ink.
+            </p>
+            <div class="feature-media">
+              <img src="assets/xray.png" alt="X-Ray Vision pixel-registered overlay" loading="lazy" class="zoomable">
+            </div>
+            <div class="feature-meta" data-i18n="f2_meta">Connecting shift arrows + 3-way overlay mode switch</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <h3 data-i18n="f3_title">Image PDF OCR &amp; Offline AI Summary</h3>
+              <span class="feature-badge" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
+            </div>
+            <p data-i18n="f3_desc">
+              Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). Local CPU AI summarizes document changes, separates layout shifts from real edits, and explains rows inline.
+            </p>
+            <div class="feature-media">
+              <img src="assets/pageview.png" alt="Side-by-side PDF pages view with bounding boxes" loading="lazy" class="zoomable">
+            </div>
+            <div class="feature-meta" data-i18n="f3_meta">SHA-256 cached OCR + offline GGUF change summaries</div>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <h3 data-i18n="f4_title">3-Way Diff, Redline DOCX &amp; Reports</h3>
+              <span class="feature-badge" data-i18n="f4_badge">SHA-256 · DOCX · PDF</span>
+            </div>
+            <p data-i18n="f4_desc">
+              Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.
+            </p>
+            <div class="feature-media">
+              <img src="assets/report.png" alt="Offline HTML and PDF verification report" loading="lazy" class="zoomable">
+            </div>
+            <div class="feature-meta" data-i18n="f4_meta">Multi-tab sessions + Track Changes redline export</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="fmt_title">Supported formats</h2>
+        <p class="section-lead" data-i18n="fmt_lead">Native parsers with zero external office suite dependencies.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_format">Format</th>
+                <th data-i18n="th_ext">Extensions</th>
+                <th data-i18n="th_text">Text &amp; Inline</th>
+                <th data-i18n="th_table">Table Cells</th>
+                <th data-i18n="th_visual">Page / Pixel</th>
+                <th data-i18n="th_ocr">Auto OCR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="row_pdf">PDF Documents</td>
+                <td class="mono">.pdf</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="row_docx">Word (Modern)</td>
+                <td class="mono">.docx</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="row_legacy">Legacy Office &amp; Rich Text</td>
+                <td class="mono">.doc, .odt, .rtf</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="row_sheet">Spreadsheets &amp; Delimited</td>
+                <td class="mono">.xlsx, .xlsm, .csv, .tsv</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="row_img">Images &amp; Scans</td>
+                <td class="mono">.png, .jpg, .tiff, .webp, .bmp</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+              </tr>
+              <tr>
+                <td data-i18n="row_code">Plain Text &amp; Source Code</td>
+                <td class="mono">.txt, .md, .json, .py, ...</td>
+                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+                <td><span class="pill-dim" data-i18n="na">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="inst_title">Install &amp; Privacy</h2>
+        <p class="section-lead" data-i18n="inst_lead">Run as a native desktop app, local web server, or CLI tool.</p>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3 data-i18n="inst_desktop_t">Desktop &amp; Source Install</h3>
+            <p data-i18n="inst_desktop_p">
+              Standalone Windows installers (.exe / .zip) and Linux AppImage bundles are available on GitHub Releases. Or run from source on Python 3.10–3.12:
+            </p>
+            <pre class="code-block"><code>git clone https://github.com/mcagriaksoy/DiffAnyDoc.git
+cd DiffAnyDoc
+python3 -m venv --system-site-packages .venv
+source .venv/bin/activate
+pip install -e ".[dev,web,desktop]"
+diffanydoc desktop</code></pre>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="priv_t">Privacy &amp; Architecture</h3>
+            <p data-i18n="priv_p">Designed for legal, financial, and engineering workflows where documents cannot leave your machine.</p>
+            <ul class="check-list">
+              <li><span class="check-mark">✓</span><span data-i18n="priv_1">No cloud APIs, no analytics, no background network requests.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_2">Speculative preloading parses File A in the background while you pick File B.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_3">GNOME / Cinnamon native shell via pywebview (WebKit2GTK / Edge WebView2).</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_4">File manager right-click integration for Nautilus, Nemo, Dolphin, and Windows.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="faq_title">Frequently asked questions</h2>
+        <p class="section-lead" data-i18n="faq_lead">Quick answers about privacy, OCR, local AI, and licensing.</p>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary data-i18n="faq1_q">Do my documents ever leave my computer?</summary>
+            <p data-i18n="faq1_a">No. All parsing, RapidOCR recognition, X-Ray pixel diffing, and local GGUF AI summaries run 100% offline on your own machine with zero telemetry.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq2_q">Do I need to install Tesseract or Microsoft Office?</summary>
+            <p data-i18n="faq2_a">No. DiffAnyDoc bundles RapidOCR (ONNX) for scanned PDFs and images, and parses DOCX, XLSX, DOC, ODT, and RTF natively without external office suites.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq3_q">Can I export Track Changes (.docx) or audit reports?</summary>
+            <p data-i18n="faq3_a">Yes. You can export an offline HTML or printable PDF report with SHA-256 checksums, or a Track Changes (.docx) redline file that opens natively in Word and LibreOffice.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq4_q">How does the local AI work without internet?</summary>
+            <p data-i18n="faq4_a">DiffAnyDoc downloads an Apache-2.0 GGUF model (such as Qwen2.5-0.5B or Qwen3-1.7B) once to your disk and runs it locally on your CPU via llamafile. You can also point it to an existing Ollama or local OpenAI-compatible server.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="contact_title">Contact &amp; Commercial Licensing</h2>
+        <p class="section-lead" data-i18n="contact_lead">
+          Questions about team deployment, volume licensing, or technical support? Send a message directly.
+        </p>
+
+        <div class="two-col">
+          <div class="panel">
+            <form id="contact-form" class="contact-form" data-endpoint="">
+              <div class="form-row">
+                <div class="field">
+                  <label for="c-name" data-i18n="lbl_name">Name</label>
+                  <input id="c-name" name="name" type="text" required autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="c-email" data-i18n="lbl_email">Email</label>
+                  <input id="c-email" name="email" type="email" required autocomplete="email">
+                </div>
+              </div>
+              <div class="field">
+                <label for="c-topic" data-i18n="lbl_topic">Topic</label>
+                <select id="c-topic" name="topic">
+                  <option value="Commercial / Team License" data-i18n="opt_license">Commercial / Team License</option>
+                  <option value="Technical Support" data-i18n="opt_support">Technical Support</option>
+                  <option value="Feature Request" data-i18n="opt_feature">Feature Request</option>
+                  <option value="Other" data-i18n="opt_other">Other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="c-msg" data-i18n="lbl_msg">Message</label>
+                <textarea id="c-msg" name="message" rows="4" required></textarea>
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit" data-i18n="btn_send">Send Message</button>
+                <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="direct_t">Direct Channels</h3>
+            <p data-i18n="direct_p">
+              Prefer email or public issue tracking? Use the channels below.
+            </p>
+            <ul class="check-list">
+              <li><span class="check-mark">→</span><span><strong data-i18n="direct_mail">Email:</strong> <a href="mailto:contact@diffanydoc.com">contact@diffanydoc.com</a></span></li>
+              <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Bug reports:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
+              <li><span class="check-mark">→</span><span data-i18n="direct_ent">On-premise / air-gapped team licensing inquiries are answered directly.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="#">
+            <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
+            <span>DiffAny<span class="brand-accent">Doc</span></span>
+          </a>
+          <p class="footer-desc" data-i18n="foot_desc">
+            Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_product">Product</h4>
+          <ul>
+            <li><a href="#features" data-i18n="nav_features">Features</a></li>
+            <li><a href="#formats" data-i18n="nav_formats">Formats</a></li>
+            <li><a href="download.html" data-i18n="nav_download">Download</a></li>
+            <li><a href="changelog.html" data-i18n="foot_changelog">Changelog</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_guides">Guides</h4>
+          <ul>
+            <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
+            <li><a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
+            <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
+        <span class="mono">v0.7.3</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="img-dialog" class="img-dialog">
+    <div class="dialog-bar">
+      <button id="dialog-close" class="icon-btn" type="button" data-i18n="close">Close</button>
+    </div>
+    <img id="dialog-img" src="" alt="">
+  </dialog>
+
+  <script src="app.js" defer></script>
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "91749e548b8a43d1b1faf0f1b72ac8b8"}'></script>
+</body>
+</html>

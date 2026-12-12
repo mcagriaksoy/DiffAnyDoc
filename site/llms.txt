@@ -1,0 +1,29 @@
+# DiffAnyDoc
+
+> Local-first, 100% offline desktop and CLI tool for comparing PDF, Word (.docx/.doc/.odt/.rtf), Excel (.xlsx/.csv), scanned pages, images, and source code side by side.
+
+DiffAnyDoc parses each format into a unified Document -> Page -> Block intermediate representation without lossy format conversion. Everything runs locally on the user's machine with zero telemetry and zero cloud uploads.
+
+## Key Capabilities
+- Cross-format semantic & table diff (PDF, DOCX, XLSX, CSV, images, plain text, code)
+- Zero-config embedded OCR via RapidOCR (ONNX, Apache-2.0) with SHA-256 disk caching
+- Numbered layout shift matching (#1, #2, #3...) with connecting cross-page arrows instead of false delete/insert pairs
+- X-Ray Vision pixel-registered overlay (±4 pt scanner shift compensation, red/green ink diff, Mark-on-page annotations)
+- Offline CPU AI semantic summaries and inline row explanations via llamafile + Apache-2.0 GGUF models (Qwen2.5-0.5B/1.5B, Qwen3-0.6B/1.7B/4B, SmolLM2-135M/360M/1.7B, or custom local GGUF / OpenAI-compatible URL)
+- 3-way document comparison (Base + Left A + Right B)
+- Track Changes (.docx) redline export, metadata & hidden Unicode character inspection, folder comparison with risk CSV summary, and offline HTML/PDF audit reports
+
+## Pages
+- [Home](https://diffanydoc.com/): Product overview, screenshots, architecture pipeline, format matrix, and FAQ
+- [Download](https://diffanydoc.com/download.html): Windows (.exe/.zip), Linux (AppImage/.tar.gz), macOS roadmap, and Python/CLI setup
+- [Changelog](https://diffanydoc.com/changelog.html): Release history (latest: v0.7.3)
+- [Compare PDF and Word Offline](https://diffanydoc.com/compare-pdf-word.html): Cross-format comparison guide
+- [X-Ray PDF Visual Diff](https://diffanydoc.com/xray-pdf-diff.html): Scanned PDF pixel overlay guide
+- [Offline OCR Comparison](https://diffanydoc.com/offline-ocr-diff.html): Embedded RapidOCR & local AI guide
+
+## Legal & Contact
+- [Privacy Policy](https://diffanydoc.com/privacy.html)
+- [Terms of Service](https://diffanydoc.com/terms.html)
+- [End User License Agreement (EULA)](https://diffanydoc.com/eula.html)
+- Contact: contact@diffanydoc.com
+- Source & Releases: https://github.com/mcagriaksoy/DiffAnyDoc
