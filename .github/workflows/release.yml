@@ -2,7 +2,6 @@ name: Release
 
 on:
   push:
-    branches: [main, master]
     tags: ["v*"]
   workflow_dispatch:
     inputs:
@@ -32,6 +31,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
       - name: Determine release version
         id: version
         shell: pwsh
@@ -97,15 +97,6 @@ jobs:
             dist/DiffAnyDoc-*-windows-*.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: DiffAnyDoc ${{ steps.version.outputs.tag }}
-          generate_release_notes: true
-          files: |
-            dist/DiffAnyDoc-*-windows-*.exe
-            dist/SHA256SUMS.txt
 
   linux-release:
     name: Linux Release (tar.gz + AppImage)
@@ -115,6 +106,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
       - name: Install Linux GTK & build dependencies
         run: |
           sudo apt-get update
@@ -142,6 +134,13 @@ jobs:
         run: |
           (cd dist && sha256sum DiffAnyDoc-*-linux-* > SHA256SUMS-linux.txt)
           cat dist/SHA256SUMS-linux.txt
+      - name: Attest build provenance
+        continue-on-error: true
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/DiffAnyDoc-*-linux-*.tar.gz
+            dist/DiffAnyDoc-*-linux-*.AppImage
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -151,14 +150,6 @@ jobs:
             dist/DiffAnyDoc-*-linux-*.AppImage
             dist/SHA256SUMS-linux.txt
           if-no-files-found: error
-      - name: Attach Linux assets to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          files: |
-            dist/DiffAnyDoc-*-linux-*.tar.gz
-            dist/DiffAnyDoc-*-linux-*.AppImage
-            dist/SHA256SUMS-linux.txt
 
   pypi:
     name: PyPI Package (sdist + wheel)
@@ -168,6 +159,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
       - name: Sync version from tag if present
         id: version
         run: |
@@ -190,27 +182,40 @@ jobs:
           name: DiffAnyDoc-pypi-dist
           path: dist/*
           if-no-files-found: error
-      - name: Attach wheel & sdist to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          files: dist/*
       - name: Publish to PyPI
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_pypi)
         continue-on-error: true
         uses: pypa/gh-action-pypi-publish@release/v1
 
+  publish-release:
+    name: Publish GitHub Release
+    needs: [windows-release, linux-release, pypi]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.windows-release.outputs.tag }}
+          name: DiffAnyDoc ${{ needs.windows-release.outputs.tag }}
+          generate_release_notes: true
+          files: release-assets/*
+
   winget-release:
     name: Winget Package PR
-    needs: [windows-release]
+    needs: [windows-release, publish-release]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     continue-on-error: true
+    env:
+      HAS_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN != '' }}
     steps:
       - name: Submit winget manifest PR
         if: env.HAS_TOKEN == 'true'
-        env:
-          HAS_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN != '' }}
         uses: vedantmgoyal9/winget-releaser@main
         with:
           identifier: mcagriaksoy.DiffAnyDoc
