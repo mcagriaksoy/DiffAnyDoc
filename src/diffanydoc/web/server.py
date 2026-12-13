@@ -37,8 +37,8 @@ from . import STATIC_DIR
 
 # FastAPI is an optional extra (``pip install 'diffanydoc[web]'``). Importing
 # this module without it raises ImportError, which the CLI turns into a hint.
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 MAX_COMPARISONS = 16
@@ -76,6 +76,66 @@ def create_app() -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         return HTMLResponse((STATIC_DIR / "index.html").read_text(encoding="utf-8"))
+
+    @app.get("/tr", response_class=HTMLResponse)
+    @app.get("/tr/", response_class=HTMLResponse)
+    def index_tr() -> HTMLResponse:
+        html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+        tr_title = "DiffAnyDoc — PDF, Word, Excel ve Metin Karşılaştırma Aracı"
+        tr_desc = (
+            "PDF, DOCX, XLSX ve metin belgelerini yan yana karşılaştırın. "
+            "Tamamen bilgisayarınızda çalışır; hiçbir veri sunucuya yüklenmez."
+        )
+        html = html.replace('<html lang="en">', '<html lang="tr">', 1)
+        html = html.replace("<title>DiffAnyDoc</title>", f"<title>{tr_title}</title>", 1)
+        html = html.replace(
+            'content="Compare PDF, DOCX, XLSX and text documents side by side. Runs entirely on your machine."',
+            f'content="{tr_desc}"',
+        )
+        html = html.replace(
+            'content="DiffAnyDoc — Compare Any Document Side by Side"',
+            f'content="{tr_title}"',
+            1,
+        )
+        html = html.replace(
+            'data-i18n="upload.title">Compare two documents</h2>',
+            'data-i18n="upload.title">İki belgeyi karşılaştırın</h2>',
+            1,
+        )
+        html = html.replace(
+            'data-i18n="upload.subtitle">Drag and drop your files, or click to choose. Everything runs on your machine; nothing is uploaded.</p>',
+            'data-i18n="upload.subtitle">Dosyalarınızı sürükleyip bırakın veya seçmek için tıklayın. Her şey bilgisayarınızda çalışır; hiçbir şey yüklenmez.</p>',
+            1,
+        )
+        return HTMLResponse(html)
+
+    @app.get("/robots.txt", response_class=PlainTextResponse)
+    def robots_txt(request: Request) -> PlainTextResponse:
+        base = str(request.base_url).rstrip("/")
+        return PlainTextResponse(f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
+
+    @app.get("/sitemap.xml")
+    def sitemap_xml(request: Request) -> Response:
+        base = str(request.base_url).rstrip("/")
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+            ' xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+            "  <url>\n"
+            f"    <loc>{base}/</loc>\n"
+            f'    <xhtml:link rel="alternate" hreflang="en" href="{base}/"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="tr" href="{base}/tr"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>\n'
+            "  </url>\n"
+            "  <url>\n"
+            f"    <loc>{base}/tr</loc>\n"
+            f'    <xhtml:link rel="alternate" hreflang="en" href="{base}/"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="tr" href="{base}/tr"/>\n'
+            f'    <xhtml:link rel="alternate" hreflang="x-default" href="{base}/"/>\n'
+            "  </url>\n"
+            "</urlset>\n"
+        )
+        return Response(content=xml, media_type="application/xml")
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:

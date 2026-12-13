@@ -118,6 +118,7 @@ function safeStorageSet(key, value) {
 function preferredLanguage() {
   const fromUrl = new URLSearchParams(location.search).get("lang");
   if (fromUrl) return fromUrl;
+  if (location.pathname === "/tr" || location.pathname.startsWith("/tr/")) return "tr";
   const saved = safeStorageGet(LANG_KEY);
   if (saved) return saved;
   return "en";
