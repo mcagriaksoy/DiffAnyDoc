@@ -26,8 +26,28 @@
   <meta name="twitter:image:alt" content="DiffAnyDoc document comparison interface">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://diffanydoc.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "PDF vs Word",
+      "item": "https://diffanydoc.com/compare-pdf-word.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="header">
@@ -53,6 +73,11 @@
   </header>
 
   <main class="container legal-doc">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <span aria-hidden="true">/</span>
+      <span>PDF vs Word</span>
+    </nav>
     <h1 data-i18n="guide_pdf_t">Comparing a PDF against a Word document without converting it</h1>
     <p class="legal-updated">Guide · Cross-format comparison</p>
 

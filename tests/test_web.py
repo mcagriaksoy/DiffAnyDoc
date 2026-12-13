@@ -321,3 +321,29 @@ def test_recompare_toggles_between_strict_and_text_only_for_shifted_pdf(
 
 
 
+def test_tr_seo_layer_and_sitemap() -> None:
+    client = _client()
+
+    root = client.get("/")
+    assert root.status_code == 200
+    assert '<html lang="en">' in root.text
+    assert 'hreflang="tr" href="/tr"' in root.text
+    assert 'hreflang="en" href="/"' in root.text
+
+    for path in ("/tr", "/tr/"):
+        tr = client.get(path)
+        assert tr.status_code == 200
+        assert '<html lang="tr">' in tr.text
+        assert "PDF, Word, Excel ve Metin Karşılaştırma Aracı" in tr.text
+        assert "İki belgeyi karşılaştırın" in tr.text
+
+    robots = client.get("/robots.txt")
+    assert robots.status_code == 200
+    assert "Sitemap:" in robots.text
+    assert "/sitemap.xml" in robots.text
+
+    sitemap = client.get("/sitemap.xml")
+    assert sitemap.status_code == 200
+    assert "application/xml" in sitemap.headers["content-type"]
+    assert "/tr" in sitemap.text
+    assert 'hreflang="tr"' in sitemap.text

@@ -26,8 +26,28 @@
   <link rel="apple-touch-icon" href="assets/icon.png">
   <meta property="og:url" content="https://diffanydoc.com/privacy.html">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <script>try{var t=localStorage.getItem("dad_theme");if(t)document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://diffanydoc.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Privacy Policy",
+      "item": "https://diffanydoc.com/privacy.html"
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="header">
@@ -53,6 +73,11 @@
   </header>
 
   <main class="container legal-doc">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <span aria-hidden="true">/</span>
+      <span data-i18n="foot_privacy">Privacy Policy</span>
+    </nav>
     <h1 data-i18n="priv_page_t">Privacy Policy</h1>
     <p class="legal-updated">Last updated: December 11, 2026</p>
 
