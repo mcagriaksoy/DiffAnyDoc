@@ -499,27 +499,8 @@
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "en" ? "tr" : "en";
     setPref("dad_lang", lang);
-    // Brand suffix cycle: Doc (blue) -> PDF (red) -> Image (green) -> Text (brown) -> Thing (black/text)
-  const brandCycle = document.getElementById("brand-cycle");
-  if (brandCycle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const words = [
-      { text: "Doc", cls: "" },
-      { text: "PDF", cls: "is-pdf" },
-      { text: "Image", cls: "is-image" },
-      { text: "Text", cls: "is-text" },
-      { text: "Thing", cls: "is-thing" },
-    ];
-    let idx = 0;
-    setInterval(() => {
-      brandCycle.classList.add("is-fade");
-      setTimeout(() => {
-        idx = (idx + 1) % words.length;
-        brandCycle.textContent = words[idx].text;
-        brandCycle.classList.remove("is-pdf", "is-image", "is-text", "is-thing", "is-fade");
-        if (words[idx].cls) brandCycle.classList.add(words[idx].cls);
-      }, 220);
-    }, 2400);
-  }
+    applyI18n();
+  });
 
   // Randomize Hero background Delta triangles & dashed shift arrows on each load
   const heroBg = document.getElementById("hero-bg");
@@ -531,6 +512,7 @@
       for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
       return n;
     };
+    heroBg.setAttribute("preserveAspectRatio", "xMidYMin slice");
     heroBg.textContent = "";
 
     // Left and right margin zones (avoid center text/showcase)
@@ -538,24 +520,25 @@
       [35, 225],
       [1155, 1385],
     ];
-    zones.forEach(([xMin, xMax]) => {
+    zones.forEach(([xMin, xMax], zIdx) => {
       // 2 Delta triangles per side
       for (let i = 0; i < 2; i++) {
         const cx = rnd(xMin + 25, xMax - 25);
         const cy = rnd(55 + i * 210, 180 + i * 210);
-        const s = rnd(24, 46);
+        const s = rnd(24, 44);
         const rot = rnd(-28, 28);
         const pts = `${cx},${cy - s} ${cx - s * 0.9},${cy + s * 0.7} ${cx + s * 0.9},${cy + s * 0.7}`;
-        heroBg.appendChild(
-          el("polygon", {
-            points: pts,
-            stroke: "var(--accent)",
-            "stroke-width": "1.8",
-            "stroke-linejoin": "round",
-            transform: `rotate(${rot} ${cx} ${cy})`,
-            opacity: (0.12 + Math.random() * 0.08).toFixed(2),
-          })
-        );
+        const tri = el("polygon", {
+          class: "hero-tri",
+          points: pts,
+          stroke: "var(--accent)",
+          "stroke-width": "1.8",
+          "stroke-linejoin": "round",
+          transform: `rotate(${rot} ${cx} ${cy})`,
+          opacity: (0.14 + Math.random() * 0.08).toFixed(2),
+        });
+        tri.style.animationDelay = `${(zIdx * 2 + i) * 1.3}s`;
+        heroBg.appendChild(tri);
       }
 
       // 2 dashed curved shift arrows per side
@@ -568,20 +551,21 @@
         const cy1 = y1 + rnd(-55, 55);
         heroBg.appendChild(
           el("path", {
+            class: "hero-dash",
             d: `M${x1} ${y1} Q ${cx1} ${cy1}, ${x2} ${y2}`,
             stroke: "var(--accent)",
             "stroke-width": "1.8",
             "stroke-dasharray": "5 5",
-            opacity: (0.18 + Math.random() * 0.1).toFixed(2),
+            opacity: (0.2 + Math.random() * 0.08).toFixed(2),
           })
         );
         heroBg.appendChild(
           el("circle", {
             cx: x1,
             cy: y1,
-            r: rnd(5, 8),
+            r: rnd(5, 7),
             fill: "var(--accent)",
-            opacity: "0.18",
+            opacity: "0.2",
           })
         );
         heroBg.appendChild(
@@ -591,7 +575,7 @@
             "stroke-width": "1.8",
             "stroke-linecap": "round",
             "stroke-linejoin": "round",
-            opacity: "0.24",
+            opacity: "0.26",
           })
         );
       }
@@ -599,6 +583,7 @@
       // 1 subtle dashed diff box per side
       heroBg.appendChild(
         el("rect", {
+          class: "hero-dash",
           x: rnd(xMin + 10, xMax - 125),
           y: rnd(200, 350),
           width: rnd(95, 135),
@@ -607,14 +592,11 @@
           stroke: "var(--accent)",
           "stroke-width": "1.4",
           "stroke-dasharray": "4 4",
-          opacity: "0.15",
+          opacity: "0.16",
         })
       );
     });
   }
-
-  applyI18n();
-  });
 
   // Showcase tabs
   const imgEl = document.getElementById("showcase-img");
@@ -694,8 +676,8 @@
   });
 
   // Brand suffix cycle: Doc (blue) -> PDF (red) -> Image (green) -> Text (brown) -> Thing (black/text)
-  const brandCycle = document.getElementById("brand-cycle");
-  if (brandCycle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const brandNodes = document.querySelectorAll(".brand-accent");
+  if (brandNodes.length > 0) {
     const words = [
       { text: "Doc", cls: "" },
       { text: "PDF", cls: "is-pdf" },
@@ -705,12 +687,14 @@
     ];
     let idx = 0;
     setInterval(() => {
-      brandCycle.classList.add("is-fade");
+      brandNodes.forEach((n) => n.classList.add("is-fade"));
       setTimeout(() => {
         idx = (idx + 1) % words.length;
-        brandCycle.textContent = words[idx].text;
-        brandCycle.classList.remove("is-pdf", "is-image", "is-text", "is-thing", "is-fade");
-        if (words[idx].cls) brandCycle.classList.add(words[idx].cls);
+        brandNodes.forEach((n) => {
+          n.textContent = words[idx].text;
+          n.classList.remove("is-pdf", "is-image", "is-text", "is-thing", "is-fade");
+          if (words[idx].cls) n.classList.add(words[idx].cls);
+        });
       }, 220);
     }, 2400);
   }

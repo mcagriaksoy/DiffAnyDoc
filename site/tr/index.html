@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../style.css?v=20261213b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -94,19 +94,19 @@
       <a class="brand" href="#">
         <img src="../assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
         <span>DiffAny<span class="brand-accent">Doc</span></span>
-        <span class="version-tag">v0.7.3</span>
       </a>
       <nav class="nav" aria-label="Primary">
         <div class="nav-links">
-          <a href="#how-it-works" data-i18n="nav_how">How it works</a>
-          <a href="#features" data-i18n="nav_features">Features</a>
-          <a href="#formats" data-i18n="nav_formats">Formats</a>
-          <a href="../download.html" data-i18n="nav_download">Download</a>
-          <a href="#contact" data-i18n="nav_contact">Contact</a>
+          <a href="#how-it-works" data-i18n="nav_how">Nasıl Çalışır</a>
+          <a href="#features" data-i18n="nav_features">Özellikler</a>
+          <a href="#formats" data-i18n="nav_formats">Formatlar</a>
+          <a href="../guides.html" data-i18n="nav_guides">Rehberler</a>
+          <a href="../download.html" data-i18n="nav_download">İndir</a>
+          <a href="#contact" data-i18n="nav_contact">İletişim</a>
           <a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a>
         </div>
         <div class="controls">
-          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">EN</button>
           <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
         </div>
       </nav>
@@ -115,12 +115,28 @@
 
   <main>
     <section class="hero">
+      <svg id="hero-bg" class="hero-bg" viewBox="0 0 1440 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Left margin: non-overlapping Delta triangles, dashed shift arrow & diff box -->
+        <polygon points="84,56 44,126 124,126" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" opacity="0.16"/>
+        <path d="M48 218 C 102 184, 152 212, 206 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
+        <path d="M198 176 L208 177 L203 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
+        <circle cx="48" cy="218" r="6" fill="var(--accent)" opacity="0.18"/>
+        <rect x="46" y="294" width="112" height="28" rx="5" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.15"/>
+        <polygon points="154,394 128,440 180,440" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-14 154 417)" opacity="0.14"/>
+
+        <!-- Right margin: non-overlapping Delta triangles, dashed shift arrows & diff box -->
+        <polygon points="1320,56 1274,136 1366,136" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(12 1320 98)" opacity="0.16"/>
+        <path d="M1190 198 C 1255 166, 1315 212, 1384 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
+        <path d="M1376 175 L1386 177 L1380 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
+        <circle cx="1188" cy="198" r="7" fill="var(--accent)" opacity="0.18"/>
+        <rect x="1235" y="284" width="144" height="30" rx="6" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.15"/>
+        <path d="M1210 388 C 1265 412, 1320 364, 1384 394" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.22"/>
+        <polygon points="1264,434 1238,478 1290,478" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-10 1264 456)" opacity="0.14"/>
+      </svg>
       <div class="container">
         <div class="hero-head">
-          <h1 data-i18n="hero_title">Compare any two documents side by side, completely offline.</h1>
-          <p class="hero-sub" data-i18n="hero_sub">
-            Check contracts, spreadsheets, and scanned PDFs in seconds. DiffAnyDoc reads scanned pages automatically, draws arrows to show moved paragraphs, and summarizes what changed.
-          </p>
+          <h1 data-i18n="hero_title">Farklı format, sıra veya ifadede olsa bile her şeyi karşılaştırın.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">Bir Word taslağını taranmış PDF ile eşleştirin, başka sayfaya kayan paragrafları oklarla izleyin veya tablolarla görselleri yan yana inceleyin, %100 çevrimdışı.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="../download.html" data-i18n="cta_download">İndir</a>
             <a class="btn btn-secondary" href="#how-it-works" data-i18n="cta_how">Nasıl Çalışır?</a>
@@ -131,100 +147,95 @@
         <div class="showcase">
           <div class="showcase-bar">
             <div class="tab-group" role="tablist" aria-label="Application views">
-              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-view="text" data-i18n="tab_text">Text &amp; Inline Diff</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="pages" data-i18n="tab_pages">Pages (PDF)</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="tables" data-i18n="tab_tables">Tables &amp; CSV</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="xray" data-i18n="tab_xray">X-Ray Vision</button>
-              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="report" data-i18n="tab_report">PDF Report</button>
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-view="text" data-i18n="tab_text">Metin &amp; Satır İçi</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="pages" data-i18n="tab_pages">Sayfalar (PDF)</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="tables" data-i18n="tab_tables">Tablolar &amp; CSV</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="xray" data-i18n="tab_xray">X-Ray Görünümü</button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="report" data-i18n="tab_report">PDF Raporu</button>
             </div>
             <span id="showcase-caption" class="showcase-caption">Word-level inline diff, per-line merge arrows (→ / ←), and minimap.</span>
           </div>
           <div class="showcase-stage">
-            <img id="showcase-img" src="../assets/textview.png" alt="DiffAnyDoc application screenshot" width="1340" height="892" fetchpriority="high">
+            <img id="showcase-img" src="../assets/hero-ui.png" alt="DiffAnyDoc application screenshot" width="1220" height="732" fetchpriority="high">
           </div>
         </div>
       </div>
     </section>
 
-    <section id="how-it-works" class="section">
+    <section id="how-it-works" class="section section-alt">
       <div class="container">
-        <h2 class="section-title" data-i18n="how_title">Nasıl çalışır ve kimler içindir?</h2>
-        <p class="section-lead" data-i18n="how_lead">
-          Open any two files, even in different formats or as scanned PDFs. Everything stays private on your computer.
-        </p>
+        <h2 class="section-title" data-i18n="how_title">Nasıl çalışır ve kimler için?</h2>
+        <p class="section-lead" data-i18n="how_lead">Farklı formatlarda veya taranmış PDF olsalar bile iki dosyayı açın. Her şey bilgisayarınızda gizli kalır.</p>
 
         <div class="steps-grid">
           <article class="step-card">
             <span class="step-num">1</span>
-            <h3 data-i18n="step1_t">Pick any two files</h3>
-            <p data-i18n="step1_p">Drop a PDF, Word file, spreadsheet, or scanned image on each side. You can even compare a Word draft directly against a PDF.</p>
+            <h3 data-i18n="step1_t">İki dosya seçin</h3>
+            <p data-i18n="step1_p">Her iki tarafa PDF, Word, Excel tablosu veya taranmış görsel bırakın. Bir Word taslağını doğrudan PDF ile bile karşılaştırabilirsiniz.</p>
           </article>
           <article class="step-card">
             <span class="step-num">2</span>
-            <h3 data-i18n="step2_t">See every change clearly</h3>
-            <p data-i18n="step2_p">Scanned pages are read automatically. Changed words are highlighted, moved paragraphs are linked with arrows, and local AI summarizes what matters.</p>
+            <h3 data-i18n="step2_t">Her değişikliği net görün</h3>
+            <p data-i18n="step2_p">Taranmış sayfalar otomatik okunur. Değişen kelimeler vurgulanır, taşınan paragraflar oklarla bağlanır ve yerel AI önemli farkları özetler.</p>
           </article>
           <article class="step-card">
             <span class="step-num">3</span>
-            <h3 data-i18n="step3_t">Merge or export a report</h3>
-            <p data-i18n="step3_p">Accept changes line by line, mark spots directly on pages, or save a clean PDF report or Word Track Changes file.</p>
+            <h3 data-i18n="step3_t">Birleştirin veya rapor alın</h3>
+            <p data-i18n="step3_p">Değişiklikleri satır satır aktarın, sayfalar üzerine not işaretleyin veya temiz bir PDF raporu ya da Word Track Changes dosyası kaydedin.</p>
           </article>
         </div>
 
         <div class="example-box">
-          <h3 data-i18n="ex_title">Example: Comparing two PDF invoices</h3>
-          <p class="example-lead" data-i18n="ex_lead">
-            Suppose you have two PDF invoices (even if one is a scan or items moved to another page). DiffAnyDoc inspects them in three separate ways:
-          </p>
+          <h3 data-i18n="ex_title">Örnek: İki PDF faturasını karşılaştırma</h3>
+          <p class="example-lead" data-i18n="ex_lead">Elinizde iki PDF faturası olduğunu düşünün (biri tarama olsa veya kalemler başka sayfaya kaysa bile). DiffAnyDoc üç ayrı katmanda gösterir:</p>
           <div class="example-grid">
             <div class="example-card">
               <img src="../assets/textview.png" alt="Normal text and amount diff on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex1_t">1. As normal text</strong>
-              <span data-i18n="ex1_p">Highlights exact changed amounts, dates, and wording line by line.</span>
+              <strong data-i18n="ex1_t">1. Normal metin olarak</strong>
+              <span data-i18n="ex1_p">Değişen tutarları, tarihleri ve satırları kelime bazında vurgular.</span>
             </div>
             <div class="example-card">
               <img src="../assets/xray.png" alt="OCR and X-Ray scan overlay on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex2_t">2. As OCR &amp; scan overlay</strong>
-              <span data-i18n="ex2_p">Reads image-only scanned PDFs automatically and shows pixel-level red/green differences.</span>
+              <strong data-i18n="ex2_t">2. OCR ve tarama bindirmesi olarak</strong>
+              <span data-i18n="ex2_p">Resim olan taranmış PDF&#x27;leri otomatik okur ve piksel farklarını kırmızı/yeşil gösterir.</span>
             </div>
             <div class="example-card">
               <img src="../assets/pageview.png" alt="Position and layout shift arrows on PDF pages" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex3_t">3. As position changes</strong>
-              <span data-i18n="ex3_p">Links moved lines or sections across pages with numbered arrows (#1, #2) instead of false deletions.</span>
+              <strong data-i18n="ex3_t">3. Konum değişiklikleri olarak</strong>
+              <span data-i18n="ex3_p">Yeri değişen satır ve bölümleri yanlışlıkla silindi göstermek yerine numaralı oklarla (#1, #2) bağlar.</span>
             </div>
           </div>
         </div>
 
         <div class="ai-box">
           <div>
-            <h3 data-i18n="ai_title">Private AI Summary (100% Offline)</h3>
-            <p data-i18n="ai_desc">
-              Your contracts and spreadsheets are never sent to the cloud. DiffAnyDoc includes optional offline AI models that run directly on your computer to summarize what changed, separate layout shifts from real edits, and explain differences in plain language.
-            </p>
+            <h3 data-i18n="ai_title">Gizli Yerel AI Özeti (%100 Çevrimdışı)</h3>
+            <p data-i18n="ai_desc">Sözleşmeleriniz ve tablolarınız asla buluta gönderilmez. DiffAnyDoc, doğrudan bilgisayarınızda çalışan isteğe bağlı çevrimdışı AI modelleriyle nelerin değiştiğini sade bir dille özetler.</p>
           </div>
           <div class="ai-models">
             <div class="ai-model-row"><span>Fast (Default · ~215 MB)</span><span data-i18n="ai_def">Qwen2.5-0.5B</span></div>
             <div class="ai-model-row"><span>Balanced &amp; Accurate</span><span data-i18n="ai_built">Qwen3 / SmolLM2</span></div>
+            <div class="ai-model-row"><span>TÜBİTAK BİLGEM · Bilge (Turkish)</span><span data-i18n="ai_bilge">Hazırlanıyor</span></div>
             <div class="ai-model-row"><span>Custom Local Model</span><span data-i18n="ai_cust">GGUF / Ollama</span></div>
           </div>
         </div>
 
         <div class="audience-grid">
           <article class="audience-card">
-            <h3 data-i18n="aud1_t">Legal &amp; Compliance</h3>
-            <p data-i18n="aud1_p">Compare .docx drafts against signed or scanned .pdf contracts without uploading confidential files.</p>
+            <h3 data-i18n="aud1_t">Hukuk &amp; Uyumluluk</h3>
+            <p data-i18n="aud1_p">Gizli dosyaları buluta yüklemeden .docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle karşılaştırın.</p>
           </article>
           <article class="audience-card">
-            <h3 data-i18n="aud2_t">Finance &amp; Operations</h3>
-            <p data-i18n="aud2_p">Catch changed numbers, dates, and merged cells across .xlsx workbooks and .csv exports.</p>
+            <h3 data-i18n="aud2_t">Finans &amp; Operasyon</h3>
+            <p data-i18n="aud2_p">.xlsx çalışma kitapları ve .csv çıktılarındaki değişen rakamları, tarihleri ve birleşik hücreleri yakalayın.</p>
           </article>
           <article class="audience-card">
-            <h3 data-i18n="aud3_t">Engineering &amp; QA</h3>
-            <p data-i18n="aud3_p">Inspect scanned forms and drawings with X-Ray pixel overlays and Mark-on-page annotations.</p>
+            <h3 data-i18n="aud3_t">Mühendislik &amp; Kalite</h3>
+            <p data-i18n="aud3_p">Taranmış formları ve çizimleri X-Ray piksel bindirmesi ve sayfa içi kutu işaretlemeyle inceleyin.</p>
           </article>
           <article class="audience-card">
-            <h3 data-i18n="aud4_t">Developers &amp; Writers</h3>
-            <p data-i18n="aud4_p">Diff source code, Markdown, directory trees, and rich office documents in a single desktop tool.</p>
+            <h3 data-i18n="aud4_t">Geliştiriciler &amp; Yazarlar</h3>
+            <p data-i18n="aud4_p">Kaynak kodu, Markdown, klasör ağaçları ve ofis belgelerini tek masaüstü aracında karşılaştırın.</p>
           </article>
         </div>
       </div>
@@ -232,133 +243,142 @@
 
     <section id="features" class="section">
       <div class="container">
-        <h2 class="section-title" data-i18n="feat_title">Beyond plain text diffing</h2>
-        <p class="section-lead" data-i18n="feat_lead">
-          Every format is parsed into a unified Document -&gt; Page -&gt; Block model, combining OCR, visual registration, shift-matching arrows, and local AI summaries.
-        </p>
+        <h2 class="section-title" data-i18n="feat_title">Düz metin karşılaştırmanın ötesinde</h2>
+        <p class="section-lead" data-i18n="feat_lead">Her format ortak Document -&gt; Page -&gt; Block modeline dönüştürülür: OCR, görsel hizalama, kayma okları ve yerel AI özetleri tek yerde.</p>
 
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f1_title">Cross-Format Semantic &amp; Table Diff</h3>
-              <span class="feature-badge" data-i18n="f1_badge">PDF · DOCX · XLSX</span>
+        <div class="split-list">
+          <article class="split-row">
+            <div class="split-media">
+              <img src="../assets/crop-arrows.png" alt="Side-by-side PDF pages view with shift arrows" width="1245" height="310" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f1_desc">
-              Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).
-            </p>
-            <div class="feature-media">
-              <img src="../assets/pageview-table.png" alt="Table and CSV cell comparison view" width="1340" height="892" loading="lazy" class="zoomable">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f2_badge">#1, #2 · ⇄ Oklar</span>
+              <h3 data-i18n="f2_title">Kayma Okları &amp; X-Ray Görünümü</h3>
+              <p data-i18n="f2_desc">Sayfalar arası yeri değişen bloklar sahte silme/ekleme yerine numaralı oklarla (#1, #2…) bağlanır. X-Ray modu tarayıcı kaymalarını (±4 pt) telafi edip kırmızı/yeşil mürekkebi gösterir.</p>
+              <div class="split-meta" data-i18n="f2_meta">Bağlantılı kayma okları + 3 konumlu overlay anahtarı</div>
             </div>
-            <div class="feature-meta" data-i18n="f1_meta">Side-to-side merge (→ / ←) + live similarity score</div>
           </article>
 
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f2_title">Shift Arrows &amp; X-Ray Vision</h3>
-              <span class="feature-badge" data-i18n="f2_badge">#1, #2 · ⇄ Arrows</span>
+          <article class="split-row reverse">
+            <div class="split-media">
+              <img src="../assets/crop-xray.png" alt="X-Ray Vision pixel-registered overlay" width="566" height="406" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f2_desc">
-              Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. X-Ray mode aligns scans (±4 pt) and marks red/green ink.
-            </p>
-            <div class="feature-media">
-              <img src="../assets/xray.png" alt="X-Ray Vision pixel-registered overlay" width="1340" height="892" loading="lazy" class="zoomable">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
+              <h3 data-i18n="f3_title">Resim PDF OCR &amp; Çevrimdışı AI Özeti</h3>
+              <p data-i18n="f3_desc">Resim/taranmış PDF&#x27;ler gömülü RapidOCR (ONNX) ile otomatik okunur. Yerel CPU AI değişiklikleri özetler, düzen kaymalarını gerçek düzenlemelerden ayırır ve satırları açıklar.</p>
+              <div class="split-meta" data-i18n="f3_meta">SHA-256 önbellekli OCR + çevrimdışı GGUF değişiklik özeti</div>
             </div>
-            <div class="feature-meta" data-i18n="f2_meta">Connecting shift arrows + 3-way overlay mode switch</div>
           </article>
 
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f3_title">Image PDF OCR &amp; Offline AI Summary</h3>
-              <span class="feature-badge" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
+          <article class="split-row">
+            <div class="split-media">
+              <img src="../assets/crop-tables.png" alt="Table and CSV cell comparison view" width="1245" height="210" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f3_desc">
-              Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). Local CPU AI summarizes document changes, separates layout shifts from real edits, and explains rows inline.
-            </p>
-            <div class="feature-media">
-              <img src="../assets/pageview.png" alt="Side-by-side PDF pages view with bounding boxes" width="1340" height="892" loading="lazy" class="zoomable">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f1_badge">PDF · DOCX · XLSX</span>
+              <h3 data-i18n="f1_title">Çapraz Format Anlamsal &amp; Tablo Farkı</h3>
+              <p data-i18n="f1_desc">Bir PDF dosyasını Word belgesiyle veya Excel tablosunu CSV ile karşılaştırın. Kelime bazlı vurgulama, tablo hücresi eşleştirme ve karşılıklı satır birleştirme (→ / ←) sunar.</p>
+              <div class="split-meta" data-i18n="f1_meta">Karşılıklı satır birleştirme (→ / ←) + anlık benzerlik skoru</div>
             </div>
-            <div class="feature-meta" data-i18n="f3_meta">SHA-256 cached OCR + offline GGUF change summaries</div>
           </article>
 
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f4_title">3-Way Diff, Redline DOCX &amp; Reports</h3>
-              <span class="feature-badge" data-i18n="f4_badge">SHA-256 · DOCX · PDF</span>
+          <article class="split-row reverse">
+            <div class="split-media">
+              <img src="../assets/crop-report.png" alt="Offline HTML and PDF verification report" width="1320" height="515" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f4_desc">
-              Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.
-            </p>
-            <div class="feature-media">
-              <img src="../assets/report.png" alt="Offline HTML and PDF verification report" width="1340" height="892" loading="lazy" class="zoomable">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f4_badge">SHA-256 · DOCX · PDF</span>
+              <h3 data-i18n="f4_title">3-Yönlü Fark, Redline DOCX &amp; Raporlar</h3>
+              <p data-i18n="f4_desc">Bayt düzeyinde aynı dosyalar SHA-256 ile 0 ms&#x27;de atlanır. Klasör risk CSV özeti alın, 3-yönlü karşılaştırma yapın, metadata/gizli karakterleri denetleyin ve Track Changes (.docx) veya PDF raporu alın.</p>
+              <div class="split-meta" data-i18n="f4_meta">Çoklu sekme oturumları + Track Changes .docx dışa aktarma</div>
             </div>
-            <div class="feature-meta" data-i18n="f4_meta">Multi-tab sessions + Track Changes redline export</div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-summary" class="section section-alt">
+      <div class="container">
+        <div class="new-ai-card">
+          <div class="new-ai-body">
+            <span class="new-badge" data-i18n="new_badge">Yeni</span>
+            <div class="new-ai-head">
+              <img src="../assets/icon.svg" alt="DiffAnyDoc Delta icon" width="34" height="34" class="ai-hover-icon">
+              <h2 data-i18n="new_ai_t">Çevrimdışı AI Özeti</h2>
+            </div>
+            <p data-i18n="new_ai_p1">Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU&#x27;nuzda inceleyip önemli farkları özetler.</p>
+            <p data-i18n="new_ai_p2">Masum düzen kaymalarını gerçek metin veya tutar değişikliklerinden ayırır, tek bir bayt bile internete göndermeden satırları açıklar.</p>
+          </div>
+          <div class="new-ai-media">
+            <img src="../assets/ai-summary.png" alt="DiffAnyDoc Local AI Semantic Analysis view" width="934" height="724" loading="lazy" class="zoomable">
+          </div>
         </div>
       </div>
     </section>
 
     <section id="formats" class="section">
       <div class="container">
-        <h2 class="section-title" data-i18n="fmt_title">Supported formats</h2>
-        <p class="section-lead" data-i18n="fmt_lead">Native parsers with zero external office suite dependencies.</p>
+        <h2 class="section-title" data-i18n="fmt_title">Desteklenen formatlar</h2>
+        <p class="section-lead" data-i18n="fmt_lead">Harici ofis paketi gerektirmeyen yerleşik ayrıştırıcılar.</p>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th data-i18n="th_format">Format</th>
-                <th data-i18n="th_ext">Extensions</th>
-                <th data-i18n="th_text">Text &amp; Inline</th>
-                <th data-i18n="th_table">Table Cells</th>
-                <th data-i18n="th_visual">Page / Pixel</th>
-                <th data-i18n="th_ocr">Auto OCR</th>
+                <th data-i18n="th_ext">Uzantılar</th>
+                <th data-i18n="th_text">Metin &amp; Satır İçi</th>
+                <th data-i18n="th_table">Tablo Hücresi</th>
+                <th data-i18n="th_visual">Sayfa / Piksel</th>
+                <th data-i18n="th_ocr">Otomatik OCR</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td data-i18n="row_pdf">PDF Documents</td>
+                <td data-i18n="row_pdf">PDF Belgeleri</td>
                 <td class="mono">.pdf</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
               </tr>
               <tr>
                 <td data-i18n="row_docx">Word (Modern)</td>
                 <td class="mono">.docx</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
               </tr>
               <tr>
-                <td data-i18n="row_legacy">Legacy Office &amp; Rich Text</td>
+                <td data-i18n="row_legacy">Eski Ofis &amp; Zengin Metin</td>
                 <td class="mono">.doc, .odt, .rtf</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
               </tr>
               <tr>
-                <td data-i18n="row_sheet">Spreadsheets &amp; Delimited</td>
+                <td data-i18n="row_sheet">Tablolar &amp; Ayrılmış Veri</td>
                 <td class="mono">.xlsx, .xlsm, .csv, .tsv</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
               </tr>
               <tr>
-                <td data-i18n="row_img">Images &amp; Scans</td>
+                <td data-i18n="row_img">Görseller &amp; Taramalar</td>
                 <td class="mono">.png, .jpg, .tiff, .webp, .bmp</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
               </tr>
               <tr>
-                <td data-i18n="row_code">Plain Text &amp; Source Code</td>
+                <td data-i18n="row_code">Düz Metin &amp; Kaynak Kod</td>
                 <td class="mono">.txt, .md, .json, .py, ...</td>
-                <td><span class="pill-yes" data-i18n="yes">Yes</span></td>
+                <td><span class="pill-yes" data-i18n="yes">Var</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
                 <td><span class="pill-dim" data-i18n="na">—</span></td>
@@ -371,56 +391,54 @@
 
     <section id="install" class="section">
       <div class="container">
-        <h2 class="section-title" data-i18n="inst_title">Ready to compare?</h2>
-        <p class="section-lead" data-i18n="inst_lead">Install in seconds on Windows or Linux. No account or internet connection required.</p>
+        <h2 class="section-title" data-i18n="inst_title">Karşılaştırmaya hazır mısınız?</h2>
+        <p class="section-lead" data-i18n="inst_lead">Windows veya Linux&#x27;a saniyeler içinde kurun. Hesap veya internet bağlantısı gerekmez.</p>
 
         <div class="two-col">
           <div class="panel">
-            <h3 data-i18n="inst_desktop_t">Get the Desktop App</h3>
-            <p data-i18n="inst_desktop_p">
-              Download the standalone Windows installer (.exe) or Linux AppImage directly. Source and CLI instructions are also available on the download page.
-            </p>
+            <h3 data-i18n="inst_desktop_t">Masaüstü Uygulamasını Edinin</h3>
+            <p data-i18n="inst_desktop_p">Windows kurulumunu (.exe) veya Linux AppImage paketini doğrudan indirin. Kaynak kod ve CLI kurulumu da indirme sayfasında yer alır.</p>
             <div class="dl-actions" style="margin-top: 18px;">
-              <a class="btn btn-primary" href="../download.html" data-i18n="cta_download">Download</a>
-              <a class="btn btn-secondary" href="../changelog.html" data-i18n="foot_changelog">Changelog</a>
+              <a class="btn btn-primary" href="../download.html" data-i18n="cta_download">İndir</a>
+              <a class="btn btn-secondary" href="../changelog.html" data-i18n="foot_changelog">Sürüm Notları</a>
             </div>
           </div>
 
           <div class="panel">
-            <h3 data-i18n="priv_t">Built for Privacy</h3>
-            <p data-i18n="priv_p">Designed for legal, financial, and engineering teams whose documents must stay on-device.</p>
+            <h3 data-i18n="priv_t">Gizlilik Odaklı Tasarım</h3>
+            <p data-i18n="priv_p">Belgelerinin cihaz dışına çıkmasını istemeyen hukuk, finans ve mühendislik ekipleri için tasarlandı.</p>
             <ul class="check-list">
-              <li><span class="check-mark">✓</span><span data-i18n="priv_1">100% offline: no cloud uploads, no analytics, no tracking.</span></li>
-              <li><span class="check-mark">✓</span><span data-i18n="priv_2">Works on scanned PDFs automatically with built-in OCR.</span></li>
-              <li><span class="check-mark">✓</span><span data-i18n="priv_3">Clean native interface for Windows and Linux desktops.</span></li>
-              <li><span class="check-mark">✓</span><span data-i18n="priv_4">Right-click any two files in your file manager to compare.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_1">%100 çevrimdışı: bulut yüklemesi, analitik veya takip yok.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_2">Dahili OCR ile taranmış PDF&#x27;lerde otomatik çalışır.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_3">Windows ve Linux masaüstleri için sade, hızlı arayüz.</span></li>
+              <li><span class="check-mark">✓</span><span data-i18n="priv_4">Dosya yöneticinizde iki dosyaya sağ tıklayıp karşılaştırın.</span></li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="faq" class="section">
+    <section id="faq" class="section section-alt">
       <div class="container">
-        <h2 class="section-title" data-i18n="faq_title">Frequently asked questions</h2>
-        <p class="section-lead" data-i18n="faq_lead">Quick answers about privacy, OCR, local AI, and licensing.</p>
+        <h2 class="section-title" data-i18n="faq_title">Sıkça sorulan sorular</h2>
+        <p class="section-lead" data-i18n="faq_lead">Gizlilik, OCR, yerel yapay zeka ve lisanslama hakkında kısa yanıtlar.</p>
 
         <div class="faq-list">
           <details class="faq-item">
-            <summary data-i18n="faq1_q">Do my documents ever leave my computer?</summary>
-            <p data-i18n="faq1_a">No. All parsing, RapidOCR recognition, X-Ray pixel diffing, and local GGUF AI summaries run 100% offline on your own machine with zero telemetry.</p>
+            <summary data-i18n="faq1_q">Belgelerim bilgisayarımdan dışarı çıkıyor mu?</summary>
+            <p data-i18n="faq1_a">Hayır. Tüm ayrıştırma, RapidOCR tanıma, X-Ray piksel farkı ve yerel GGUF AI özetleri sıfır telemetri ile %100 çevrimdışı olarak kendi bilgisayarınızda çalışır.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq2_q">Do I need to install Tesseract or Microsoft Office?</summary>
-            <p data-i18n="faq2_a">No. DiffAnyDoc bundles RapidOCR (ONNX) for scanned PDFs and images, and parses DOCX, XLSX, DOC, ODT, and RTF natively without external office suites.</p>
+            <summary data-i18n="faq2_q">Tesseract veya Microsoft Office kurmam gerekiyor mu?</summary>
+            <p data-i18n="faq2_a">Hayır. DiffAnyDoc taranmış PDF ve görseller için RapidOCR (ONNX) içerir; DOCX, XLSX, DOC, ODT ve RTF dosyalarını harici ofis programı olmadan okur.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq3_q">Can I export Track Changes (.docx) or audit reports?</summary>
-            <p data-i18n="faq3_a">Yes. You can export an offline HTML or printable PDF report with SHA-256 checksums, or a Track Changes (.docx) redline file that opens natively in Word and LibreOffice.</p>
+            <summary data-i18n="faq3_q">Word Track Changes (.docx) veya denetim raporu alabilir miyim?</summary>
+            <p data-i18n="faq3_a">Evet. SHA-256 doğrulama özetli çevrimdışı HTML/PDF raporu veya Word ve LibreOffice&#x27;te doğrudan Değişiklikleri İzle olarak açılan redline .docx çıktısı alabilirsiniz.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq4_q">How does the local AI work without internet?</summary>
-            <p data-i18n="faq4_a">DiffAnyDoc downloads an Apache-2.0 GGUF model (such as Qwen2.5-0.5B or Qwen3-1.7B) once to your disk and runs it locally on your CPU via llamafile. You can also point it to an existing Ollama or local OpenAI-compatible server.</p>
+            <summary data-i18n="faq4_q">Yerel yapay zeka internetsiz nasıl çalışıyor?</summary>
+            <p data-i18n="faq4_a">DiffAnyDoc, Apache-2.0 lisanslı bir GGUF modelini (ör. Qwen2.5-0.5B veya Qwen3-1.7B) diskinize bir kez indirir ve llamafile ile CPU üzerinde çalıştırır. İsterseniz mevcut Ollama veya yerel OpenAI-uyumlu sunucunuza da bağlayabilirsiniz.</p>
           </details>
         </div>
       </div>
@@ -428,53 +446,49 @@
 
     <section id="contact" class="section">
       <div class="container">
-        <h2 class="section-title" data-i18n="contact_title">Contact &amp; Commercial Licensing</h2>
-        <p class="section-lead" data-i18n="contact_lead">
-          Questions about team deployment, volume licensing, or technical support? Send a message directly.
-        </p>
+        <h2 class="section-title" data-i18n="contact_title">İletişim &amp; Ticari Lisanslama</h2>
+        <p class="section-lead" data-i18n="contact_lead">Ekip kurulumu, toplu lisanslama veya teknik destek için doğrudan mesaj gönderin.</p>
 
         <div class="two-col">
           <div class="panel">
             <form id="contact-form" class="contact-form" data-endpoint="">
               <div class="form-row">
                 <div class="field">
-                  <label for="c-name" data-i18n="lbl_name">Name</label>
+                  <label for="c-name" data-i18n="lbl_name">Ad Soyad</label>
                   <input id="c-name" name="name" type="text" required autocomplete="name">
                 </div>
                 <div class="field">
-                  <label for="c-email" data-i18n="lbl_email">Email</label>
+                  <label for="c-email" data-i18n="lbl_email">E-posta</label>
                   <input id="c-email" name="email" type="email" required autocomplete="email">
                 </div>
               </div>
               <div class="field">
-                <label for="c-topic" data-i18n="lbl_topic">Topic</label>
+                <label for="c-topic" data-i18n="lbl_topic">Konu</label>
                 <select id="c-topic" name="topic">
-                  <option value="Commercial / Team License" data-i18n="opt_license">Commercial / Team License</option>
-                  <option value="Technical Support" data-i18n="opt_support">Technical Support</option>
-                  <option value="Feature Request" data-i18n="opt_feature">Feature Request</option>
-                  <option value="Other" data-i18n="opt_other">Other</option>
+                  <option value="Commercial / Team License" data-i18n="opt_license">Ticari / Ekip Lisansı</option>
+                  <option value="Technical Support" data-i18n="opt_support">Teknik Destek</option>
+                  <option value="Feature Request" data-i18n="opt_feature">Özellik İsteği</option>
+                  <option value="Other" data-i18n="opt_other">Diğer</option>
                 </select>
               </div>
               <div class="field">
-                <label for="c-msg" data-i18n="lbl_msg">Message</label>
+                <label for="c-msg" data-i18n="lbl_msg">Mesaj</label>
                 <textarea id="c-msg" name="message" rows="4" required></textarea>
               </div>
               <div class="form-actions">
-                <button class="btn btn-primary" type="submit" data-i18n="btn_send">Send Message</button>
+                <button class="btn btn-primary" type="submit" data-i18n="btn_send">Mesaj Gönder</button>
                 <span id="form-status" class="form-status" role="status" aria-live="polite"></span>
               </div>
             </form>
           </div>
 
           <div class="panel">
-            <h3 data-i18n="direct_t">Direct Channels</h3>
-            <p data-i18n="direct_p">
-              Prefer email or public issue tracking? Use the channels below.
-            </p>
+            <h3 data-i18n="direct_t">Doğrudan Kanallar</h3>
+            <p data-i18n="direct_p">E-posta veya GitHub üzerinden ulaşmayı tercih ederseniz:</p>
             <ul class="check-list">
-              <li><span class="check-mark">→</span><span><strong data-i18n="direct_mail">Email:</strong> <a href="mailto:contact@diffanydoc.com">contact@diffanydoc.com</a></span></li>
-              <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Bug reports:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
-              <li><span class="check-mark">→</span><span data-i18n="direct_ent">On-premise / air-gapped team licensing inquiries are answered directly.</span></li>
+              <li><span class="check-mark">→</span><span><strong data-i18n="direct_mail">E-posta:</strong> <a href="mailto:contact@diffanydoc.com">contact@diffanydoc.com</a></span></li>
+              <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Hata bildirimi:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
+              <li><span class="check-mark">→</span><span data-i18n="direct_ent">Kurum içi / internetsiz (air-gapped) ekip lisans talepleri doğrudan yanıtlanır.</span></li>
             </ul>
           </div>
         </div>
@@ -490,38 +504,38 @@
             <img src="../assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
             <span>DiffAny<span class="brand-accent">Doc</span></span>
           </a>
-          <p class="footer-desc" data-i18n="foot_desc">
-            Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.
-          </p>
+          <p class="footer-desc" data-i18n="foot_desc">PDF, Word, Excel, tarama ve kod dosyaları için yerel öncelikli masaüstü ve CLI belge analizi, dahili OCR, X-Ray bindirmesi ve çevrimdışı AI özetleriyle.</p>
         </div>
 
         <div class="footer-col">
-          <h4 data-i18n="foot_product">Product</h4>
+          <h4 data-i18n="foot_product">Ürün</h4>
           <ul>
-            <li><a href="#features" data-i18n="nav_features">Features</a></li>
-            <li><a href="#formats" data-i18n="nav_formats">Formats</a></li>
-            <li><a href="../download.html" data-i18n="nav_download">Download</a></li>
-            <li><a href="../changelog.html" data-i18n="foot_changelog">Changelog</a></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
-          <h4 data-i18n="foot_guides">Guides</h4>
-          <ul>
-            <li><a href="../compare-pdf-word.html">PDF vs Word (.docx)</a></li>
-            <li><a href="../xray-pdf-diff.html">X-Ray PDF Diff</a></li>
-            <li><a href="../offline-ocr-diff.html">Offline OCR Diff</a></li>
+            <li><a href="#features" data-i18n="nav_features">Özellikler</a></li>
+            <li><a href="#formats" data-i18n="nav_formats">Formatlar</a></li>
+            <li><a href="../download.html" data-i18n="nav_download">İndir</a></li>
+            <li><a href="../changelog.html" data-i18n="foot_changelog">Sürüm Notları</a></li>
             <li><a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <h4 data-i18n="foot_guides">Rehberler</h4>
           <ul>
-            <li><a href="../privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
-            <li><a href="../terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="../compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="../xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="../offline-ocr-diff.html">Offline OCR Diff</a></li>
+            <li><a href="../moved-paragraphs-diff.html">Moved Paragraphs</a></li>
+            <li><a href="../audit-proof-document-diff.html">Private AI &amp; Audit</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Yasal &amp; Destek</h4>
+          <ul>
+            <li><a href="../privacy.html" data-i18n="foot_privacy">Gizlilik Politikası</a></li>
+            <li><a href="../terms.html" data-i18n="foot_terms">Kullanım Koşulları</a></li>
             <li><a href="../eula.html" data-i18n="foot_eula">EULA</a></li>
-            <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="#contact" data-i18n="nav_contact">İletişim</a></li>
           </ul>
         </div>
       </div>
@@ -535,12 +549,11 @@
 
   <dialog id="img-dialog" class="img-dialog">
     <div class="dialog-bar">
-      <button id="dialog-close" class="icon-btn" type="button" data-i18n="close">Close</button>
+      <button id="dialog-close" class="icon-btn" type="button" data-i18n="close">Kapat</button>
     </div>
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="../app.js" defer></script>
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "91749e548b8a43d1b1faf0f1b72ac8b8"}'></script>
+  <script src="../app.js?v=20261213b" defer></script>
 </body>
 </html>
