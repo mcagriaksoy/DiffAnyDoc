@@ -93,14 +93,14 @@
     <div class="container header-inner">
       <a class="brand" href="#">
         <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
-        <span>DiffAny<span class="brand-accent">Doc</span></span>
-        <span class="version-tag">v0.7.3</span>
+        <span>DiffAny<span id="brand-cycle" class="brand-accent">Doc</span></span>
       </a>
       <nav class="nav" aria-label="Primary">
         <div class="nav-links">
           <a href="#how-it-works" data-i18n="nav_how">How it works</a>
           <a href="#features" data-i18n="nav_features">Features</a>
           <a href="#formats" data-i18n="nav_formats">Formats</a>
+          <a href="guides.html" data-i18n="nav_guides">Guides</a>
           <a href="download.html" data-i18n="nav_download">Download</a>
           <a href="#contact" data-i18n="nav_contact">Contact</a>
           <a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a>
@@ -115,11 +115,29 @@
 
   <main>
     <section class="hero">
+      <svg id="hero-bg" class="hero-bg" viewBox="0 0 1440 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Left margin: non-overlapping Delta triangles, dashed shift arrow & diff box -->
+        <polygon points="84,56 44,126 124,126" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" opacity="0.16"/>
+        <path d="M48 218 C 102 184, 152 212, 206 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
+        <path d="M198 176 L208 177 L203 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
+        <circle cx="48" cy="218" r="6" fill="var(--accent)" opacity="0.18"/>
+        <rect x="46" y="294" width="112" height="28" rx="5" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.15"/>
+        <polygon points="154,394 128,440 180,440" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-14 154 417)" opacity="0.14"/>
+
+        <!-- Right margin: non-overlapping Delta triangles, dashed shift arrows & diff box -->
+        <polygon points="1320,56 1274,136 1366,136" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(12 1320 98)" opacity="0.16"/>
+        <path d="M1190 198 C 1255 166, 1315 212, 1384 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
+        <path d="M1376 175 L1386 177 L1380 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
+        <circle cx="1188" cy="198" r="7" fill="var(--accent)" opacity="0.18"/>
+        <rect x="1235" y="284" width="144" height="30" rx="6" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.15"/>
+        <path d="M1210 388 C 1265 412, 1320 364, 1384 394" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.22"/>
+        <polygon points="1264,434 1238,478 1290,478" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-10 1264 456)" opacity="0.14"/>
+      </svg>
       <div class="container">
         <div class="hero-head">
-          <h1 data-i18n="hero_title">Compare any two documents side by side, completely offline.</h1>
+          <h1 data-i18n="hero_title">Compare anything, even in different formats, orders, or wording.</h1>
           <p class="hero-sub" data-i18n="hero_sub">
-            Check contracts, spreadsheets, and scanned PDFs in seconds. DiffAnyDoc reads scanned pages automatically, draws arrows to show moved paragraphs, and summarizes what changed.
+            Match a Word draft against a scanned PDF, trace paragraphs that moved to another page, or inspect tables and images side by side, 100% offline.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="download.html" data-i18n="cta_download">Download</a>
@@ -140,13 +158,13 @@
             <span id="showcase-caption" class="showcase-caption">Word-level inline diff, per-line merge arrows (→ / ←), and minimap.</span>
           </div>
           <div class="showcase-stage">
-            <img id="showcase-img" src="assets/textview.png" alt="DiffAnyDoc application screenshot" width="1340" height="892" fetchpriority="high">
+            <img id="showcase-img" src="assets/hero-ui.png" alt="DiffAnyDoc application screenshot" width="1220" height="732" fetchpriority="high">
           </div>
         </div>
       </div>
     </section>
 
-    <section id="how-it-works" class="section">
+    <section id="how-it-works" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="how_title">How it works &amp; who it's for</h2>
         <p class="section-lead" data-i18n="how_lead">
@@ -205,6 +223,7 @@
           <div class="ai-models">
             <div class="ai-model-row"><span>Fast (Default · ~215 MB)</span><span data-i18n="ai_def">Qwen2.5-0.5B</span></div>
             <div class="ai-model-row"><span>Balanced &amp; Accurate</span><span data-i18n="ai_built">Qwen3 / SmolLM2</span></div>
+            <div class="ai-model-row"><span>TÜBİTAK BİLGEM · Bilge (Turkish)</span><span data-i18n="ai_bilge">Preparing</span></div>
             <div class="ai-model-row"><span>Custom Local Model</span><span data-i18n="ai_cust">GGUF / Ollama</span></div>
           </div>
         </div>
@@ -237,62 +256,85 @@
           Every format is parsed into a unified Document -&gt; Page -&gt; Block model, combining OCR, visual registration, shift-matching arrows, and local AI summaries.
         </p>
 
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f1_title">Cross-Format Semantic &amp; Table Diff</h3>
-              <span class="feature-badge" data-i18n="f1_badge">PDF · DOCX · XLSX</span>
+        <div class="split-list">
+          <article class="split-row">
+            <div class="split-media">
+              <img src="assets/crop-arrows.png" alt="Side-by-side PDF pages view with shift arrows" width="1245" height="310" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f1_desc">
-              Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).
-            </p>
-            <div class="feature-media">
-              <img src="assets/pageview-table.png" alt="Table and CSV cell comparison view" width="1340" height="892" loading="lazy" class="zoomable">
-            </div>
-            <div class="feature-meta" data-i18n="f1_meta">Side-to-side merge (→ / ←) + live similarity score</div>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-head">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f2_badge">#1, #2 · ⇄ Arrows</span>
               <h3 data-i18n="f2_title">Shift Arrows &amp; X-Ray Vision</h3>
-              <span class="feature-badge" data-i18n="f2_badge">#1, #2 · ⇄ Arrows</span>
+              <p data-i18n="f2_desc">
+                Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. Switch cleanly between Off, Show boxes, and Show lines.
+              </p>
+              <div class="split-meta" data-i18n="f2_meta">Connecting shift arrows + 3-way overlay mode switch</div>
             </div>
-            <p data-i18n="f2_desc">
-              Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. X-Ray mode aligns scans (±4 pt) and marks red/green ink.
-            </p>
-            <div class="feature-media">
-              <img src="assets/xray.png" alt="X-Ray Vision pixel-registered overlay" width="1340" height="892" loading="lazy" class="zoomable">
-            </div>
-            <div class="feature-meta" data-i18n="f2_meta">Connecting shift arrows + 3-way overlay mode switch</div>
           </article>
 
-          <article class="feature-card">
-            <div class="feature-head">
+          <article class="split-row reverse">
+            <div class="split-media">
+              <img src="assets/crop-xray.png" alt="X-Ray Vision pixel-registered overlay" width="566" height="406" loading="lazy" class="zoomable">
+            </div>
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
               <h3 data-i18n="f3_title">Image PDF OCR &amp; Offline AI Summary</h3>
-              <span class="feature-badge" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
+              <p data-i18n="f3_desc">
+                Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). X-Ray mode aligns shifted scans (±4 pt), marks removed/added ink in red/green, and lets local AI summarize changes.
+              </p>
+              <div class="split-meta" data-i18n="f3_meta">SHA-256 cached OCR + offline GGUF change summaries</div>
             </div>
-            <p data-i18n="f3_desc">
-              Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). Local CPU AI summarizes document changes, separates layout shifts from real edits, and explains rows inline.
-            </p>
-            <div class="feature-media">
-              <img src="assets/pageview.png" alt="Side-by-side PDF pages view with bounding boxes" width="1340" height="892" loading="lazy" class="zoomable">
-            </div>
-            <div class="feature-meta" data-i18n="f3_meta">SHA-256 cached OCR + offline GGUF change summaries</div>
           </article>
 
-          <article class="feature-card">
-            <div class="feature-head">
-              <h3 data-i18n="f4_title">3-Way Diff, Redline DOCX &amp; Reports</h3>
-              <span class="feature-badge" data-i18n="f4_badge">SHA-256 · DOCX · PDF</span>
+          <article class="split-row">
+            <div class="split-media">
+              <img src="assets/crop-tables.png" alt="Table and CSV cell comparison view" width="1245" height="210" loading="lazy" class="zoomable">
             </div>
-            <p data-i18n="f4_desc">
-              Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.
-            </p>
-            <div class="feature-media">
-              <img src="assets/report.png" alt="Offline HTML and PDF verification report" width="1340" height="892" loading="lazy" class="zoomable">
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f1_badge">PDF · DOCX · XLSX</span>
+              <h3 data-i18n="f1_title">Cross-Format Semantic &amp; Table Diff</h3>
+              <p data-i18n="f1_desc">
+                Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).
+              </p>
+              <div class="split-meta" data-i18n="f1_meta">Side-to-side merge (→ / ←) + live similarity score</div>
             </div>
-            <div class="feature-meta" data-i18n="f4_meta">Multi-tab sessions + Track Changes redline export</div>
           </article>
+
+          <article class="split-row reverse">
+            <div class="split-media">
+              <img src="assets/crop-report.png" alt="Offline HTML and PDF verification report" width="1320" height="515" loading="lazy" class="zoomable">
+            </div>
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f4_badge">SHA-256 · DOCX · PDF</span>
+              <h3 data-i18n="f4_title">3-Way Diff, Redline DOCX &amp; Reports</h3>
+              <p data-i18n="f4_desc">
+                Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.
+              </p>
+              <div class="split-meta" data-i18n="f4_meta">Multi-tab sessions + Track Changes redline export</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="ai-summary" class="section section-alt">
+      <div class="container">
+        <div class="new-ai-card">
+          <div class="new-ai-body">
+            <span class="new-badge" data-i18n="new_badge">New</span>
+            <div class="new-ai-head">
+              <img src="assets/icon.svg" alt="DiffAnyDoc Delta icon" width="34" height="34" class="ai-hover-icon">
+              <h2 data-i18n="new_ai_t">Offline AI Summary</h2>
+            </div>
+            <p data-i18n="new_ai_p1">
+              Reviewing technical datasheets, supplier invoices, or long contracts? Local AI models inspect every changed line on your CPU and summarize what actually matters.
+            </p>
+            <p data-i18n="new_ai_p2">
+              It separates harmless layout shifts from real wording or numeric edits, and explains individual rows inline without sending a single byte online.
+            </p>
+          </div>
+          <div class="new-ai-media">
+            <img src="assets/ai-summary.png" alt="DiffAnyDoc Local AI Semantic Analysis view" width="934" height="724" loading="lazy" class="zoomable">
+          </div>
         </div>
       </div>
     </section>
@@ -400,7 +442,7 @@
       </div>
     </section>
 
-    <section id="faq" class="section">
+    <section id="faq" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="faq_title">Frequently asked questions</h2>
         <p class="section-lead" data-i18n="faq_lead">Quick answers about privacy, OCR, local AI, and licensing.</p>
@@ -488,7 +530,7 @@
         <div>
           <a class="footer-brand" href="#">
             <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
-            <span>DiffAny<span class="brand-accent">Doc</span></span>
+            <span>DiffAny<span id="brand-cycle" class="brand-accent">Doc</span></span>
           </a>
           <p class="footer-desc" data-i18n="foot_desc">
             Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.
@@ -502,6 +544,7 @@
             <li><a href="#formats" data-i18n="nav_formats">Formats</a></li>
             <li><a href="download.html" data-i18n="nav_download">Download</a></li>
             <li><a href="changelog.html" data-i18n="foot_changelog">Changelog</a></li>
+            <li><a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a></li>
           </ul>
         </div>
 
@@ -511,7 +554,8 @@
             <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
             <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
             <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
-            <li><a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="moved-paragraphs-diff.html">Moved Paragraphs</a></li>
+            <li><a href="audit-proof-document-diff.html">Private AI &amp; Audit</a></li>
           </ul>
         </div>
 
@@ -541,6 +585,5 @@
   </dialog>
 
   <script src="app.js" defer></script>
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "91749e548b8a43d1b1faf0f1b72ac8b8"}'></script>
 </body>
 </html>

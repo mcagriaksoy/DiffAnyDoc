@@ -1,0 +1,97 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 2 /Kids [5 0 R 7 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Length 1273 >>
+stream
+BT
+/F1 12 Tf
+16 TL
+72 770 Td
+(INVOICE & SERVICE STATEMENT - REVISION 1.0) Tj
+T*
+(Invoice ID: INV-2026-0412   Issue Date: 2026-11-01) Tj
+T*
+() Tj
+T*
+(1. Scope of Services) Tj
+T*
+(Provider shall deliver document processing and auditing modules) Tj
+T*
+(within 30 calendar days from the Effective Date.) Tj
+T*
+() Tj
+T*
+(2. Confidentiality & Data Handling) Tj
+T*
+(All client documents remain strictly offline on local hardware.) Tj
+T*
+(Neither party may upload confidential records to external clouds.) Tj
+T*
+() Tj
+T*
+(3. Payment Terms) Tj
+T*
+(Client shall pay a fixed annual fee of USD 45,000 net 30.) Tj
+ET
+0.5 w
+72.0 360.0 m 512.0 360.0 l S
+72.0 334.0 m 512.0 334.0 l S
+72.0 308.0 m 512.0 308.0 l S
+72.0 282.0 m 512.0 282.0 l S
+72.0 360.0 m 72.0 282.0 l S
+242.0 360.0 m 242.0 282.0 l S
+382.0 360.0 m 382.0 282.0 l S
+512.0 360.0 m 512.0 282.0 l S
+BT /F1 10 Tf 76.0 340.0 Td (Item) Tj ET
+BT /F1 10 Tf 246.0 340.0 Td (Delivery Date) Tj ET
+BT /F1 10 Tf 386.0 340.0 Td (Amount \(USD\)) Tj ET
+BT /F1 10 Tf 76.0 314.0 Td (Core Engine License) Tj ET
+BT /F1 10 Tf 246.0 314.0 Td (2026-11-15) Tj ET
+BT /F1 10 Tf 386.0 314.0 Td (25,000) Tj ET
+BT /F1 10 Tf 76.0 288.0 Td (Embedded OCR Pack) Tj ET
+BT /F1 10 Tf 246.0 288.0 Td (2026-12-01) Tj ET
+BT /F1 10 Tf 386.0 288.0 Td (20,000) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 4 0 R >>
+endobj
+6 0 obj
+<< /Length 132 >>
+stream
+BT
+/F1 12 Tf
+16 TL
+72 770 Td
+(4. Governing Law & Compliance) Tj
+T*
+(This Statement shall be governed by the laws of Germany.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents 6 0 R >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000218 00000 n 
+0000001542 00000 n 
+0000001668 00000 n 
+0000001850 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1976
+%%EOF

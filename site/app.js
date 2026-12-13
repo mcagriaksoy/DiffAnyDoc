@@ -8,10 +8,11 @@
       nav_formats: "Formats",
       nav_install: "Install",
       nav_download: "Download",
+      nav_guides: "Guides",
       nav_contact: "Contact",
-      hero_title: "Compare any two documents side by side, completely offline.",
+      hero_title: "Compare anything, even in different formats, orders, or wording.",
       hero_sub:
-        "Check contracts, spreadsheets, and scanned PDFs in seconds. DiffAnyDoc reads scanned pages automatically, draws arrows to show moved paragraphs, and summarizes what changed.",
+        "Match a Word draft against a scanned PDF, trace paragraphs that moved to another page, or inspect tables and images side by side, 100% offline.",
       cta_download: "Download",
       cta_how: "See How It Works",
       hero_trust: "Windows / Linux / CLI · 100% Offline · No telemetry or account required",
@@ -49,6 +50,7 @@
         "Your contracts and spreadsheets are never sent to the cloud. DiffAnyDoc includes optional offline AI models that run directly on your computer to summarize what changed, separate layout shifts from real edits, and explain differences in plain language.",
       ai_def: "Qwen2.5-0.5B",
       ai_built: "Qwen3 / SmolLM2",
+      ai_bilge: "Preparing",
       ai_cust: "GGUF / Ollama",
       aud1_t: "Legal & Compliance",
       aud1_p: "Compare .docx drafts against signed or scanned .pdf contracts without uploading confidential files.",
@@ -81,6 +83,12 @@
       f4_desc:
         "Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.",
       f4_meta: "Multi-tab sessions + Track Changes redline export",
+      new_badge: "New",
+      new_ai_t: "Offline AI Summary",
+      new_ai_p1:
+        "Reviewing technical datasheets, supplier invoices, or long contracts? Local AI models inspect every changed line on your CPU and summarize what actually matters.",
+      new_ai_p2:
+        "It separates harmless layout shifts from real wording or numeric edits, and explains individual rows inline without sending a single byte online.",
       fmt_title: "Supported formats",
       fmt_lead: "Native parsers with zero external office suite dependencies.",
       th_format: "Format",
@@ -156,6 +164,23 @@
       err404_t: "Page not found",
       err404_p: "The page you requested does not exist or has moved.",
       err404_home: "Back to Home",
+      guides_title: "Guides & Common Questions",
+      guides_lead: "Real document comparison problems and how DiffAnyDoc handles them without cloud uploads or lossy conversion.",
+      g1_t: "Why do plain diff tools break when a paragraph moves?",
+      g1_p: "Standard line-by-line tools mark moved clauses as deleted and re-added. See how numbered arrows (#1, #2) track moved content cleanly.",
+      g2_t: "How can I compare a PDF against a Word (.docx) file?",
+      g2_p: "Converting PDF back to Word creates noisy formatting artifacts. Compare both formats directly through a shared document model.",
+      g3_t: "Why do scanned PDFs fail regular pixel comparisons?",
+      g3_p: "A 2 mm scanner offset lights up the whole page in naive image diffs. X-Ray registration compensates for shift before highlighting ink changes.",
+      g4_t: "How do I compare scanned contracts without cloud OCR?",
+      g4_p: "Built-in RapidOCR reads image-only PDFs and photos automatically on your machine, with SHA-256 caching and zero Tesseract setup.",
+      g5_t: "How can I get AI summaries without uploading confidential files?",
+      g5_p: "Run compact open-weights models locally on your CPU, then export Word Track Changes (.docx) or SHA-256 audit reports.",
+      read_guide: "Read guide",
+      consent_text: "We store theme/language preferences locally and only load privacy-friendly Cloudflare Web Analytics if you accept.",
+      consent_essential: "Essential Only",
+      consent_accept: "Accept",
+      consent_privacy: "Privacy Policy",
       dl_title: "Download DiffAnyDoc",
       dl_lead: "Standalone desktop builds and source installation. Everything runs locally with zero telemetry.",
       dl_available: "Available · v0.7.3",
@@ -192,10 +217,11 @@
       nav_formats: "Formatlar",
       nav_install: "Kurulum",
       nav_download: "İndir",
+      nav_guides: "Rehberler",
       nav_contact: "İletişim",
-      hero_title: "İki belgeyi yan yana, tamamen çevrimdışı karşılaştırın.",
+      hero_title: "Farklı format, sıra veya ifadede olsa bile her şeyi karşılaştırın.",
       hero_sub:
-        "Sözleşmeleri, tabloları ve taranmış PDF'leri saniyeler içinde inceleyin. DiffAnyDoc taranmış sayfaları otomatik okur, taşınan bölümleri oklarla gösterir ve değişiklikleri özetler.",
+        "Bir Word taslağını taranmış PDF ile eşleştirin, başka sayfaya kayan paragrafları oklarla izleyin veya tablolarla görselleri yan yana inceleyin, %100 çevrimdışı.",
       cta_download: "İndir",
       cta_how: "Nasıl Çalışır?",
       hero_trust: "Windows / Linux / CLI · %100 Çevrimdışı · Telemetri ve hesap gerektirmez",
@@ -233,6 +259,7 @@
         "Sözleşmeleriniz ve tablolarınız asla buluta gönderilmez. DiffAnyDoc, doğrudan bilgisayarınızda çalışan isteğe bağlı çevrimdışı AI modelleriyle nelerin değiştiğini sade bir dille özetler.",
       ai_def: "Qwen2.5-0.5B",
       ai_built: "Qwen3 / SmolLM2",
+      ai_bilge: "Hazırlanıyor",
       ai_cust: "GGUF / Ollama",
       aud1_t: "Hukuk & Uyumluluk",
       aud1_p: "Gizli dosyaları buluta yüklemeden .docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle karşılaştırın.",
@@ -265,6 +292,12 @@
       f4_desc:
         "Bayt düzeyinde aynı dosyalar SHA-256 ile 0 ms'de atlanır. Klasör risk CSV özeti alın, 3-yönlü karşılaştırma yapın, metadata/gizli karakterleri denetleyin ve Track Changes (.docx) veya PDF raporu alın.",
       f4_meta: "Çoklu sekme oturumları + Track Changes .docx dışa aktarma",
+      new_badge: "Yeni",
+      new_ai_t: "Çevrimdışı AI Özeti",
+      new_ai_p1:
+        "Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU'nuzda inceleyip önemli farkları özetler.",
+      new_ai_p2:
+        "Masum düzen kaymalarını gerçek metin veya tutar değişikliklerinden ayırır, tek bir bayt bile internete göndermeden satırları açıklar.",
       fmt_title: "Desteklenen formatlar",
       fmt_lead: "Harici ofis paketi gerektirmeyen yerleşik ayrıştırıcılar.",
       th_format: "Format",
@@ -340,6 +373,23 @@
       err404_t: "Sayfa bulunamadı",
       err404_p: "Aradığınız sayfa mevcut değil veya taşınmış.",
       err404_home: "Ana Sayfaya Dön",
+      guides_title: "Rehberler ve Sıkça Sorulan Sorunlar",
+      guides_lead: "Gerçek belge karşılaştırma problemleri ve DiffAnyDoc'un buluta yüklemeden sunduğu çözümler.",
+      g1_t: "Düz diff araçları taşınan paragraflarda neden bozulur?",
+      g1_p: "Klasik satır bazlı araçlar yeri değişen maddeleri silindi ve yeniden eklendi gösterir. Numaralı okların (#1, #2) bunu nasıl çözdüğünü görün.",
+      g2_t: "PDF ile Word (.docx) dosyasını dönüştürmeden nasıl karşılaştırırım?",
+      g2_p: "PDF'i Word'e çevirmek biçim bozulmalarına yol açar. İki formatı ortak belge modeli üzerinden doğrudan karşılaştırın.",
+      g3_t: "Taranmış PDF'lerde piksel karşılaştırması neden tüm sayfayı boyar?",
+      g3_p: "2 mm tarayıcı kayması bile klasik piksel farkında tüm sayfayı değiştirir. X-Ray hizalaması önce kaymayı telafi eder.",
+      g4_t: "Bulut OCR kullanmadan taranmış sözleşmeleri nasıl karşılaştırırım?",
+      g4_p: "Dahili RapidOCR resim PDF'leri ve fotoğrafları bilgisayarınızda otomatik okur; Tesseract kurulumu gerekmez.",
+      g5_t: "Gizli dosyaları yüklemeden nasıl AI özeti alırım?",
+      g5_p: "Açık ağırlıklı kompakt modelleri CPU'nuzda yerel çalıştırın, ardından Word Track Changes (.docx) veya SHA-256 raporu alın.",
+      read_guide: "Rehberi oku",
+      consent_text: "Tema ve dil tercihinizi tarayıcınızda saklıyoruz; çerezsiz Cloudflare Web Analytics yalnızca onay verirseniz yüklenir.",
+      consent_essential: "Sadece Zorunlu",
+      consent_accept: "Kabul Et",
+      consent_privacy: "Gizlilik Politikası",
       dl_title: "DiffAnyDoc İndir",
       dl_lead: "Bağımsız masaüstü paketleri ve kaynaktan kurulum. Her şey sıfır telemetri ile yerel olarak çalışır.",
       dl_available: "Yayında · v0.7.3",
@@ -372,7 +422,7 @@
 
   const ASSET_PREFIX = location.pathname.includes("/tr") ? "../" : "";
   const VIEWS = {
-    text: { src: `${ASSET_PREFIX}assets/textview.png`, capKey: "cap_text" },
+    text: { src: `${ASSET_PREFIX}assets/hero-ui.png`, capKey: "cap_text" },
     pages: { src: `${ASSET_PREFIX}assets/pageview.png`, capKey: "cap_pages" },
     tables: { src: `${ASSET_PREFIX}assets/pageview-table.png`, capKey: "cap_tables" },
     xray: { src: `${ASSET_PREFIX}assets/xray.png`, capKey: "cap_xray" },
@@ -449,7 +499,121 @@
   document.getElementById("lang-toggle")?.addEventListener("click", () => {
     lang = lang === "en" ? "tr" : "en";
     setPref("dad_lang", lang);
-    applyI18n();
+    // Brand suffix cycle: Doc (blue) -> PDF (red) -> Image (green) -> Text (brown) -> Thing (black/text)
+  const brandCycle = document.getElementById("brand-cycle");
+  if (brandCycle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const words = [
+      { text: "Doc", cls: "" },
+      { text: "PDF", cls: "is-pdf" },
+      { text: "Image", cls: "is-image" },
+      { text: "Text", cls: "is-text" },
+      { text: "Thing", cls: "is-thing" },
+    ];
+    let idx = 0;
+    setInterval(() => {
+      brandCycle.classList.add("is-fade");
+      setTimeout(() => {
+        idx = (idx + 1) % words.length;
+        brandCycle.textContent = words[idx].text;
+        brandCycle.classList.remove("is-pdf", "is-image", "is-text", "is-thing", "is-fade");
+        if (words[idx].cls) brandCycle.classList.add(words[idx].cls);
+      }, 220);
+    }, 2400);
+  }
+
+  // Randomize Hero background Delta triangles & dashed shift arrows on each load
+  const heroBg = document.getElementById("hero-bg");
+  if (heroBg) {
+    const NS = "http://www.w3.org/2000/svg";
+    const rnd = (min, max) => Math.round(min + Math.random() * (max - min));
+    const el = (tag, attrs) => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      return n;
+    };
+    heroBg.textContent = "";
+
+    // Left and right margin zones (avoid center text/showcase)
+    const zones = [
+      [35, 225],
+      [1155, 1385],
+    ];
+    zones.forEach(([xMin, xMax]) => {
+      // 2 Delta triangles per side
+      for (let i = 0; i < 2; i++) {
+        const cx = rnd(xMin + 25, xMax - 25);
+        const cy = rnd(55 + i * 210, 180 + i * 210);
+        const s = rnd(24, 46);
+        const rot = rnd(-28, 28);
+        const pts = `${cx},${cy - s} ${cx - s * 0.9},${cy + s * 0.7} ${cx + s * 0.9},${cy + s * 0.7}`;
+        heroBg.appendChild(
+          el("polygon", {
+            points: pts,
+            stroke: "var(--accent)",
+            "stroke-width": "1.8",
+            "stroke-linejoin": "round",
+            transform: `rotate(${rot} ${cx} ${cy})`,
+            opacity: (0.12 + Math.random() * 0.08).toFixed(2),
+          })
+        );
+      }
+
+      // 2 dashed curved shift arrows per side
+      for (let i = 0; i < 2; i++) {
+        const x1 = rnd(xMin, xMin + 60);
+        const y1 = rnd(110 + i * 185, 215 + i * 185);
+        const x2 = rnd(xMax - 65, xMax);
+        const y2 = y1 + rnd(-45, 45);
+        const cx1 = Math.round((x1 + x2) / 2);
+        const cy1 = y1 + rnd(-55, 55);
+        heroBg.appendChild(
+          el("path", {
+            d: `M${x1} ${y1} Q ${cx1} ${cy1}, ${x2} ${y2}`,
+            stroke: "var(--accent)",
+            "stroke-width": "1.8",
+            "stroke-dasharray": "5 5",
+            opacity: (0.18 + Math.random() * 0.1).toFixed(2),
+          })
+        );
+        heroBg.appendChild(
+          el("circle", {
+            cx: x1,
+            cy: y1,
+            r: rnd(5, 8),
+            fill: "var(--accent)",
+            opacity: "0.18",
+          })
+        );
+        heroBg.appendChild(
+          el("path", {
+            d: `M${x2 - 8} ${y2 - 5} L${x2 + 1} ${y2} L${x2 - 6} ${y2 + 6}`,
+            stroke: "var(--accent)",
+            "stroke-width": "1.8",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            opacity: "0.24",
+          })
+        );
+      }
+
+      // 1 subtle dashed diff box per side
+      heroBg.appendChild(
+        el("rect", {
+          x: rnd(xMin + 10, xMax - 125),
+          y: rnd(200, 350),
+          width: rnd(95, 135),
+          height: rnd(24, 34),
+          rx: 5,
+          stroke: "var(--accent)",
+          "stroke-width": "1.4",
+          "stroke-dasharray": "4 4",
+          opacity: "0.15",
+        })
+      );
+    });
+  }
+
+  applyI18n();
   });
 
   // Showcase tabs
@@ -528,6 +692,65 @@
       if (formStatus) formStatus.textContent = I18N[lang].form_err;
     }
   });
+
+  // Brand suffix cycle: Doc (blue) -> PDF (red) -> Image (green) -> Text (brown) -> Thing (black/text)
+  const brandCycle = document.getElementById("brand-cycle");
+  if (brandCycle && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const words = [
+      { text: "Doc", cls: "" },
+      { text: "PDF", cls: "is-pdf" },
+      { text: "Image", cls: "is-image" },
+      { text: "Text", cls: "is-text" },
+      { text: "Thing", cls: "is-thing" },
+    ];
+    let idx = 0;
+    setInterval(() => {
+      brandCycle.classList.add("is-fade");
+      setTimeout(() => {
+        idx = (idx + 1) % words.length;
+        brandCycle.textContent = words[idx].text;
+        brandCycle.classList.remove("is-pdf", "is-image", "is-text", "is-thing", "is-fade");
+        if (words[idx].cls) brandCycle.classList.add(words[idx].cls);
+      }, 220);
+    }, 2400);
+  }
+
+  // Cookie / Analytics consent banner (loads Cloudflare Web Analytics only after accept)
+  function loadAnalytics() {
+    if (document.querySelector('script[data-cf-beacon]')) return;
+    const s = document.createElement("script");
+    s.defer = true;
+    s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+    s.setAttribute("data-cf-beacon", '{"token": "91749e548b8a43d1b1faf0f1b72ac8b8"}');
+    document.body.appendChild(s);
+  }
+
+  const consent = getPref("dad_consent");
+  if (consent === "accepted") {
+    loadAnalytics();
+  } else if (!consent) {
+    const banner = document.createElement("aside");
+    banner.className = "consent-banner";
+    banner.setAttribute("role", "dialog");
+    banner.setAttribute("aria-label", "Cookie consent");
+    banner.innerHTML =
+      `<p data-i18n="consent_text">${I18N[lang].consent_text}</p>` +
+      `<div class="consent-actions">` +
+      `<a href="privacy.html" style="margin-right:auto;font-size:12.5px;" data-i18n="consent_privacy">${I18N[lang].consent_privacy}</a>` +
+      `<button type="button" class="btn btn-secondary" id="consent-min" data-i18n="consent_essential">${I18N[lang].consent_essential}</button>` +
+      `<button type="button" class="btn btn-primary" id="consent-ok" data-i18n="consent_accept">${I18N[lang].consent_accept}</button>` +
+      `</div>`;
+    document.body.appendChild(banner);
+    document.getElementById("consent-min")?.addEventListener("click", () => {
+      setPref("dad_consent", "essential");
+      banner.remove();
+    });
+    document.getElementById("consent-ok")?.addEventListener("click", () => {
+      setPref("dad_consent", "accepted");
+      loadAnalytics();
+      banner.remove();
+    });
+  }
 
   applyI18n();
 })();

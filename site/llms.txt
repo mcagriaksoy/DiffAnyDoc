@@ -15,11 +15,14 @@ DiffAnyDoc parses each format into a unified Document -> Page -> Block intermedi
 
 ## Pages
 - [Home](https://diffanydoc.com/): Product overview, screenshots, architecture pipeline, format matrix, and FAQ
+- [Guides](https://diffanydoc.com/guides.html): Answers to common document diff questions
 - [Download](https://diffanydoc.com/download.html): Windows (.exe/.zip), Linux (AppImage/.tar.gz), macOS roadmap, and Python/CLI setup
 - [Changelog](https://diffanydoc.com/changelog.html): Release history (latest: v0.7.3)
 - [Compare PDF and Word Offline](https://diffanydoc.com/compare-pdf-word.html): Cross-format comparison guide
 - [X-Ray PDF Visual Diff](https://diffanydoc.com/xray-pdf-diff.html): Scanned PDF pixel overlay guide
 - [Offline OCR Comparison](https://diffanydoc.com/offline-ocr-diff.html): Embedded RapidOCR & local AI guide
+- [Moved Paragraphs & Shift Arrows](https://diffanydoc.com/moved-paragraphs-diff.html): Why plain diff tools fail on moved sections
+- [Private AI & Audit Exports](https://diffanydoc.com/audit-proof-document-diff.html): Offline AI summaries, Track Changes DOCX, and SHA-256 reports
 
 ## Legal & Contact
 - [Privacy Policy](https://diffanydoc.com/privacy.html)
