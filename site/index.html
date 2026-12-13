@@ -10,6 +10,9 @@
   <meta name="theme-color" content="#3584e4">
   <meta property="og:site_name" content="DiffAnyDoc">
   <link rel="canonical" href="https://diffanydoc.com/">
+  <link rel="alternate" hreflang="en" href="https://diffanydoc.com/">
+  <link rel="alternate" hreflang="tr" href="https://diffanydoc.com/tr/">
+  <link rel="alternate" hreflang="x-default" href="https://diffanydoc.com/">
   <meta property="og:title" content="DiffAnyDoc: OCR, Shift Arrows &amp; Offline AI Document Diff">
   <meta property="og:description" content="OCRs image-only PDFs automatically, connects moved similarities with arrows, and summarizes changes with local AI, 100% offline.">
   <meta property="og:type" content="website">
@@ -36,8 +39,13 @@
     "@type": "SoftwareApplication",
     "name": "DiffAnyDoc",
     "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Linux, Windows",
+    "operatingSystem": "Windows, Linux, Python",
     "softwareVersion": "0.7.3",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
     "url": "https://diffanydoc.com/",
     "downloadUrl": "https://github.com/mcagriaksoy/DiffAnyDoc/releases",
     "description": "Local-first desktop and CLI tool to compare PDF, DOCX, XLSX, images, and source code side by side with X-Ray visual diff and embedded RapidOCR.",
@@ -117,6 +125,7 @@
             <a class="btn btn-primary" href="download.html" data-i18n="cta_download">Download</a>
             <a class="btn btn-secondary" href="#how-it-works" data-i18n="cta_how">See How It Works</a>
           </div>
+          <p class="hero-trust" data-i18n="hero_trust">Windows / Linux / CLI · 100% Offline · No telemetry or account required</p>
         </div>
 
         <div class="showcase">
@@ -131,7 +140,7 @@
             <span id="showcase-caption" class="showcase-caption">Word-level inline diff, per-line merge arrows (→ / ←), and minimap.</span>
           </div>
           <div class="showcase-stage">
-            <img id="showcase-img" src="assets/textview.png" alt="DiffAnyDoc application screenshot">
+            <img id="showcase-img" src="assets/textview.png" alt="DiffAnyDoc application screenshot" width="1340" height="892" fetchpriority="high">
           </div>
         </div>
       </div>
@@ -169,17 +178,17 @@
           </p>
           <div class="example-grid">
             <div class="example-card">
-              <img src="assets/textview.png" alt="Normal text and amount diff on PDF invoices" loading="lazy" class="zoomable">
+              <img src="assets/textview.png" alt="Normal text and amount diff on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
               <strong data-i18n="ex1_t">1. As normal text</strong>
               <span data-i18n="ex1_p">Highlights exact changed amounts, dates, and wording line by line.</span>
             </div>
             <div class="example-card">
-              <img src="assets/xray.png" alt="OCR and X-Ray scan overlay on PDF invoices" loading="lazy" class="zoomable">
+              <img src="assets/xray.png" alt="OCR and X-Ray scan overlay on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
               <strong data-i18n="ex2_t">2. As OCR &amp; scan overlay</strong>
               <span data-i18n="ex2_p">Reads image-only scanned PDFs automatically and shows pixel-level red/green differences.</span>
             </div>
             <div class="example-card">
-              <img src="assets/pageview.png" alt="Position and layout shift arrows on PDF pages" loading="lazy" class="zoomable">
+              <img src="assets/pageview.png" alt="Position and layout shift arrows on PDF pages" width="1340" height="892" loading="lazy" class="zoomable">
               <strong data-i18n="ex3_t">3. As position changes</strong>
               <span data-i18n="ex3_p">Links moved lines or sections across pages with numbered arrows (#1, #2) instead of false deletions.</span>
             </div>
@@ -238,7 +247,7 @@
               Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).
             </p>
             <div class="feature-media">
-              <img src="assets/pageview-table.png" alt="Table and CSV cell comparison view" loading="lazy" class="zoomable">
+              <img src="assets/pageview-table.png" alt="Table and CSV cell comparison view" width="1340" height="892" loading="lazy" class="zoomable">
             </div>
             <div class="feature-meta" data-i18n="f1_meta">Side-to-side merge (→ / ←) + live similarity score</div>
           </article>
@@ -252,7 +261,7 @@
               Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. X-Ray mode aligns scans (±4 pt) and marks red/green ink.
             </p>
             <div class="feature-media">
-              <img src="assets/xray.png" alt="X-Ray Vision pixel-registered overlay" loading="lazy" class="zoomable">
+              <img src="assets/xray.png" alt="X-Ray Vision pixel-registered overlay" width="1340" height="892" loading="lazy" class="zoomable">
             </div>
             <div class="feature-meta" data-i18n="f2_meta">Connecting shift arrows + 3-way overlay mode switch</div>
           </article>
@@ -266,7 +275,7 @@
               Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). Local CPU AI summarizes document changes, separates layout shifts from real edits, and explains rows inline.
             </p>
             <div class="feature-media">
-              <img src="assets/pageview.png" alt="Side-by-side PDF pages view with bounding boxes" loading="lazy" class="zoomable">
+              <img src="assets/pageview.png" alt="Side-by-side PDF pages view with bounding boxes" width="1340" height="892" loading="lazy" class="zoomable">
             </div>
             <div class="feature-meta" data-i18n="f3_meta">SHA-256 cached OCR + offline GGUF change summaries</div>
           </article>
@@ -280,7 +289,7 @@
               Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.
             </p>
             <div class="feature-media">
-              <img src="assets/report.png" alt="Offline HTML and PDF verification report" loading="lazy" class="zoomable">
+              <img src="assets/report.png" alt="Offline HTML and PDF verification report" width="1340" height="892" loading="lazy" class="zoomable">
             </div>
             <div class="feature-meta" data-i18n="f4_meta">Multi-tab sessions + Track Changes redline export</div>
           </article>

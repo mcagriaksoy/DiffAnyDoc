@@ -14,6 +14,7 @@
         "Check contracts, spreadsheets, and scanned PDFs in seconds. DiffAnyDoc reads scanned pages automatically, draws arrows to show moved paragraphs, and summarizes what changed.",
       cta_download: "Download",
       cta_how: "See How It Works",
+      hero_trust: "Windows / Linux / CLI · 100% Offline · No telemetry or account required",
       copy: "Copy",
       copied: "Copied",
       tab_text: "Text & Inline Diff",
@@ -197,6 +198,7 @@
         "Sözleşmeleri, tabloları ve taranmış PDF'leri saniyeler içinde inceleyin. DiffAnyDoc taranmış sayfaları otomatik okur, taşınan bölümleri oklarla gösterir ve değişiklikleri özetler.",
       cta_download: "İndir",
       cta_how: "Nasıl Çalışır?",
+      hero_trust: "Windows / Linux / CLI · %100 Çevrimdışı · Telemetri ve hesap gerektirmez",
       copy: "Kopyala",
       copied: "Kopyalandı",
       tab_text: "Metin & Satır İçi",
@@ -368,12 +370,13 @@
     },
   };
 
+  const ASSET_PREFIX = location.pathname.includes("/tr") ? "../" : "";
   const VIEWS = {
-    text: { src: "assets/textview.png", capKey: "cap_text" },
-    pages: { src: "assets/pageview.png", capKey: "cap_pages" },
-    tables: { src: "assets/pageview-table.png", capKey: "cap_tables" },
-    xray: { src: "assets/xray.png", capKey: "cap_xray" },
-    report: { src: "assets/report.png", capKey: "cap_report" },
+    text: { src: `${ASSET_PREFIX}assets/textview.png`, capKey: "cap_text" },
+    pages: { src: `${ASSET_PREFIX}assets/pageview.png`, capKey: "cap_pages" },
+    tables: { src: `${ASSET_PREFIX}assets/pageview-table.png`, capKey: "cap_tables" },
+    xray: { src: `${ASSET_PREFIX}assets/xray.png`, capKey: "cap_xray" },
+    report: { src: `${ASSET_PREFIX}assets/report.png`, capKey: "cap_report" },
   };
 
   function getPref(key) {
@@ -392,7 +395,7 @@
     }
   }
 
-  let lang = getPref("dad_lang") || "en";
+  let lang = location.pathname.includes("/tr") ? "tr" : (getPref("dad_lang") || "en");
   if (!I18N[lang]) lang = "en";
   let currentView = "text";
 

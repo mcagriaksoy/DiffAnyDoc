@@ -1223,3 +1223,9 @@ tr:last-child td {
     padding: var(--space-2);
   }
 }
+
+.hero-trust {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted, #6b7280);
+}
