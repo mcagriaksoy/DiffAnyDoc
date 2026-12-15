@@ -6,7 +6,7 @@ DiffAnyDoc is a local-first desktop and CLI document intelligence tool for PDF, 
 
 Website: **[diffanydoc.com](https://diffanydoc.com)** · Releases: **[GitHub Releases](https://github.com/mcagriaksoy/DiffAnyDoc/releases)**
 
-![DiffAnyDoc v0.7.3 Text & Shift-Arrow View](site/assets/textview.png)
+![DiffAnyDoc v0.8.0 Text & Shift-Arrow View](site/assets/textview.png)
 
 ## Features
 

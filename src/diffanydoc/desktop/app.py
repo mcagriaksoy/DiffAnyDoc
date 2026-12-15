@@ -10,6 +10,7 @@ linked in.
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 import os
@@ -285,16 +286,28 @@ def has_display() -> bool:
     return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 
+def _splash_icon_data_uri() -> str:
+    """The app icon inlined as a data URI (the server is not up during the splash)."""
+    path = STATIC_DIR / "icon-32.png"
+    try:
+        return "data:image/png;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
+    except OSError:
+        return ""
+
+
 def splash_html(language: str | None = None) -> str:
     """Tiny page shown while the local server starts."""
     text = html.escape(t("app.starting", resolve_language(language)))
+    icon = _splash_icon_data_uri()
+    img = f"<img src='{icon}' width='64' height='64' alt=''>" if icon else ""
     return (
         "<!doctype html><html><head><meta charset='utf-8'><style>"
         ":root{color-scheme:light dark}"
         "body{margin:0;height:100vh;display:grid;place-items:center;"
         "font:15px system-ui,sans-serif;background:#fafafb;color:#6b7280}"
+        ".s{display:flex;flex-direction:column;align-items:center;gap:12px}"
         "@media (prefers-color-scheme:dark){body{background:#1d1d20;color:#b0b0b6}}"
-        f"</style></head><body>{text}</body></html>"
+        f"</style></head><body><div class='s'>{img}<div>{text}</div></div></body></html>"
     )
 
 

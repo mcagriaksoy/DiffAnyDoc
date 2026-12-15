@@ -35,8 +35,8 @@
 
   <div class="topbar-center">
     <div class="tabs" id="view-tabs" role="tablist" hidden>
-      <button class="tab active" data-mode="text" role="tab" data-i18n="tab.text">Text</button>
-      <button class="tab" data-mode="pages" role="tab" id="tab-pages" data-i18n="tab.pages">Pages</button>
+      <button class="tab active" data-mode="pages" role="tab" id="tab-pages" data-i18n="tab.pages">Pages &amp; Diff</button>
+      <button class="tab" data-mode="text" role="tab" id="tab-text" data-i18n="tab.text">Text</button>
       <button class="tab" data-mode="xray" role="tab" id="tab-xray" data-i18n="tab.xray">X-Ray</button>
       <button class="tab" data-mode="ai" role="tab" id="tab-ai" data-i18n="tab.ai">✨ AI</button>
       <button class="tab" data-mode="folder" role="tab" id="tab-folder" data-i18n="folder.title" hidden>Folder</button>
@@ -255,6 +255,15 @@
       </div>
     </div>
     <p class="error" id="error" hidden></p>
+
+    <section class="history" id="history-section" aria-labelledby="history-title" hidden>
+      <div class="history-head">
+        <h3 class="history-title" id="history-title" data-i18n="history.title">Recent comparisons</h3>
+        <button class="flat history-clear" id="history-clear" type="button" data-i18n="history.clearAll">Clear all</button>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+      <p class="history-privacy" data-i18n="history.privacy">Stored only on this computer: file names and paths, never contents. Nothing is uploaded.</p>
+    </section>
   </section>
 
   <!-- Result view -->
@@ -278,6 +287,12 @@
             </button>
             <button class="flat icon" id="reload" type="button" data-i18n-title="action.reload" data-i18n-aria-label="action.reload">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 3v3.5H9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="flat icon" id="toggle-thumbs-btn" type="button" aria-pressed="true" data-i18n-title="split.toggleThumbs" data-i18n-aria-label="split.toggleThumbs" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M5.5 2.5v11" stroke="currentColor" stroke-width="1.35"/></svg>
+            </button>
+            <button class="flat icon" id="toggle-diffs-btn" type="button" aria-pressed="true" data-i18n-title="split.toggleDiffs" data-i18n-aria-label="split.toggleDiffs" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M10.5 2.5v11" stroke="currentColor" stroke-width="1.35"/></svg>
             </button>
             <div class="menu-wrap">
               <button class="flat" id="copy-button" type="button" data-menu="copy-menu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="action.copy" data-i18n-aria-label="action.copy">
@@ -338,8 +353,12 @@
       </div>
     </div>
 
-    <div class="panes" id="text-view"></div>
-    <div class="pages" id="page-view" hidden></div>
+    <div class="panes" id="text-view" hidden></div>
+    <div class="split-workspace" id="split-workspace" hidden>
+      <aside class="thumb-rail" id="thumb-rail" data-i18n-aria-label="split.thumbnailsAria"></aside>
+      <div class="pages" id="page-view"></div>
+      <aside class="diff-sidebar" id="diff-sidebar" data-i18n-aria-label="split.diffListAria"></aside>
+    </div>
     <div class="ai-view" id="ai-view" hidden></div>
     <div class="folder-view" id="folder-view" hidden></div>
     <aside class="diff-minimap" id="diff-minimap" aria-label="Overview minimap" hidden>

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.8.0] - 2026-12-15
+
+### Added
+- **Unified default view (`Pages & Diff`)**: the former separate `Text` and `Pages` tabs are joined into one split workspace — page thumbnails with per-page change badges on the left, side-by-side rendered pages in the centre, and a page-grouped, clickable **Text Differences** inspector (Changed / Added / Removed / Moved, with `→` / `←` per-change merge buttons) on the right. Clicking a card scrolls to and highlights the box on the page; clicking a box selects its card. Thumbnail and inspector panels can be toggled from the header bar. The full line-by-line `Text` tab, `X-Ray` and `✨ AI` remain available.
+- **Recent comparisons (local-only history)**: the start screen lists the last 5 comparisons (`src/diffanydoc/history.py`, `GET/POST/DELETE /api/history`). Only file names, local paths, similarity and a timestamp are stored in a JSON file on this machine — never document contents, nothing is uploaded. Entries can be removed one by one or cleared at once.
+- **App icon on the splash screen**: the desktop splash now shows the app icon (inlined, since the local server is not up yet).
+
+### Changed
+- Default view after a comparison is now `Pages & Diff` instead of `Text`.
+
 ## [0.7.3] - 2026-12-11
 
 ### Added
