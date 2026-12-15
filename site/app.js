@@ -194,8 +194,10 @@
       guide_xray_t: "Checking scanned PDFs with X-Ray overlay",
       guide_ocr_t: "Comparing scanned contracts offline with built-in OCR",
       cta_get_app: "Get DiffAnyDoc",
+      form_sending: "Sending...",
       form_sent: "Message sent. Thank you!",
       form_mailto: "Opening your email client...",
+      form_rate: "Too many messages sent recently. Please try again in a few minutes.",
       form_err: "Could not send message. Please email contact@diffanydoc.com.",
       close: "Close",
       footer_note: "Local-first document comparison · diffanydoc.com",
@@ -394,8 +396,10 @@
       guide_xray_t: "Taranmış PDF'leri X-Ray bindirmesiyle inceleme",
       guide_ocr_t: "Dahili OCR ile taranmış sözleşmeleri çevrimdışı karşılaştırma",
       cta_get_app: "DiffAnyDoc'u İndir",
+      form_sending: "Gönderiliyor...",
       form_sent: "Mesajınız iletildi. Teşekkürler!",
       form_mailto: "E-posta istemciniz açılıyor...",
+      form_rate: "Kısa sürede çok fazla mesaj gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.",
       form_err: "Gönderilemedi. Lütfen contact@diffanydoc.com adresine yazın.",
       close: "Kapat",
       footer_note: "Yerel öncelikli belge karşılaştırma · diffanydoc.com",
@@ -698,20 +702,28 @@
       window.location.href = `mailto:contact@diffanydoc.com?subject=${subject}&body=${body}`;
       return;
     }
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
     try {
+      if (submitBtn) submitBtn.disabled = true;
+      setFormStatus(I18N[lang].form_sending, null);
       data.delete("captcha");
-      data.delete("_hp");
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { Accept: "application/json" },
         body: data,
       });
+      if (res.status === 429) {
+        setFormStatus(I18N[lang].form_rate, "error");
+        return;
+      }
       if (!res.ok) throw new Error("request failed");
       contactForm.reset();
       generateCaptcha();
       setFormStatus(I18N[lang].form_sent, "ok");
     } catch {
       setFormStatus(I18N[lang].form_err, "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   });
 

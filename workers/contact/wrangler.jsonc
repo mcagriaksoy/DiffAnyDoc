@@ -1,0 +1,36 @@
+{
+  // Cloudflare Worker for https://diffanydoc.com contact form
+  "name": "diffanydoc-contact",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  "vars": {
+    "FROM_EMAIL": "contact@diffanydoc.com",
+    "TO_EMAIL": "organicmehmet@gmail.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "diffanydoc-contact-db",
+      "database_id": "877d381a-7574-4dbe-8e3c-90501718c06d"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "organicmehmet@gmail.com"
+    }
+  ]
+}
