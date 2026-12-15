@@ -318,6 +318,38 @@ def create_app() -> FastAPI:
         finally:
             shutil.rmtree(directory, ignore_errors=True)
 
+    @app.get("/api/history")
+    def history_list() -> dict[str, Any]:
+        from .. import history
+
+        return {"entries": history.load()}
+
+    @app.post("/api/history")
+    def history_add(body: dict[str, Any]) -> dict[str, Any]:
+        from .. import history
+
+        sim = body.get("similarity")
+        entries = history.add(
+            str(body.get("left_name") or ""),
+            str(body.get("right_name") or ""),
+            body.get("left_path"),
+            body.get("right_path"),
+            float(sim) if isinstance(sim, (int, float)) else None,
+        )
+        return {"entries": entries}
+
+    @app.delete("/api/history")
+    def history_clear() -> dict[str, Any]:
+        from .. import history
+
+        return {"entries": history.clear()}
+
+    @app.delete("/api/history/{entry_id}")
+    def history_remove(entry_id: str) -> dict[str, Any]:
+        from .. import history
+
+        return {"entries": history.remove(entry_id)}
+
     @app.get("/api/system/theme")
     def system_theme() -> dict[str, Any]:
         return {"accent": accent_color(), "platform": sys.platform}
