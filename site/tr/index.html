@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="../style.css?v=20261213b">
+  <link rel="stylesheet" href="../style.css?v=20261215">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -97,9 +97,9 @@
       </a>
       <nav class="nav" aria-label="Primary">
         <div class="nav-links">
-          <a href="#how-it-works" data-i18n="nav_how">Nasıl Çalışır</a>
           <a href="#features" data-i18n="nav_features">Özellikler</a>
           <a href="#formats" data-i18n="nav_formats">Formatlar</a>
+          <a href="#how-it-works" data-i18n="nav_how">Nasıl Çalışır</a>
           <a href="../guides.html" data-i18n="nav_guides">Rehberler</a>
           <a href="../download.html" data-i18n="nav_download">İndir</a>
           <a href="#contact" data-i18n="nav_contact">İletişim</a>
@@ -115,33 +115,84 @@
 
   <main>
     <section class="hero">
-      <svg id="hero-bg" class="hero-bg" viewBox="0 0 1440 520" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <!-- Left margin: non-overlapping Delta triangles, dashed shift arrow & diff box -->
-        <polygon points="84,56 44,126 124,126" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" opacity="0.16"/>
-        <path d="M48 218 C 102 184, 152 212, 206 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
-        <path d="M198 176 L208 177 L203 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
-        <circle cx="48" cy="218" r="6" fill="var(--accent)" opacity="0.18"/>
-        <rect x="46" y="294" width="112" height="28" rx="5" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.15"/>
-        <polygon points="154,394 128,440 180,440" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-14 154 417)" opacity="0.14"/>
-
-        <!-- Right margin: non-overlapping Delta triangles, dashed shift arrows & diff box -->
-        <polygon points="1320,56 1274,136 1366,136" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(12 1320 98)" opacity="0.16"/>
-        <path d="M1190 198 C 1255 166, 1315 212, 1384 178" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.24"/>
-        <path d="M1376 175 L1386 177 L1380 186" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.24"/>
-        <circle cx="1188" cy="198" r="7" fill="var(--accent)" opacity="0.18"/>
-        <rect x="1235" y="284" width="144" height="30" rx="6" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.15"/>
-        <path d="M1210 388 C 1265 412, 1320 364, 1384 394" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.22"/>
-        <polygon points="1264,434 1238,478 1290,478" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round" transform="rotate(-10 1264 456)" opacity="0.14"/>
-      </svg>
       <div class="container">
-        <div class="hero-head">
-          <h1 data-i18n="hero_title">Farklı format, sıra veya ifadede olsa bile her şeyi karşılaştırın.</h1>
-          <p class="hero-sub" data-i18n="hero_sub">Bir Word taslağını taranmış PDF ile eşleştirin, başka sayfaya kayan paragrafları oklarla izleyin veya tablolarla görselleri yan yana inceleyin, %100 çevrimdışı.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="../download.html" data-i18n="cta_download">İndir</a>
-            <a class="btn btn-secondary" href="#how-it-works" data-i18n="cta_how">Nasıl Çalışır?</a>
+        <svg class="hero-deco hero-deco-left" viewBox="0 0 200 760" preserveAspectRatio="xMaxYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Top-left inverted triangle -->
+          <polygon points="104,28 176,28 140,104" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
+          <!-- Mid-left curved arrow sweeping down-right -->
+          <path d="M22 214 C 98 214, 122 276, 152 356" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+          <path d="M132 346 L154 359 L157 333" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+          <!-- Bottom-left upward S-arrow -->
+          <path d="M74 714 C 36 692, 34 612, 42 544 C 46 510, 44 480, 40 446" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+          <path d="M28 468 L40 443 L56 465" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+          <!-- Bottom-left large upright triangle -->
+          <polygon points="136,462 76,608 186,602" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
+        </svg>
+
+        <svg class="hero-deco hero-deco-right" viewBox="0 0 200 760" preserveAspectRatio="xMinYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Top-right curved arrow sweeping left -->
+          <path d="M164 26 C 110 24, 68 38, 22 66" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+          <path d="M40 46 L20 67 L48 70" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+          <!-- Mid-right large tilted triangle -->
+          <polygon points="74,124 44,254 176,222" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
+          <!-- Lower-right tall S-arrow sweeping down -->
+          <path d="M148 318 C 84 322, 74 374, 96 446 C 114 504, 126 558, 124 618" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+          <path d="M104 598 L124 621 L148 598" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+          <!-- Bottom-right small upright triangle -->
+          <polygon points="118,654 88,726 146,722" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
+        </svg>
+
+        <div class="hero-top">
+          <div class="hero-head">
+            <h1 data-i18n="hero_title">Farklı format, sıra veya ifadede olsa bile her şeyi karşılaştırın.</h1>
+            <p class="hero-sub" data-i18n="hero_sub">Bir Word taslağını taranmış PDF ile eşleştirin, başka sayfaya kayan paragrafları oklarla izleyin veya tablolarla görselleri yan yana inceleyin, %100 çevrimdışı.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="../download.html" data-i18n="cta_download">İndir</a>
+              <a class="btn btn-secondary" href="#features" data-i18n="cta_features">Özellikleri Gör</a>
+            </div>
+            <p class="hero-trust" data-i18n="hero_trust">Windows / Linux / CLI · %100 Çevrimdışı · Telemetri ve hesap gerektirmez</p>
           </div>
-          <p class="hero-trust" data-i18n="hero_trust">Windows / Linux / CLI · %100 Çevrimdışı · Telemetri ve hesap gerektirmez</p>
+
+          <div class="hero-visual" aria-hidden="true">
+            <svg viewBox="0 0 380 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Document A -->
+              <rect x="14" y="20" width="128" height="190" rx="8" fill="var(--view-bg)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="28" y="36" width="54" height="7" rx="3" fill="var(--border-strong)"/>
+              <rect x="28" y="54" width="96" height="22" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <rect x="28" y="88" width="90" height="6" rx="3" fill="var(--border)"/>
+              <rect x="28" y="102" width="76" height="6" rx="3" fill="var(--border)"/>
+              <rect x="28" y="118" width="96" height="16" rx="4" fill="var(--danger-tint)"/>
+              <rect x="28" y="146" width="96" height="22" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <rect x="28" y="180" width="70" height="6" rx="3" fill="var(--border)"/>
+
+              <!-- Document B -->
+              <rect x="238" y="20" width="128" height="190" rx="8" fill="var(--view-bg)" stroke="var(--border-strong)" stroke-width="1.2"/>
+              <rect x="252" y="36" width="54" height="7" rx="3" fill="var(--border-strong)"/>
+              <rect x="252" y="54" width="96" height="16" rx="4" fill="var(--success-tint)"/>
+              <rect x="252" y="82" width="96" height="22" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <rect x="252" y="116" width="84" height="6" rx="3" fill="var(--border)"/>
+              <rect x="252" y="130" width="68" height="6" rx="3" fill="var(--border)"/>
+              <rect x="252" y="150" width="96" height="22" rx="4" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <rect x="252" y="184" width="78" height="6" rx="3" fill="var(--border)"/>
+
+              <!-- Shift Arrow #1 -->
+              <path d="M126 65 C 176 65, 200 93, 248 93" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <circle cx="126" cy="65" r="4" fill="var(--accent)"/>
+              <path d="M242 88 L250 93 L242 98" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="176" y="68" width="26" height="18" rx="4" fill="var(--view-bg)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="189" y="81" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--accent)">#1</text>
+
+              <!-- Shift Arrow #2 -->
+              <path d="M126 157 C 176 157, 200 161, 248 161" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <circle cx="126" cy="157" r="4" fill="var(--accent)"/>
+              <path d="M242 156 L250 161 L242 166" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="176" y="149" width="26" height="18" rx="4" fill="var(--view-bg)" stroke="var(--accent)" stroke-width="1.2"/>
+              <text x="189" y="162" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="var(--accent)">#2</text>
+
+              <!-- Subtle Delta emblem -->
+              <polygon points="189,18 178,36 200,36" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" opacity="0.55"/>
+            </svg>
+          </div>
         </div>
 
         <div class="showcase">
@@ -153,7 +204,7 @@
               <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="xray" data-i18n="tab_xray">X-Ray Görünümü</button>
               <button class="tab-btn" type="button" role="tab" aria-selected="false" data-view="report" data-i18n="tab_report">PDF Raporu</button>
             </div>
-            <span id="showcase-caption" class="showcase-caption">Word-level inline diff, per-line merge arrows (→ / ←), and minimap.</span>
+            <span id="showcase-caption" class="showcase-caption">Kelime bazlı satır içi vurgulama, satır birleştirme okları (→ / ←) ve mini harita.</span>
           </div>
           <div class="showcase-stage">
             <img id="showcase-img" src="../assets/hero-ui.png" alt="DiffAnyDoc application screenshot" width="1220" height="732" fetchpriority="high">
@@ -162,86 +213,7 @@
       </div>
     </section>
 
-    <section id="how-it-works" class="section section-alt">
-      <div class="container">
-        <h2 class="section-title" data-i18n="how_title">Nasıl çalışır ve kimler için?</h2>
-        <p class="section-lead" data-i18n="how_lead">Farklı formatlarda veya taranmış PDF olsalar bile iki dosyayı açın. Her şey bilgisayarınızda gizli kalır.</p>
-
-        <div class="steps-grid">
-          <article class="step-card">
-            <span class="step-num">1</span>
-            <h3 data-i18n="step1_t">İki dosya seçin</h3>
-            <p data-i18n="step1_p">Her iki tarafa PDF, Word, Excel tablosu veya taranmış görsel bırakın. Bir Word taslağını doğrudan PDF ile bile karşılaştırabilirsiniz.</p>
-          </article>
-          <article class="step-card">
-            <span class="step-num">2</span>
-            <h3 data-i18n="step2_t">Her değişikliği net görün</h3>
-            <p data-i18n="step2_p">Taranmış sayfalar otomatik okunur. Değişen kelimeler vurgulanır, taşınan paragraflar oklarla bağlanır ve yerel AI önemli farkları özetler.</p>
-          </article>
-          <article class="step-card">
-            <span class="step-num">3</span>
-            <h3 data-i18n="step3_t">Birleştirin veya rapor alın</h3>
-            <p data-i18n="step3_p">Değişiklikleri satır satır aktarın, sayfalar üzerine not işaretleyin veya temiz bir PDF raporu ya da Word Track Changes dosyası kaydedin.</p>
-          </article>
-        </div>
-
-        <div class="example-box">
-          <h3 data-i18n="ex_title">Örnek: İki PDF faturasını karşılaştırma</h3>
-          <p class="example-lead" data-i18n="ex_lead">Elinizde iki PDF faturası olduğunu düşünün (biri tarama olsa veya kalemler başka sayfaya kaysa bile). DiffAnyDoc üç ayrı katmanda gösterir:</p>
-          <div class="example-grid">
-            <div class="example-card">
-              <img src="../assets/textview.png" alt="Normal text and amount diff on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex1_t">1. Normal metin olarak</strong>
-              <span data-i18n="ex1_p">Değişen tutarları, tarihleri ve satırları kelime bazında vurgular.</span>
-            </div>
-            <div class="example-card">
-              <img src="../assets/xray.png" alt="OCR and X-Ray scan overlay on PDF invoices" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex2_t">2. OCR ve tarama bindirmesi olarak</strong>
-              <span data-i18n="ex2_p">Resim olan taranmış PDF&#x27;leri otomatik okur ve piksel farklarını kırmızı/yeşil gösterir.</span>
-            </div>
-            <div class="example-card">
-              <img src="../assets/pageview.png" alt="Position and layout shift arrows on PDF pages" width="1340" height="892" loading="lazy" class="zoomable">
-              <strong data-i18n="ex3_t">3. Konum değişiklikleri olarak</strong>
-              <span data-i18n="ex3_p">Yeri değişen satır ve bölümleri yanlışlıkla silindi göstermek yerine numaralı oklarla (#1, #2) bağlar.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="ai-box">
-          <div>
-            <h3 data-i18n="ai_title">Gizli Yerel AI Özeti (%100 Çevrimdışı)</h3>
-            <p data-i18n="ai_desc">Sözleşmeleriniz ve tablolarınız asla buluta gönderilmez. DiffAnyDoc, doğrudan bilgisayarınızda çalışan isteğe bağlı çevrimdışı AI modelleriyle nelerin değiştiğini sade bir dille özetler.</p>
-          </div>
-          <div class="ai-models">
-            <div class="ai-model-row"><span>Fast (Default · ~215 MB)</span><span data-i18n="ai_def">Qwen2.5-0.5B</span></div>
-            <div class="ai-model-row"><span>Balanced &amp; Accurate</span><span data-i18n="ai_built">Qwen3 / SmolLM2</span></div>
-            <div class="ai-model-row"><span>TÜBİTAK BİLGEM · Bilge (Turkish)</span><span data-i18n="ai_bilge">Hazırlanıyor</span></div>
-            <div class="ai-model-row"><span>Custom Local Model</span><span data-i18n="ai_cust">GGUF / Ollama</span></div>
-          </div>
-        </div>
-
-        <div class="audience-grid">
-          <article class="audience-card">
-            <h3 data-i18n="aud1_t">Hukuk &amp; Uyumluluk</h3>
-            <p data-i18n="aud1_p">Gizli dosyaları buluta yüklemeden .docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle karşılaştırın.</p>
-          </article>
-          <article class="audience-card">
-            <h3 data-i18n="aud2_t">Finans &amp; Operasyon</h3>
-            <p data-i18n="aud2_p">.xlsx çalışma kitapları ve .csv çıktılarındaki değişen rakamları, tarihleri ve birleşik hücreleri yakalayın.</p>
-          </article>
-          <article class="audience-card">
-            <h3 data-i18n="aud3_t">Mühendislik &amp; Kalite</h3>
-            <p data-i18n="aud3_p">Taranmış formları ve çizimleri X-Ray piksel bindirmesi ve sayfa içi kutu işaretlemeyle inceleyin.</p>
-          </article>
-          <article class="audience-card">
-            <h3 data-i18n="aud4_t">Geliştiriciler &amp; Yazarlar</h3>
-            <p data-i18n="aud4_p">Kaynak kodu, Markdown, klasör ağaçları ve ofis belgelerini tek masaüstü aracında karşılaştırın.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section">
+    <section id="features" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="feat_title">Düz metin karşılaştırmanın ötesinde</h2>
         <p class="section-lead" data-i18n="feat_lead">Her format ortak Document -&gt; Page -&gt; Block modeline dönüştürülür: OCR, görsel hizalama, kayma okları ve yerel AI özetleri tek yerde.</p>
@@ -253,8 +225,8 @@
             </div>
             <div class="split-body">
               <span class="split-kicker" data-i18n="f2_badge">#1, #2 · ⇄ Oklar</span>
-              <h3 data-i18n="f2_title">Kayma Okları &amp; X-Ray Görünümü</h3>
-              <p data-i18n="f2_desc">Sayfalar arası yeri değişen bloklar sahte silme/ekleme yerine numaralı oklarla (#1, #2…) bağlanır. X-Ray modu tarayıcı kaymalarını (±4 pt) telafi edip kırmızı/yeşil mürekkebi gösterir.</p>
+              <h3 data-i18n="f2_title">Kayma Okları &amp; Taşınan Bloklar</h3>
+              <p data-i18n="f2_desc">Sayfalar arası yeri değişen veya sırası kayan bloklar sahte silme/ekleme yerine numaralı oklarla (#1, #2…) bağlanır. Kapalı, Kutular ve Çizgiler modları arasında tek tıkla geçin.</p>
               <div class="split-meta" data-i18n="f2_meta">Bağlantılı kayma okları + 3 konumlu overlay anahtarı</div>
             </div>
           </article>
@@ -264,10 +236,10 @@
               <img src="../assets/crop-xray.png" alt="X-Ray Vision pixel-registered overlay" width="566" height="406" loading="lazy" class="zoomable">
             </div>
             <div class="split-body">
-              <span class="split-kicker" data-i18n="f3_badge">RapidOCR · llamafile AI</span>
-              <h3 data-i18n="f3_title">Resim PDF OCR &amp; Çevrimdışı AI Özeti</h3>
-              <p data-i18n="f3_desc">Resim/taranmış PDF&#x27;ler gömülü RapidOCR (ONNX) ile otomatik okunur. Yerel CPU AI değişiklikleri özetler, düzen kaymalarını gerçek düzenlemelerden ayırır ve satırları açıklar.</p>
-              <div class="split-meta" data-i18n="f3_meta">SHA-256 önbellekli OCR + çevrimdışı GGUF değişiklik özeti</div>
+              <span class="split-kicker" data-i18n="f3_badge">RapidOCR · X-Ray</span>
+              <h3 data-i18n="f3_title">Resim PDF OCR &amp; X-Ray Görünümü</h3>
+              <p data-i18n="f3_desc">Resim/taranmış PDF&#x27;ler gömülü RapidOCR (ONNX) ile otomatik okunur. X-Ray modu tarayıcı kaymalarını (±4 pt) hizalar; silinen mürekkebi kırmızı, eklenen mürekkebi yeşil gösterir.</p>
+              <div class="split-meta" data-i18n="f3_meta">SHA-256 önbellekli OCR + ±4 pt piksel hizalı bindirme</div>
             </div>
           </article>
 
@@ -298,26 +270,32 @@
       </div>
     </section>
 
-    <section id="ai-summary" class="section section-alt">
+    <section id="ai-summary" class="section">
       <div class="container">
         <div class="new-ai-card">
+          <div class="new-ai-media">
+            <img src="../assets/ai-summary.png" alt="DiffAnyDoc Local AI Semantic Analysis view" width="934" height="724" loading="lazy" class="zoomable">
+          </div>
           <div class="new-ai-body">
-            <span class="new-badge" data-i18n="new_badge">Yeni</span>
+            <span class="new-badge" data-i18n="new_badge">İsteğe Bağlı · %100 Çevrimdışı</span>
             <div class="new-ai-head">
-              <img src="../assets/icon.svg" alt="DiffAnyDoc Delta icon" width="34" height="34" class="ai-hover-icon">
+              <img src="../assets/icon.svg" alt="DiffAnyDoc Delta icon" width="28" height="28" class="ai-hover-icon">
               <h2 data-i18n="new_ai_t">Çevrimdışı AI Özeti</h2>
             </div>
             <p data-i18n="new_ai_p1">Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU&#x27;nuzda inceleyip önemli farkları özetler.</p>
             <p data-i18n="new_ai_p2">Masum düzen kaymalarını gerçek metin veya tutar değişikliklerinden ayırır, tek bir bayt bile internete göndermeden satırları açıklar.</p>
-          </div>
-          <div class="new-ai-media">
-            <img src="../assets/ai-summary.png" alt="DiffAnyDoc Local AI Semantic Analysis view" width="934" height="724" loading="lazy" class="zoomable">
+            <div class="ai-models">
+              <div class="ai-model-row"><span>Fast (Default · ~215 MB)</span><span data-i18n="ai_def">Qwen2.5-0.5B</span></div>
+              <div class="ai-model-row"><span>Balanced &amp; Accurate</span><span data-i18n="ai_built">Qwen3 / SmolLM2</span></div>
+              <div class="ai-model-row"><span>TÜBİTAK BİLGEM · Bilge (Turkish)</span><span data-i18n="ai_bilge">Hazırlanıyor</span></div>
+              <div class="ai-model-row"><span>Custom Local Model</span><span data-i18n="ai_cust">GGUF / Ollama</span></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="formats" class="section">
+    <section id="formats" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="fmt_title">Desteklenen formatlar</h2>
         <p class="section-lead" data-i18n="fmt_lead">Harici ofis paketi gerektirmeyen yerleşik ayrıştırıcılar.</p>
@@ -389,7 +367,51 @@
       </div>
     </section>
 
-    <section id="install" class="section">
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="how_title">Nasıl çalışır ve kimler için?</h2>
+        <p class="section-lead" data-i18n="how_lead">İki dosyayı bırakın, farkları yerel olarak inceleyin ve rapor alın.</p>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-num">1</span>
+            <h3 data-i18n="step1_t">İki dosya seçin</h3>
+            <p data-i18n="step1_p">PDF, Word, Excel, tarama veya kod bırakın—farklı formatlar dahil.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">2</span>
+            <h3 data-i18n="step2_t">Farkları inceleyin</h3>
+            <p data-i18n="step2_p">Satır içi değişiklikleri, sayfa bindirmelerini ve taşınan blokları çevrimdışı görün.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-num">3</span>
+            <h3 data-i18n="step3_t">Birleştirin veya dışa aktarın</h3>
+            <p data-i18n="step3_p">Satır satır birleştirin ya da PDF raporu / Word redline (.docx) kaydedin.</p>
+          </article>
+        </div>
+
+        <div class="audience-grid">
+          <article class="audience-card">
+            <h3 data-i18n="aud1_t">Hukuk &amp; Uyumluluk</h3>
+            <p data-i18n="aud1_p">.docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle çevrimdışı karşılaştırın.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud2_t">Finans &amp; Operasyon</h3>
+            <p data-i18n="aud2_p">.xlsx ve .csv dosyalarındaki değişen rakamları, tarihleri ve birleşik hücreleri yakalayın.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud3_t">Mühendislik &amp; Kalite</h3>
+            <p data-i18n="aud3_p">Taranmış form ve çizimleri X-Ray bindirmesi ve sayfa işaretlemeyle inceleyin.</p>
+          </article>
+          <article class="audience-card">
+            <h3 data-i18n="aud4_t">Geliştiriciler &amp; Yazarlar</h3>
+            <p data-i18n="aud4_p">Kod, Markdown, klasör ve ofis belgelerini tek yerel uygulamada karşılaştırın.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="inst_title">Karşılaştırmaya hazır mısınız?</h2>
         <p class="section-lead" data-i18n="inst_lead">Windows veya Linux&#x27;a saniyeler içinde kurun. Hesap veya internet bağlantısı gerekmez.</p>
@@ -418,7 +440,7 @@
       </div>
     </section>
 
-    <section id="faq" class="section section-alt">
+    <section id="faq" class="section">
       <div class="container">
         <h2 class="section-title" data-i18n="faq_title">Sıkça sorulan sorular</h2>
         <p class="section-lead" data-i18n="faq_lead">Gizlilik, OCR, yerel yapay zeka ve lisanslama hakkında kısa yanıtlar.</p>
@@ -444,7 +466,7 @@
       </div>
     </section>
 
-    <section id="contact" class="section">
+    <section id="contact" class="section section-alt">
       <div class="container">
         <h2 class="section-title" data-i18n="contact_title">İletişim &amp; Ticari Lisanslama</h2>
         <p class="section-lead" data-i18n="contact_lead">Ekip kurulumu, toplu lisanslama veya teknik destek için doğrudan mesaj gönderin.</p>
@@ -474,6 +496,15 @@
               <div class="field">
                 <label for="c-msg" data-i18n="lbl_msg">Mesaj</label>
                 <textarea id="c-msg" name="message" rows="4" required></textarea>
+              </div>
+              <input type="text" name="_hp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="field">
+                <label for="c-captcha" data-i18n="lbl_captcha">Doğrulama</label>
+                <div class="captcha-box">
+                  <span id="captcha-question" class="captcha-q" aria-live="polite">4 + 5 = ?</span>
+                  <input id="c-captcha" name="captcha" type="text" inputmode="numeric" pattern="[0-9]+" required autocomplete="off" placeholder="?">
+                  <button id="captcha-refresh" class="icon-btn captcha-refresh" type="button" aria-label="Yeni soru" title="Yeni soru">↻</button>
+                </div>
               </div>
               <div class="form-actions">
                 <button class="btn btn-primary" type="submit" data-i18n="btn_send">Mesaj Gönder</button>
@@ -554,6 +585,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="../app.js?v=20261213b" defer></script>
+  <script src="../app.js?v=20261215" defer></script>
 </body>
 </html>

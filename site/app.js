@@ -14,6 +14,7 @@
       hero_sub:
         "Match a Word draft against a scanned PDF, trace paragraphs that moved to another page, or inspect tables and images side by side, 100% offline.",
       cta_download: "Download",
+      cta_features: "Explore Features",
       cta_how: "See How It Works",
       hero_trust: "Windows / Linux / CLI · 100% Offline · No telemetry or account required",
       copy: "Copy",
@@ -29,37 +30,25 @@
       cap_xray: "Pixel-registered overlay highlighting removed ink (red) and added ink (green).",
       cap_report: "Self-contained offline HTML / printable PDF report with SHA-256 checksums.",
       how_title: "How it works & who it's for",
-      how_lead:
-        "Open any two files, even in different formats or as scanned PDFs. Everything stays private on your computer.",
-      step1_t: "Pick any two files",
-      step1_p: "Drop a PDF, Word file, spreadsheet, or scanned image on each side. You can even compare a Word draft directly against a PDF.",
-      step2_t: "See every change clearly",
-      step2_p: "Scanned pages are read automatically. Changed words are highlighted, moved paragraphs are linked with arrows, and local AI summarizes what matters.",
-      step3_t: "Merge or export a report",
-      step3_p: "Accept changes line by line, mark spots directly on pages, or save a clean PDF report or Word Track Changes file.",
-      ex_title: "Example: Comparing two PDF invoices",
-      ex_lead: "Suppose you have two PDF invoices (even if one is a scan or items moved to another page). DiffAnyDoc inspects them in three separate ways:",
-      ex1_t: "1. As normal text",
-      ex1_p: "Highlights exact changed amounts, dates, and wording line by line.",
-      ex2_t: "2. As OCR & scan overlay",
-      ex2_p: "Reads image-only scanned PDFs automatically and shows pixel-level red/green differences.",
-      ex3_t: "3. As position changes",
-      ex3_p: "Links moved lines or sections across pages with numbered arrows (#1, #2) instead of false deletions.",
-      ai_title: "Private AI Summary (100% Offline)",
-      ai_desc:
-        "Your contracts and spreadsheets are never sent to the cloud. DiffAnyDoc includes optional offline AI models that run directly on your computer to summarize what changed, separate layout shifts from real edits, and explain differences in plain language.",
+      how_lead: "Drop any two files, review changes locally, and export a report.",
+      step1_t: "Pick two files",
+      step1_p: "Drop PDF, Word, Excel, scans, or code—even mixed formats.",
+      step2_t: "Inspect differences",
+      step2_p: "Review inline edits, page overlays, and moved blocks offline.",
+      step3_t: "Merge or export",
+      step3_p: "Merge line by line or save a PDF report / Word redline (.docx).",
       ai_def: "Qwen2.5-0.5B",
       ai_built: "Qwen3 / SmolLM2",
       ai_bilge: "Preparing",
       ai_cust: "GGUF / Ollama",
       aud1_t: "Legal & Compliance",
-      aud1_p: "Compare .docx drafts against signed or scanned .pdf contracts without uploading confidential files.",
+      aud1_p: "Check .docx drafts against signed or scanned .pdf contracts offline.",
       aud2_t: "Finance & Operations",
-      aud2_p: "Catch changed numbers, dates, and merged cells across .xlsx workbooks and .csv exports.",
+      aud2_p: "Spot changed numbers, dates, and merged cells in .xlsx and .csv.",
       aud3_t: "Engineering & QA",
-      aud3_p: "Inspect scanned forms and drawings with X-Ray pixel overlays and Mark-on-page annotations.",
+      aud3_p: "Inspect scanned forms and drawings with X-Ray overlays and page marks.",
       aud4_t: "Developers & Writers",
-      aud4_p: "Diff source code, Markdown, directory trees, and rich office documents in a single desktop tool.",
+      aud4_p: "Diff code, Markdown, folders, and office files in one native app.",
       feat_title: "Beyond plain text diffing",
       feat_lead:
         "Every format is parsed into a unified Document -> Page -> Block model, combining OCR, visual registration, shift-matching arrows, and local AI summaries.",
@@ -68,22 +57,22 @@
       f1_desc:
         "Compare a PDF against a Word document, or an Excel sheet against a CSV. Word-level inline highlights, table cell matching, and side-to-side line merging (→ / ←).",
       f1_meta: "Side-to-side merge (→ / ←) + live similarity score",
-      f2_title: "Shift Arrows & X-Ray Vision",
+      f2_title: "Shift Arrows & Moved Blocks",
       f2_badge: "#1, #2 · ⇄ Arrows",
       f2_desc:
-        "Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. X-Ray mode aligns scans (±4 pt) and marks red/green ink.",
+        "Moved or reordered blocks across pages are paired sequentially (#1, #2…) with connecting arrows instead of false delete/insert pairs. Switch cleanly between Off, Show boxes, and Show lines.",
       f2_meta: "Connecting shift arrows + 3-way overlay mode switch",
-      f3_title: "Image PDF OCR & Offline AI Summary",
-      f3_badge: "RapidOCR · llamafile AI",
+      f3_title: "Image PDF OCR & X-Ray Vision",
+      f3_badge: "RapidOCR · X-Ray",
       f3_desc:
-        "Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). Local CPU AI summarizes document changes, separates layout shifts from real edits, and explains rows inline.",
-      f3_meta: "SHA-256 cached OCR + offline GGUF change summaries",
+        "Image-only PDFs and scans are OCR'd automatically via embedded RapidOCR (ONNX). X-Ray Vision aligns shifted scans (±4 pt) and highlights removed ink in red and added ink in green.",
+      f3_meta: "SHA-256 cached OCR + ±4 pt pixel-registered overlay",
       f4_title: "3-Way Diff, Redline DOCX & Reports",
       f4_badge: "SHA-256 · DOCX · PDF",
       f4_desc:
         "Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.",
       f4_meta: "Multi-tab sessions + Track Changes redline export",
-      new_badge: "New",
+      new_badge: "Optional · 100% Offline",
       new_ai_t: "Offline AI Summary",
       new_ai_p1:
         "Reviewing technical datasheets, supplier invoices, or long contracts? Local AI models inspect every changed line on your CPU and summarize what actually matters.",
@@ -126,6 +115,8 @@
       opt_feature: "Feature Request",
       opt_other: "Other",
       lbl_msg: "Message",
+      lbl_captcha: "Verification",
+      captcha_err: "Incorrect answer. Please solve the math check and try again.",
       btn_send: "Send Message",
       direct_t: "Direct Channels",
       direct_p: "Prefer email or public issue tracking? Use the channels below.",
@@ -223,6 +214,7 @@
       hero_sub:
         "Bir Word taslağını taranmış PDF ile eşleştirin, başka sayfaya kayan paragrafları oklarla izleyin veya tablolarla görselleri yan yana inceleyin, %100 çevrimdışı.",
       cta_download: "İndir",
+      cta_features: "Özellikleri Gör",
       cta_how: "Nasıl Çalışır?",
       hero_trust: "Windows / Linux / CLI · %100 Çevrimdışı · Telemetri ve hesap gerektirmez",
       copy: "Kopyala",
@@ -238,37 +230,25 @@
       cap_xray: "Silinen mürekkebi kırmızı, eklenen mürekkebi yeşil gösteren piksel hizalı bindirme.",
       cap_report: "SHA-256 doğrulama özetli, çevrimdışı HTML ve yazdırılabilir PDF raporu.",
       how_title: "Nasıl çalışır ve kimler için?",
-      how_lead:
-        "Farklı formatlarda veya taranmış PDF olsalar bile iki dosyayı açın. Her şey bilgisayarınızda gizli kalır.",
+      how_lead: "İki dosyayı bırakın, farkları yerel olarak inceleyin ve rapor alın.",
       step1_t: "İki dosya seçin",
-      step1_p: "Her iki tarafa PDF, Word, Excel tablosu veya taranmış görsel bırakın. Bir Word taslağını doğrudan PDF ile bile karşılaştırabilirsiniz.",
-      step2_t: "Her değişikliği net görün",
-      step2_p: "Taranmış sayfalar otomatik okunur. Değişen kelimeler vurgulanır, taşınan paragraflar oklarla bağlanır ve yerel AI önemli farkları özetler.",
-      step3_t: "Birleştirin veya rapor alın",
-      step3_p: "Değişiklikleri satır satır aktarın, sayfalar üzerine not işaretleyin veya temiz bir PDF raporu ya da Word Track Changes dosyası kaydedin.",
-      ex_title: "Örnek: İki PDF faturasını karşılaştırma",
-      ex_lead: "Elinizde iki PDF faturası olduğunu düşünün (biri tarama olsa veya kalemler başka sayfaya kaysa bile). DiffAnyDoc üç ayrı katmanda gösterir:",
-      ex1_t: "1. Normal metin olarak",
-      ex1_p: "Değişen tutarları, tarihleri ve satırları kelime bazında vurgular.",
-      ex2_t: "2. OCR ve tarama bindirmesi olarak",
-      ex2_p: "Resim olan taranmış PDF'leri otomatik okur ve piksel farklarını kırmızı/yeşil gösterir.",
-      ex3_t: "3. Konum değişiklikleri olarak",
-      ex3_p: "Yeri değişen satır ve bölümleri yanlışlıkla silindi göstermek yerine numaralı oklarla (#1, #2) bağlar.",
-      ai_title: "Gizli Yerel AI Özeti (%100 Çevrimdışı)",
-      ai_desc:
-        "Sözleşmeleriniz ve tablolarınız asla buluta gönderilmez. DiffAnyDoc, doğrudan bilgisayarınızda çalışan isteğe bağlı çevrimdışı AI modelleriyle nelerin değiştiğini sade bir dille özetler.",
+      step1_p: "PDF, Word, Excel, tarama veya kod bırakın—farklı formatlar dahil.",
+      step2_t: "Farkları inceleyin",
+      step2_p: "Satır içi değişiklikleri, sayfa bindirmelerini ve taşınan blokları çevrimdışı görün.",
+      step3_t: "Birleştirin veya dışa aktarın",
+      step3_p: "Satır satır birleştirin ya da PDF raporu / Word redline (.docx) kaydedin.",
       ai_def: "Qwen2.5-0.5B",
       ai_built: "Qwen3 / SmolLM2",
       ai_bilge: "Hazırlanıyor",
       ai_cust: "GGUF / Ollama",
       aud1_t: "Hukuk & Uyumluluk",
-      aud1_p: "Gizli dosyaları buluta yüklemeden .docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle karşılaştırın.",
+      aud1_p: ".docx taslaklarını imzalı veya taranmış .pdf sözleşmelerle çevrimdışı karşılaştırın.",
       aud2_t: "Finans & Operasyon",
-      aud2_p: ".xlsx çalışma kitapları ve .csv çıktılarındaki değişen rakamları, tarihleri ve birleşik hücreleri yakalayın.",
+      aud2_p: ".xlsx ve .csv dosyalarındaki değişen rakamları, tarihleri ve birleşik hücreleri yakalayın.",
       aud3_t: "Mühendislik & Kalite",
-      aud3_p: "Taranmış formları ve çizimleri X-Ray piksel bindirmesi ve sayfa içi kutu işaretlemeyle inceleyin.",
+      aud3_p: "Taranmış form ve çizimleri X-Ray bindirmesi ve sayfa işaretlemeyle inceleyin.",
       aud4_t: "Geliştiriciler & Yazarlar",
-      aud4_p: "Kaynak kodu, Markdown, klasör ağaçları ve ofis belgelerini tek masaüstü aracında karşılaştırın.",
+      aud4_p: "Kod, Markdown, klasör ve ofis belgelerini tek yerel uygulamada karşılaştırın.",
       feat_title: "Düz metin karşılaştırmanın ötesinde",
       feat_lead:
         "Her format ortak Document -> Page -> Block modeline dönüştürülür: OCR, görsel hizalama, kayma okları ve yerel AI özetleri tek yerde.",
@@ -277,22 +257,22 @@
       f1_desc:
         "Bir PDF dosyasını Word belgesiyle veya Excel tablosunu CSV ile karşılaştırın. Kelime bazlı vurgulama, tablo hücresi eşleştirme ve karşılıklı satır birleştirme (→ / ←) sunar.",
       f1_meta: "Karşılıklı satır birleştirme (→ / ←) + anlık benzerlik skoru",
-      f2_title: "Kayma Okları & X-Ray Görünümü",
+      f2_title: "Kayma Okları & Taşınan Bloklar",
       f2_badge: "#1, #2 · ⇄ Oklar",
       f2_desc:
-        "Sayfalar arası yeri değişen bloklar sahte silme/ekleme yerine numaralı oklarla (#1, #2…) bağlanır. X-Ray modu tarayıcı kaymalarını (±4 pt) telafi edip kırmızı/yeşil mürekkebi gösterir.",
+        "Sayfalar arası yeri değişen veya sırası kayan bloklar sahte silme/ekleme yerine numaralı oklarla (#1, #2…) bağlanır. Kapalı, Kutular ve Çizgiler modları arasında tek tıkla geçin.",
       f2_meta: "Bağlantılı kayma okları + 3 konumlu overlay anahtarı",
-      f3_title: "Resim PDF OCR & Çevrimdışı AI Özeti",
-      f3_badge: "RapidOCR · llamafile AI",
+      f3_title: "Resim PDF OCR & X-Ray Görünümü",
+      f3_badge: "RapidOCR · X-Ray",
       f3_desc:
-        "Resim/taranmış PDF'ler gömülü RapidOCR (ONNX) ile otomatik okunur. Yerel CPU AI değişiklikleri özetler, düzen kaymalarını gerçek düzenlemelerden ayırır ve satırları açıklar.",
-      f3_meta: "SHA-256 önbellekli OCR + çevrimdışı GGUF değişiklik özeti",
+        "Resim/taranmış PDF'ler gömülü RapidOCR (ONNX) ile otomatik okunur. X-Ray modu tarayıcı kaymalarını (±4 pt) hizalar; silinen mürekkebi kırmızı, eklenen mürekkebi yeşil gösterir.",
+      f3_meta: "SHA-256 önbellekli OCR + ±4 pt piksel hizalı bindirme",
       f4_title: "3-Yönlü Fark, Redline DOCX & Raporlar",
       f4_badge: "SHA-256 · DOCX · PDF",
       f4_desc:
         "Bayt düzeyinde aynı dosyalar SHA-256 ile 0 ms'de atlanır. Klasör risk CSV özeti alın, 3-yönlü karşılaştırma yapın, metadata/gizli karakterleri denetleyin ve Track Changes (.docx) veya PDF raporu alın.",
       f4_meta: "Çoklu sekme oturumları + Track Changes .docx dışa aktarma",
-      new_badge: "Yeni",
+      new_badge: "İsteğe Bağlı · %100 Çevrimdışı",
       new_ai_t: "Çevrimdışı AI Özeti",
       new_ai_p1:
         "Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU'nuzda inceleyip önemli farkları özetler.",
@@ -335,6 +315,8 @@
       opt_feature: "Özellik İsteği",
       opt_other: "Diğer",
       lbl_msg: "Mesaj",
+      lbl_captcha: "Doğrulama",
+      captcha_err: "Hatalı yanıt. Lütfen doğrulama işlemini tekrar yanıtlayın.",
       btn_send: "Mesaj Gönder",
       direct_t: "Doğrudan Kanallar",
       direct_p: "E-posta veya GitHub üzerinden ulaşmayı tercih ederseniz:",
@@ -470,29 +452,24 @@
     if (cap && view) cap.textContent = I18N[lang][view.capKey];
   }
 
-  // Theme handling
+  // Theme handling (light/white by default unless user explicitly selects dark)
   function applyTheme(theme) {
     if (theme === "dark" || theme === "light") {
       document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.colorScheme = theme;
       setPref("dad_theme", theme);
     }
     const btn = document.getElementById("theme-toggle");
-    const isDark =
-      document.documentElement.getAttribute("data-theme") === "dark" ||
-      (!document.documentElement.hasAttribute("data-theme") &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     if (btn) btn.textContent = isDark ? "☀" : "☾";
   }
 
   const savedTheme = getPref("dad_theme");
-  if (savedTheme) applyTheme(savedTheme);
-  else applyTheme(null);
+  if (savedTheme === "dark" || savedTheme === "light") applyTheme(savedTheme);
+  else applyTheme("light");
 
   document.getElementById("theme-toggle")?.addEventListener("click", () => {
-    const currentlyDark =
-      document.documentElement.getAttribute("data-theme") === "dark" ||
-      (!document.documentElement.hasAttribute("data-theme") &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const currentlyDark = document.documentElement.getAttribute("data-theme") === "dark";
     applyTheme(currentlyDark ? "light" : "dark");
   });
 
@@ -502,101 +479,117 @@
     applyI18n();
   });
 
-  // Randomize Hero background Delta triangles & dashed shift arrows on each load
-  const heroBg = document.getElementById("hero-bg");
-  if (heroBg) {
-    const NS = "http://www.w3.org/2000/svg";
-    const rnd = (min, max) => Math.round(min + Math.random() * (max - min));
-    const el = (tag, attrs) => {
-      const n = document.createElementNS(NS, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-      return n;
-    };
-    heroBg.setAttribute("preserveAspectRatio", "xMidYMin slice");
-    heroBg.textContent = "";
+  // Slightly randomize Hero margin SVG triangles & curved arrows on each load (stays within viewBox)
+  (function initHeroDeco() {
+    const leftSvg = document.querySelector(".hero-deco-left");
+    const rightSvg = document.querySelector(".hero-deco-right");
+    if (!leftSvg && !rightSvg) return;
 
-    // Left and right margin zones (avoid center text/showcase)
-    const zones = [
-      [35, 225],
-      [1155, 1385],
-    ];
-    zones.forEach(([xMin, xMax], zIdx) => {
-      // 2 Delta triangles per side
-      for (let i = 0; i < 2; i++) {
-        const cx = rnd(xMin + 25, xMax - 25);
-        const cy = rnd(55 + i * 210, 180 + i * 210);
-        const s = rnd(24, 44);
-        const rot = rnd(-28, 28);
-        const pts = `${cx},${cy - s} ${cx - s * 0.9},${cy + s * 0.7} ${cx + s * 0.9},${cy + s * 0.7}`;
-        const tri = el("polygon", {
-          class: "hero-tri",
+    const NS = "http://www.w3.org/2000/svg";
+    const rnd = (min, max) => min + Math.random() * (max - min);
+    const r = (n) => Math.round(n * 10) / 10;
+    const mk = (tag, attrs) => {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      return node;
+    };
+
+    function addTriangle(svg, cx, cy, size, rot, inverted) {
+      const h = size * 0.88;
+      const pts = inverted
+        ? `${r(cx - size * 0.55)},${r(cy - h * 0.45)} ${r(cx + size * 0.55)},${r(cy - h * 0.45)} ${r(cx)},${r(cy + h * 0.6)}`
+        : `${r(cx)},${r(cy - h * 0.6)} ${r(cx - size * 0.55)},${r(cy + h * 0.48)} ${r(cx + size * 0.55)},${r(cy + h * 0.48)}`;
+      svg.appendChild(
+        mk("polygon", {
           points: pts,
           stroke: "var(--accent)",
-          "stroke-width": "1.8",
+          "stroke-width": "2",
           "stroke-linejoin": "round",
-          transform: `rotate(${rot} ${cx} ${cy})`,
-          opacity: (0.14 + Math.random() * 0.08).toFixed(2),
-        });
-        tri.style.animationDelay = `${(zIdx * 2 + i) * 1.3}s`;
-        heroBg.appendChild(tri);
-      }
-
-      // 2 dashed curved shift arrows per side
-      for (let i = 0; i < 2; i++) {
-        const x1 = rnd(xMin, xMin + 60);
-        const y1 = rnd(110 + i * 185, 215 + i * 185);
-        const x2 = rnd(xMax - 65, xMax);
-        const y2 = y1 + rnd(-45, 45);
-        const cx1 = Math.round((x1 + x2) / 2);
-        const cy1 = y1 + rnd(-55, 55);
-        heroBg.appendChild(
-          el("path", {
-            class: "hero-dash",
-            d: `M${x1} ${y1} Q ${cx1} ${cy1}, ${x2} ${y2}`,
-            stroke: "var(--accent)",
-            "stroke-width": "1.8",
-            "stroke-dasharray": "5 5",
-            opacity: (0.2 + Math.random() * 0.08).toFixed(2),
-          })
-        );
-        heroBg.appendChild(
-          el("circle", {
-            cx: x1,
-            cy: y1,
-            r: rnd(5, 7),
-            fill: "var(--accent)",
-            opacity: "0.2",
-          })
-        );
-        heroBg.appendChild(
-          el("path", {
-            d: `M${x2 - 8} ${y2 - 5} L${x2 + 1} ${y2} L${x2 - 6} ${y2 + 6}`,
-            stroke: "var(--accent)",
-            "stroke-width": "1.8",
-            "stroke-linecap": "round",
-            "stroke-linejoin": "round",
-            opacity: "0.26",
-          })
-        );
-      }
-
-      // 1 subtle dashed diff box per side
-      heroBg.appendChild(
-        el("rect", {
-          class: "hero-dash",
-          x: rnd(xMin + 10, xMax - 125),
-          y: rnd(200, 350),
-          width: rnd(95, 135),
-          height: rnd(24, 34),
-          rx: 5,
-          stroke: "var(--accent)",
-          "stroke-width": "1.4",
-          "stroke-dasharray": "4 4",
-          opacity: "0.16",
+          transform: `rotate(${r(rot)} ${r(cx)} ${r(cy)})`,
+          opacity: rnd(0.2, 0.28).toFixed(2),
         })
       );
-    });
-  }
+    }
+
+    function addCurvedArrow(svg, x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
+      const op = rnd(0.24, 0.32).toFixed(2);
+      svg.appendChild(
+        mk("path", {
+          d: `M${r(x1)} ${r(y1)} C ${r(cx1)} ${r(cy1)}, ${r(cx2)} ${r(cy2)}, ${r(x2)} ${r(y2)}`,
+          stroke: "var(--accent)",
+          "stroke-width": "2",
+          "stroke-linecap": "round",
+          opacity: op,
+        })
+      );
+      const angle = Math.atan2(y2 - cy2, x2 - cx2);
+      const headLen = 18;
+      const a1 = angle - 0.52;
+      const a2 = angle + 0.52;
+      const hx1 = x2 - headLen * Math.cos(a1);
+      const hy1 = y2 - headLen * Math.sin(a1);
+      const hx2 = x2 - headLen * Math.cos(a2);
+      const hy2 = y2 - headLen * Math.sin(a2);
+      svg.appendChild(
+        mk("path", {
+          d: `M${r(hx1)} ${r(hy1)} L${r(x2)} ${r(y2)} L${r(hx2)} ${r(hy2)}`,
+          stroke: "var(--accent)",
+          "stroke-width": "2",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+          opacity: op,
+        })
+      );
+    }
+
+    if (leftSvg) {
+      leftSvg.textContent = "";
+      // Top-left inverted triangle
+      addTriangle(leftSvg, rnd(118, 152), rnd(54, 82), rnd(60, 78), rnd(-16, 14), true);
+      // Mid-left curved arrow sweeping down-right
+      addCurvedArrow(
+        leftSvg,
+        rnd(18, 36), rnd(196, 232),
+        rnd(86, 112), rnd(196, 232),
+        rnd(112, 134), rnd(266, 304),
+        rnd(138, 162), rnd(340, 376)
+      );
+      // Bottom-left upward S-arrow
+      addCurvedArrow(
+        leftSvg,
+        rnd(62, 86), rnd(696, 728),
+        rnd(24, 46), rnd(650, 686),
+        rnd(28, 52), rnd(516, 558),
+        rnd(32, 52), rnd(432, 468)
+      );
+      // Bottom-left large upright triangle
+      addTriangle(leftSvg, rnd(124, 146), rnd(536, 570), rnd(106, 134), rnd(-12, 12), false);
+    }
+
+    if (rightSvg) {
+      rightSvg.textContent = "";
+      // Top-right curved arrow sweeping left
+      addCurvedArrow(
+        rightSvg,
+        rnd(154, 178), rnd(18, 40),
+        rnd(108, 132), rnd(16, 38),
+        rnd(62, 86), rnd(30, 52),
+        rnd(18, 36), rnd(58, 82)
+      );
+      // Mid-right large tilted triangle
+      addTriangle(rightSvg, rnd(98, 122), rnd(184, 218), rnd(112, 140), rnd(-24, -6), false);
+      // Lower-right tall S-arrow sweeping down
+      addCurvedArrow(
+        rightSvg,
+        rnd(136, 164), rnd(304, 336),
+        rnd(68, 96), rnd(320, 356),
+        rnd(94, 128), rnd(510, 560),
+        rnd(112, 138), rnd(600, 632)
+      );
+      // Bottom-right small upright triangle
+      addTriangle(rightSvg, rnd(106, 134), rnd(682, 708), rnd(54, 72), rnd(-14, 14), false);
+    }
+  })();
 
   // Showcase tabs
   const imgEl = document.getElementById("showcase-img");
@@ -645,23 +638,69 @@
     if (e.target === dialog) dialog.close();
   });
 
-  // Contact form (uses data-endpoint if configured, otherwise mailto fallback)
+  // Contact form with local math captcha + honeypot (uses data-endpoint if configured, otherwise mailto fallback)
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
+  const captchaQ = document.getElementById("captcha-question");
+  const captchaInput = document.getElementById("c-captcha");
+  const captchaRefresh = document.getElementById("captcha-refresh");
+  let captchaExpected = null;
+
+  function generateCaptcha() {
+    if (!captchaQ) return;
+    const a = 2 + Math.floor(Math.random() * 8);
+    const b = 1 + Math.floor(Math.random() * 9);
+    captchaExpected = a + b;
+    captchaQ.textContent = `${a} + ${b} = ?`;
+    if (captchaInput) captchaInput.value = "";
+  }
+
+  function setFormStatus(msg, kind) {
+    if (!formStatus) return;
+    formStatus.textContent = msg;
+    formStatus.classList.remove("is-error", "is-ok");
+    if (kind === "error") formStatus.classList.add("is-error");
+    else if (kind === "ok") formStatus.classList.add("is-ok");
+  }
+
+  generateCaptcha();
+  captchaRefresh?.addEventListener("click", () => {
+    generateCaptcha();
+    setFormStatus("", null);
+    captchaInput?.focus();
+  });
+
   contactForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const endpoint = contactForm.getAttribute("data-endpoint")?.trim();
     const data = new FormData(contactForm);
+    // Honeypot check
+    if (String(data.get("_hp") || "").trim() !== "") return;
+
+    // Captcha validation
+    if (captchaInput && captchaExpected !== null) {
+      const userAnswer = parseInt(captchaInput.value.trim(), 10);
+      if (Number.isNaN(userAnswer) || userAnswer !== captchaExpected) {
+        setFormStatus(I18N[lang].captcha_err, "error");
+        generateCaptcha();
+        captchaInput.focus();
+        return;
+      }
+    }
+
+    const endpoint = contactForm.getAttribute("data-endpoint")?.trim();
     if (!endpoint) {
       const subject = encodeURIComponent(`[DiffAnyDoc] ${data.get("topic")}`);
       const body = encodeURIComponent(
         `Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
       );
-      if (formStatus) formStatus.textContent = I18N[lang].form_mailto;
+      setFormStatus(I18N[lang].form_mailto, "ok");
+      generateCaptcha();
       window.location.href = `mailto:contact@diffanydoc.com?subject=${subject}&body=${body}`;
       return;
     }
     try {
+      data.delete("captcha");
+      data.delete("_hp");
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { Accept: "application/json" },
@@ -669,9 +708,10 @@
       });
       if (!res.ok) throw new Error("request failed");
       contactForm.reset();
-      if (formStatus) formStatus.textContent = I18N[lang].form_sent;
+      generateCaptcha();
+      setFormStatus(I18N[lang].form_sent, "ok");
     } catch {
-      if (formStatus) formStatus.textContent = I18N[lang].form_err;
+      setFormStatus(I18N[lang].form_err, "error");
     }
   });
 
