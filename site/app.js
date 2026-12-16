@@ -557,7 +557,7 @@
         mk("polygon", {
           points: pts,
           stroke: "var(--accent)",
-          "stroke-width": "2",
+          "stroke-width": "1.5",
           "stroke-linejoin": "round",
           transform: `rotate(${r(rot)} ${r(cx)} ${r(cy)})`,
           opacity: rnd(0.2, 0.28).toFixed(2),
@@ -571,7 +571,7 @@
         mk("path", {
           d: `M${r(x1)} ${r(y1)} C ${r(cx1)} ${r(cy1)}, ${r(cx2)} ${r(cy2)}, ${r(x2)} ${r(y2)}`,
           stroke: "var(--accent)",
-          "stroke-width": "2",
+          "stroke-width": "1.5",
           "stroke-linecap": "round",
           opacity: op,
         })
@@ -588,7 +588,7 @@
         mk("path", {
           d: `M${r(hx1)} ${r(hy1)} L${r(x2)} ${r(y2)} L${r(hx2)} ${r(hy2)}`,
           stroke: "var(--accent)",
-          "stroke-width": "2",
+          "stroke-width": "1.5",
           "stroke-linecap": "round",
           "stroke-linejoin": "round",
           opacity: op,

@@ -5981,3 +5981,19 @@ $("#settings-ai-download")?.addEventListener("click", () => {
   startAiDownload(preset);
 });
 wireAiNudge();
+
+// Keep sticky header & minimap aligned whenever the topbar / tabbar changes height
+(function syncTopbarHeight() {
+  const bar = $("#app-header-shell") || $(".topbar");
+  if (!bar) return;
+  const apply = () => {
+    const h = Math.round(bar.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--topbar-h", `${h}px`);
+  };
+  apply();
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(apply).observe(bar);
+  } else {
+    window.addEventListener("resize", apply);
+  }
+})();

@@ -2,6 +2,24 @@
    Rules live in docs/DESIGN.md. Do not invent spacing, radii or colours here:
    pick the nearest token or add one to the design document first. */
 
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("fonts/plus-jakarta-sans-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Colour — Adwaita naming, light theme */
   --window-bg-color: #fafafb;
@@ -41,8 +59,8 @@
   --control-height: 34px;
 
   /* Type */
-  --font-ui: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI",
-    Cantarell, Ubuntu, Roboto, "Noto Sans", sans-serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI Variable Text",
+    "Segoe UI", Cantarell, Ubuntu, Roboto, "Noto Sans", sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", "JetBrains Mono", Menlo,
     Consolas, "Noto Sans Mono", monospace;
   --font-size-body: 14.5px;
@@ -113,17 +131,22 @@ body {
   outline-offset: 2px;
 }
 
-/* ---------- header bar (the only chrome) ---------- */
-.topbar {
+/* ---------- header bar + attached session tab bar ---------- */
+.app-header-shell {
   position: sticky;
   top: 0;
   z-index: 30;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  background: var(--headerbar-bg-color);
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 48px;
-  padding: 0 var(--space-2);
+  justify-content: space-between;
+  gap: 6px var(--space-2);
+  min-height: 46px;
+  padding: 5px var(--space-2);
   background: var(--headerbar-bg-color);
   border-bottom: 1px solid var(--border-color);
 }
@@ -132,14 +155,24 @@ body {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  flex: 0 1 auto;
   min-width: 0;
+}
+
+.session-tabbar {
+  display: flex;
+  align-items: flex-end;
+  padding: 4px var(--space-2) 0;
+  background: var(--window-bg-color);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .session-tabs {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-end;
+  gap: 2px;
   min-width: 0;
+  width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -149,14 +182,18 @@ body {
 }
 
 .session-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  max-width: 220px;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
+  gap: 8px;
+  max-width: 260px;
+  min-width: 120px;
+  height: 30px;
+  padding: 0 12px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
   background: transparent;
   color: var(--dim-label-color);
   font-size: var(--font-size-caption);
@@ -170,9 +207,13 @@ body {
 }
 
 .session-tab.active {
-  background: var(--view-bg-color);
+  background: var(--headerbar-bg-color);
+  border-color: var(--border-color);
+  border-bottom-color: var(--headerbar-bg-color);
+  box-shadow: inset 0 2px 0 var(--accent-bg-color);
   color: var(--text-color);
   font-weight: 600;
+  z-index: 1;
 }
 
 .session-tab-label {
@@ -187,6 +228,7 @@ body {
   justify-content: center;
   width: 16px;
   height: 16px;
+  margin-left: auto;
   margin-right: -4px;
   border-radius: 4px;
   color: var(--dim-label-color);
@@ -200,17 +242,22 @@ body {
 }
 
 .session-tab-add {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
+  margin-left: 4px;
+  margin-bottom: 3px;
   flex: none;
 }
 
 .topbar-center {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: 6px var(--space-2);
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .diff-nav {
@@ -252,9 +299,12 @@ body {
 
 .topbar-end {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: var(--space-1);
+  gap: 6px var(--space-1);
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .brand {
@@ -836,7 +886,7 @@ a {
 /* ---------- result sticky header & summary ---------- */
 .result-sticky-header {
   position: sticky;
-  top: 48px;
+  top: var(--topbar-h, 48px);
   z-index: 25;
   background: var(--headerbar-bg-color);
   border-bottom: 1px solid var(--border-color);
@@ -1615,8 +1665,8 @@ body.annotating .page-canvas img {
 
 /* ---------- small windows ---------- */
 @media (max-width: 820px) {
-  .topbar {
-    grid-template-columns: auto 1fr auto;
+  .topbar-end {
+    justify-content: flex-start;
   }
   .drops,
   .pane-heads,
@@ -1820,7 +1870,7 @@ body.dragging .drop {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: calc(100vh - 48px);
+  min-height: calc(100vh - var(--topbar-h, 48px));
 }
 
 /* Keep the stats block intact; wrap it under the file names when space is tight. */
@@ -2268,7 +2318,7 @@ kbd {
 .diff-minimap {
   position: fixed;
   right: 0;
-  top: 48px;
+  top: var(--topbar-h, 48px);
   bottom: 0;
   width: 14px;
   background: color-mix(in srgb, var(--view-bg-color) 82%, transparent);
