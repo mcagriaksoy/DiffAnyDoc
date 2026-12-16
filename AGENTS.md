@@ -49,6 +49,8 @@ Every runtime dependency in `pyproject.toml` MUST use **MIT**, **Apache-2.0**, *
 1. **Always work on the `development` branch.**
 2. **NEVER commit or push directly to `main`.** The `main` branch is reserved strictly for tagged production releases merged by the repository owner.
 3. Run the full test suite before finishing any task:
+4. **NEVER run `git push` automatically** — leave pushing to the repository owner unless explicitly instructed otherwise.
+5. Run the full test suite before finishing any task:
    ```bash
    .venv/bin/pytest -v
    ```
