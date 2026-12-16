@@ -1659,8 +1659,10 @@ async function readError(response) {
 /* ---------- result shell ---------- */
 function renderResult() {
   const data = state.comparison;
+  state.aiNudgeDismissed = false;
   $("#upload-view").hidden = true;
   $("#result-view").hidden = false;
+  updateAiNudge();
   const stickyHeader = $(".result-sticky-header");
   if (stickyHeader) stickyHeader.hidden = false;
   $("#view-tabs").hidden = false;
@@ -4234,6 +4236,7 @@ function setMode(mode) {
   }
   collectChanges();
   syncActiveTab();
+  updateAiNudge();
 
   if (state.comparison && state.comparison.id) {
     const view =
@@ -4768,10 +4771,34 @@ function setupPageZoom() {
   $("#zoom-fit-page").addEventListener("click", () => setZoom("page"));
 }
 
+function updateAiNudge() {
+  const el = $("#ai-nudge");
+  if (!el) return;
+  const visible = Boolean(
+    state.comparison &&
+      !$("#result-view").hidden &&
+      (state.mode === "pages" || state.mode === "text") &&
+      !state.aiNudgeDismissed
+  );
+  el.hidden = !visible;
+}
+
+function wireAiNudge() {
+  $("#ai-nudge-open")?.addEventListener("click", () => {
+    setMode("ai");
+  });
+  $("#ai-nudge-close")?.addEventListener("click", () => {
+    state.aiNudgeDismissed = true;
+    updateAiNudge();
+  });
+}
+
 function showUploadView() {
   closeSearch();
   applyKindFilter("all");
   state.comparison = null;
+  state.aiNudgeDismissed = false;
+  updateAiNudge();
   state.changes = [];
   state.changeIndex = -1;
   state.activePairIdx = 0;
@@ -5953,3 +5980,4 @@ $("#settings-ai-download")?.addEventListener("click", () => {
   const preset = $("#settings-ai-preset") ? $("#settings-ai-preset").value : "qwen-0.5b-q2";
   startAiDownload(preset);
 });
+wireAiNudge();

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.8.1] - 2026-12-16
+
+### Added
+- **Local AI quick-prompt card (`Pages & Diff` and `Text` views)**: Added a dismissible bottom-right Adwaita popover card asking whether you want to compare the two documents with Local AI and jumping straight into the `✨ AI` summary view on click (`EN`/`TR` localized).
+- **Dynamic release version on `diffanydoc.com`**: Website footer and download badges automatically fetch the latest published GitHub Release tag (cached in `sessionStorage`) with static fallback.
+- **Authenticode signing step in release CI (`.github/workflows/release.yml`)**: Optional SHA-256 `signtool` signing for inner Windows binaries and the Inno Setup installer when signing secrets are configured.
+
+### Fixed
+- **PDF datasheet false positives (`src/diffanydoc/core/adapters/pdf.py`, `lines.py`, `engine.py`, `visual.py`)**:
+  - Filtered diagonally rotated watermark characters (5°–85° baseline, such as 45° `UNDER NDA#` / `CONFIDENTIAL` stamps) before word & table extraction so rotated glyphs no longer fragment into stair-stepped diff boxes.
+  - Fixed `_detect_position_shifts` flagging unmoved fixed footers/copyrights (`raw_dy == 0`) when body text above them changes height.
+  - Fingerprinted PDF image XObjects by content/dimensions instead of volatile internal PDF names (`Im1` vs `Im7`), and skipped `< 4 pt` spacer masks, full-page background images, and empty whitespace-only PDF blocks.
+  - Tightened visual registration (`_estimate_shift`) and pixel-cluster thresholds (`_mask_regions`) to prevent spurious global page shifts and anti-aliasing phantom boxes.
+- **Windows Antivirus false positives (`packaging/diffanydoc.spec`, `installer.iss`, `release.yml`)**: Switched default Windows portable release from PyInstaller `--onefile` to clean `onedir` `.zip`, explicitly disabled UPX across all targets, added a Windows `asInvoker` manifest, populated Inno Setup PE version metadata, and disabled solid LZMA2 compression.
+
 ## [0.8.0] - 2026-12-15
 
 ### Added

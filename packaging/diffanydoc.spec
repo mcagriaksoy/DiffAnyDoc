@@ -1,4 +1,5 @@
 # PyInstaller spec: one folder with DiffAnyDoc (windowed) + diffanydoc-cli.
+import os
 import sys
 from pathlib import Path
 
@@ -68,24 +69,29 @@ analysis.binaries = [
 ]
 pyz = PYZ(analysis.pure)
 
-# Icon and version resource apply to Windows only.
+# Icon, version resource, and asInvoker manifest apply to Windows only.
 win_only = (
-    {"icon": str(STATIC / "icon.ico"), "version": str(ROOT / "build" / "version_info.txt")}
+    {
+        "icon": str(STATIC / "icon.ico"),
+        "version": str(ROOT / "build" / "version_info.txt"),
+        "manifest": str(ROOT / "packaging" / "windows" / "diffanydoc.manifest"),
+    }
     if WIN
     else {}
 )
 gui = EXE(
     pyz, analysis.scripts, [], exclude_binaries=True,
-    name="DiffAnyDoc", console=False, **win_only,
+    name="DiffAnyDoc", console=False, upx=False, **win_only,
 )
 cli = EXE(
     pyz, analysis.scripts, [], exclude_binaries=True,
-    name="diffanydoc-cli", console=True, **win_only,
+    name="diffanydoc-cli", console=True, upx=False, **win_only,
 )
-COLLECT(gui, cli, analysis.binaries, analysis.datas, name="DiffAnyDoc")
+COLLECT(gui, cli, analysis.binaries, analysis.datas, upx=False, name="DiffAnyDoc")
 
-# Single-file standalone portable executable for 64-bit Windows
-if WIN:
+# Single-file portable .exe is opt-in only (PyInstaller onefile bootloaders
+# extract into %TEMP% and trigger frequent antivirus false positives on Windows).
+if WIN and os.environ.get("DIFFANYDOC_BUILD_ONEFILE") == "1":
     portable = EXE(
         pyz,
         analysis.scripts,

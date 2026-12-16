@@ -104,11 +104,13 @@ def write_version_info() -> Path:
   kids=[
     StringFileInfo([StringTable('040904B0', [
       StringStruct('CompanyName', 'DiffAnyDoc'),
-      StringStruct('FileDescription', 'DiffAnyDoc document comparison'),
+      StringStruct('FileDescription', 'DiffAnyDoc Local Document Comparison'),
       StringStruct('FileVersion', '{__version__}'),
+      StringStruct('InternalName', 'DiffAnyDoc'),
+      StringStruct('LegalCopyright', 'Copyright (c) 2026 Mehmet Cagri Aksoy'),
+      StringStruct('OriginalFilename', 'DiffAnyDoc.exe'),
       StringStruct('ProductName', 'DiffAnyDoc'),
-      StringStruct('ProductVersion', '{__version__}'),
-      StringStruct('OriginalFilename', 'DiffAnyDoc.exe')])]),
+      StringStruct('ProductVersion', '{__version__}')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
 )
