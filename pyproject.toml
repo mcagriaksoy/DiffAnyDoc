@@ -53,7 +53,7 @@ diffanydoc = "diffanydoc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-diffanydoc = ["locales/*.json", "web/static/*", "web/static/help/*"]
+diffanydoc = ["locales/*.json", "web/static/*", "web/static/fonts/*", "web/static/help/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
