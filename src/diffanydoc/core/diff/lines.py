@@ -220,6 +220,8 @@ def document_lines(
                     case_sensitive=case_sensitive,
                     collapse_whitespace=collapse_whitespace,
                 )
+                if not norm and document.kind in ("pdf", "image"):
+                    continue
                 style = dict(block.style)
                 if compare_formatting:
                     sig = style_summary(style)
@@ -240,12 +242,16 @@ def document_lines(
                 )
             elif block.kind == "image":
                 name = block.source_ref.get("name") or block.style.get("name") or "image"
+                fingerprint = block.source_ref.get("fingerprint") or ""
                 display_text = block.text or f"[Image: {name}]"
+                # Use stable content/size fingerprint when available so PDFs whose
+                # internal XObject names renumber (Im1 -> Im5) do not false-positive.
+                norm_source = f"[image:{fingerprint}]" if fingerprint and not block.text else display_text
                 lines.append(
                     Line(
                         text=display_text,
                         norm=normalize_line(
-                            display_text,
+                            norm_source,
                             case_sensitive=case_sensitive,
                             collapse_whitespace=collapse_whitespace,
                         ),

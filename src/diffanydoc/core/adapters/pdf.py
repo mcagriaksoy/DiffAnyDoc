@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any, Iterable
 
 from ..layout import make_line, merge_hyphenation
 from ..model import Block, BBox, Document, Page
-from ..normalize import join_hyphenated_lines
+from ..normalize import fold, join_hyphenated_lines
 from .base import AdapterError
 
 #: Words whose vertical centre differs by less than this are on the same line.
@@ -55,19 +56,29 @@ def _build_page(index: int, page: Any) -> Page:
     crop: BBox = tuple(float(v) for v in page.cropbox)  # type: ignore[assignment]
     if crop != tuple(float(v) for v in page.bbox):
         page = page.crop(crop, strict=False)
-    words = page.extract_words(
+    # Strip diagonal/oblique watermark characters (e.g. 45° "CONFIDENTIAL" or
+    # "UNDER NDA#..." stamps) and 90° vertical outer-margin NDA banners before
+    # word & table extraction so rotated glyphs do not fragment into false diffs.
+    crop_x0, crop_x1 = crop[0], crop[2]
+    clean_page = page.filter(
+        lambda obj: _keep_non_watermark_obj(obj, crop_x0=crop_x0, crop_x1=crop_x1)
+    )
+    words = clean_page.extract_words(
         use_text_flow=False,
         keep_blank_chars=False,
         x_tolerance=2,
         extra_attrs=["size", "fontname"],
     )
-    table_blocks, table_boxes = _extract_tables(page)
+    table_blocks, table_boxes = _extract_tables(clean_page)
     if table_boxes:
         words = [w for w in words if not _word_in_any_box(w, table_boxes)]
 
     text_blocks = merge_hyphenation(_group_lines(words, index))
     blocks = _interleave_by_vertical_order(text_blocks, table_blocks)
 
+    page_w = crop[2] - crop[0]
+    page_h = crop[3] - crop[1]
+    has_text = bool(text_blocks or table_blocks)
     for img in getattr(page, "images", None) or ():
         try:
             x0 = float(img.get("x0", 0.0))
@@ -76,15 +87,26 @@ def _build_page(index: int, page: Any) -> Page:
             bottom = float(img.get("bottom", 0.0))
         except (TypeError, ValueError):
             continue
-        if x1 > x0 and bottom > top:
-            blocks.append(
-                Block(
-                    kind="image",
-                    text="",
-                    bbox=(x0, top, x1, bottom),
-                    source_ref={"name": str(img.get("name") or "")},
-                )
+        w = x1 - x0
+        h = bottom - top
+        if w < 4.0 or h < 4.0:
+            # Skip 1px spacer/hairline/invisible PDF image masks
+            continue
+        if has_text and page_w > 0 and page_h > 0 and w >= page_w * 0.92 and h >= page_h * 0.92:
+            # Skip full-page background/watermark canvas images on text-layer PDFs
+            continue
+        fingerprint = _image_fingerprint(img, w, h)
+        blocks.append(
+            Block(
+                kind="image",
+                text="",
+                bbox=(x0, top, x1, bottom),
+                source_ref={
+                    "name": str(img.get("name") or ""),
+                    "fingerprint": fingerprint,
+                },
             )
+        )
     if crop[0] or crop[1]:
         for block in blocks:
             _shift(block, crop[0], crop[1])
@@ -212,8 +234,62 @@ def _interleave_by_vertical_order(
     return combined
 
 
+def _keep_non_watermark_obj(
+    obj: dict[str, Any],
+    *,
+    crop_x0: float = 0.0,
+    crop_x1: float = 0.0,
+) -> bool:
+    """Filter out diagonal watermarks (5°..85°) and 90° outer-margin NDA banners."""
+    if obj.get("object_type") != "char":
+        return True
+    matrix = obj.get("matrix")
+    if isinstance(matrix, (tuple, list)) and len(matrix) >= 4:
+        try:
+            a = abs(float(matrix[0]))
+            b = abs(float(matrix[1]))
+        except (TypeError, ValueError):
+            return True
+        mag = (a * a + b * b) ** 0.5
+        if mag > 1e-6:
+            # Diagonal / oblique watermark (5°..85° baseline)
+            if (a / mag) > 0.08 and (b / mag) > 0.08:
+                return False
+            # 90° vertical watermark banner in outer left/right 8% page margin
+            page_w = crop_x1 - crop_x0
+            if page_w > 0 and (b / mag) > 0.92:
+                try:
+                    x0 = float(obj.get("x0", 0.0))
+                    x1 = float(obj.get("x1", 0.0))
+                except (TypeError, ValueError):
+                    return True
+                margin = page_w * 0.08
+                if x1 <= crop_x0 + margin or x0 >= crop_x1 - margin:
+                    return False
+    return True
+
+
+def _image_fingerprint(img: dict[str, Any], width_pt: float, height_pt: float) -> str:
+    """Stable content fingerprint so re-numbered PDF XObject names (Im1 vs Im4) match."""
+    stream = img.get("stream")
+    if stream is not None:
+        raw = getattr(stream, "rawdata", None)
+        if not raw and hasattr(stream, "get_data"):
+            try:
+                raw = stream.get_data()
+            except Exception:
+                raw = None
+        if isinstance(raw, (bytes, bytearray)) and raw:
+            return hashlib.sha256(raw).hexdigest()[:12]
+    src = img.get("srcsize")
+    if isinstance(src, (tuple, list)) and len(src) == 2:
+        return f"{int(src[0])}x{int(src[1])}"
+    return f"{round(width_pt)}x{round(height_pt)}"
+
+
 def _group_lines(words: Iterable[dict[str, Any]], page_index: int = 0) -> list[Block]:
     """Group words into visual lines, keeping bounding boxes and word spans."""
+    words = [w for w in words if fold(str(w.get("text") or "")).strip()]
     words = sorted(words, key=lambda w: (round(float(w["top"]), 1), float(w["x0"])))
     lines: list[list[dict[str, Any]]] = []
     for word in words:

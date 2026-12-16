@@ -174,7 +174,7 @@
       consent_privacy: "Privacy Policy",
       dl_title: "Download DiffAnyDoc",
       dl_lead: "Standalone desktop builds and source installation. Everything runs locally with zero telemetry.",
-      dl_available: "Available · v0.7.3",
+      dl_available: "Available · {ver}",
       dl_win_desc: "Standalone installer (.exe) and portable archive (.zip) with embedded RapidOCR and Edge WebView2 shell.",
       dl_win_btn: "Download for Windows",
       dl_winget: "winget package: planned (coming soon)",
@@ -376,7 +376,7 @@
       consent_privacy: "Gizlilik Politikası",
       dl_title: "DiffAnyDoc İndir",
       dl_lead: "Bağımsız masaüstü paketleri ve kaynaktan kurulum. Her şey sıfır telemetri ile yerel olarak çalışır.",
-      dl_available: "Yayında · v0.7.3",
+      dl_available: "Yayında · {ver}",
       dl_win_desc: "Gömülü RapidOCR ve Edge WebView2 arayüzüyle tek dosya kurulum (.exe) ve taşınabilir arşiv (.zip).",
       dl_win_btn: "Windows için İndir",
       dl_winget: "winget paketi: planlandı (yakında)",
@@ -434,6 +434,15 @@
   let lang = location.pathname.includes("/tr") ? "tr" : (getPref("dad_lang") || "en");
   if (!I18N[lang]) lang = "en";
   let currentView = "text";
+  let latestVersion = "v0.8.0";
+
+  function applyVersion() {
+    document.querySelectorAll("[data-app-version], .footer-bottom .mono").forEach((el) => {
+      if (/^v?\d+\.\d+/.test(el.textContent.trim()) || el.hasAttribute("data-app-version")) {
+        el.textContent = latestVersion;
+      }
+    });
+  }
 
   function applyI18n() {
     const dict = I18N[lang];
@@ -443,12 +452,53 @@
     }
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      if (dict[key] !== undefined) el.textContent = dict[key];
+      if (dict[key] !== undefined) {
+        el.textContent = dict[key].replace("{ver}", latestVersion);
+      }
     });
     const langBtn = document.getElementById("lang-toggle");
     if (langBtn) langBtn.textContent = lang === "en" ? "TR" : "EN";
+    applyVersion();
     updateCaption();
   }
+
+  // Fetch latest published release version dynamically from GitHub Releases (cached 15 min)
+  (function fetchLatestVersion() {
+    const CACHE_KEY = "dad_latest_ver";
+    const CACHE_TS = "dad_latest_ts";
+    const TTL_MS = 15 * 60 * 1000;
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      const ts = Number(sessionStorage.getItem(CACHE_TS) || 0);
+      if (cached && Date.now() - ts < TTL_MS) {
+        latestVersion = cached;
+        applyI18n();
+        return;
+      }
+    } catch {
+      /* ignore storage restrictions */
+    }
+    fetch("https://api.github.com/repos/mcagriaksoy/DiffAnyDoc/releases/latest", {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.tag_name) return;
+        const tag = String(data.tag_name).trim();
+        if (!/^v?\d+\.\d+/.test(tag)) return;
+        latestVersion = tag.startsWith("v") ? tag : `v${tag}`;
+        try {
+          sessionStorage.setItem(CACHE_KEY, latestVersion);
+          sessionStorage.setItem(CACHE_TS, String(Date.now()));
+        } catch {
+          /* ignore */
+        }
+        applyI18n();
+      })
+      .catch(() => {
+        /* keep static fallback version */
+      });
+  })();
 
   function updateCaption() {
     const cap = document.getElementById("showcase-caption");

@@ -306,12 +306,17 @@ def compare(
             pair_fuzzy=has_real_geometry and not is_text_only,
             tolerance=options.numeric_tolerance,
         )
-    _detect_position_shifts(rows, options, has_real_geometry=has_real_geometry)
+    page_map = align_pages(left_doc, right_doc)
+    _detect_position_shifts(
+        rows,
+        options,
+        has_real_geometry=has_real_geometry,
+        page_map=page_map,
+    )
     stats = _stats(left_lines, right_lines, rows)
     if options.fold_equal or len(rows) > _AUTO_FOLD_LINE_THRESHOLD:
         rows = _fold_equal_runs(rows, max(options.context, 3))
 
-    page_map = align_pages(left_doc, right_doc)
     visual = None
     if (
         options.visual
@@ -1001,11 +1006,59 @@ def _format_shift_label(dx: float, dy: float, *, reordered: bool = False) -> str
     return " · ".join(parts) if parts else f"Δx {dx:+.0f}pt"
 
 
+def _page_uniform_offsets(
+    rows: list[Row],
+    aligned_pages: set[tuple[int, int]],
+) -> dict[tuple[int, int], tuple[float, float]]:
+    """Estimate uniform page-level (dx, dy) offsets (e.g. odd/even duplex margins).
+
+    When an entire aligned page pair is shifted uniformly (such as page 8 even
+    vs page 9 odd binding margins, or a uniform top-margin tweak), subtracting
+    the median offset prevents every unchanged line on the page from being
+    flagged with a shift arrow.
+    """
+    samples: dict[tuple[int, int], list[tuple[float, float]]] = {}
+    for row in rows:
+        a, b = row.left, row.right
+        if (
+            a is None
+            or b is None
+            or a.bbox is None
+            or b.bbox is None
+            or row.moved
+            or row.kind != "equal"
+        ):
+            continue
+        pk = (a.page, b.page)
+        if aligned_pages and pk not in aligned_pages and a.page != b.page:
+            continue
+        samples.setdefault(pk, []).append((b.bbox[0] - a.bbox[0], b.bbox[1] - a.bbox[1]))
+
+    offsets: dict[tuple[int, int], tuple[float, float]] = {}
+    for pk, pts in samples.items():
+        if len(pts) < 4:
+            continue
+        xs = sorted(p[0] for p in pts)
+        ys = sorted(p[1] for p in pts)
+        med_x = xs[len(xs) // 2]
+        med_y = ys[len(ys) // 2]
+        # Apply median offset per axis only if >= 60% of unchanged lines agree
+        # within ±6 pt, so genuinely scattered shifts are never masked.
+        agree_x = sum(1 for x in xs if abs(x - med_x) <= 6.0) / len(xs)
+        agree_y = sum(1 for y in ys if abs(y - med_y) <= 6.0) / len(ys)
+        off_x = med_x if agree_x >= 0.60 else 0.0
+        off_y = med_y if agree_y >= 0.60 else 0.0
+        if abs(off_x) >= 2.0 or abs(off_y) >= 2.0:
+            offsets[pk] = (off_x, off_y)
+    return offsets
+
+
 def _detect_position_shifts(
     rows: list[Row],
     options: DiffOptions,
     *,
     has_real_geometry: bool,
+    page_map: Sequence[PagePair] | None = None,
 ) -> None:
     """Detect and sequentially number (1, 2, 3...) matched blocks whose position shifted.
 
@@ -1019,6 +1072,12 @@ def _detect_position_shifts(
     if not has_real_geometry:
         return
     is_text_only = options.compare_mode == "text_only"
+    aligned_pages: set[tuple[int, int]] = {
+        (int(p.left), int(p.right))
+        for p in (page_map or ())
+        if p.left is not None and p.right is not None
+    }
+    page_offsets = _page_uniform_offsets(rows, aligned_pages)
     prev_bottom: dict[tuple[int, int], tuple[float, float]] = {}
     flow_broken: set[tuple[int, int]] = set()
     shift_seq = 0
@@ -1048,6 +1107,8 @@ def _detect_position_shifts(
         a_cf = a.norm.strip().casefold()
         b_cf = b.norm.strip().casefold()
         is_same_text = a_cf == b_cf
+        off_x, off_y = page_offsets.get(page_key, (0.0, 0.0))
+        moved_across_pages = (a.page != b.page) and (page_key not in aligned_pages)
 
         if row.kind != "equal" and not was_reordered and not is_same_text:
             a_w = {w for w in re.findall(r"\w+", a_cf) if len(w) >= 3}
@@ -1056,20 +1117,20 @@ def _detect_position_shifts(
             has_sig = any(len(w) >= 4 for w in shared_w)
             min_w = min(len(a_w), len(b_w))
             contain = (len(shared_w) / min_w) if min_w else 0.0
-            dx_check = abs(b.bbox[0] - a.bbox[0])
-            dy_check = abs(b.bbox[1] - a.bbox[1])
+            dx_check = abs((b.bbox[0] - a.bbox[0]) - off_x)
+            dy_check = abs((b.bbox[1] - a.bbox[1]) - off_y)
             if not (
                 has_sig
                 and contain >= 0.60
-                and (dx_check >= 18.0 or dy_check >= 45.0 or a.page != b.page)
+                and (dx_check >= 18.0 or dy_check >= 45.0 or moved_across_pages)
             ):
                 prev_bottom[page_key] = (a.bbox[3], b.bbox[3])
                 flow_broken.discard(page_key)
                 continue
 
         block_seq += 1
-        dx = b.bbox[0] - a.bbox[0]
-        raw_dy = b.bbox[1] - a.bbox[1]
+        dx = (b.bbox[0] - a.bbox[0]) - off_x
+        raw_dy = (b.bbox[1] - a.bbox[1]) - off_y
         if was_reordered or (row.kind != "equal" and not is_same_text and abs(raw_dy) >= 45.0):
             eff_dy = raw_dy
             flow_broken.add(page_key)
@@ -1094,17 +1155,25 @@ def _detect_position_shifts(
         ):
             best_span_dx = 0.0
             for sa, sb in zip(a.spans, b.spans):
-                sdx = sb.bbox[0] - sa.bbox[0]
+                sdx = (sb.bbox[0] - sa.bbox[0]) - off_x
                 if abs(sdx) > abs(best_span_dx):
                     best_span_dx = sdx
             if abs(best_span_dx) >= 18.0:
                 dx = best_span_dx
 
+        # A block on the same (or aligned) page that stayed at the same vertical
+        # coordinate (e.g. a fixed copyright/footer while body text above it
+        # changed height) must NOT be flagged as vertically shifted solely
+        # because the gap above it changed.
+        vertical_shift = (
+            abs(raw_dy) >= _SHIFT_THRESHOLD_PT
+            and abs(eff_dy) >= _SHIFT_THRESHOLD_PT
+        )
         is_shifted = (
             abs(dx) >= _SHIFT_THRESHOLD_PT
-            or abs(eff_dy) >= _SHIFT_THRESHOLD_PT
+            or vertical_shift
             or (was_reordered and abs(raw_dy) >= _SHIFT_THRESHOLD_PT)
-            or (a.page != b.page)
+            or moved_across_pages
         )
         if not is_shifted:
             if is_text_only:
@@ -1116,7 +1185,7 @@ def _detect_position_shifts(
         row.move_id = shift_seq
         dy_for_label = (
             raw_dy
-            if (abs(eff_dy) >= _SHIFT_THRESHOLD_PT or was_reordered or a.page != b.page)
+            if (vertical_shift or was_reordered or moved_across_pages)
             else 0.0
         )
         label = _format_shift_label(dx, dy_for_label, reordered=was_reordered)

@@ -21,8 +21,13 @@ SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\DiffAnyDoc.exe
 OutputDir={#OutputDir}
 OutputBaseFilename={#OutputName}
+VersionInfoVersion={#AppVersion}.0
+VersionInfoCompany=DiffAnyDoc
+VersionInfoDescription=DiffAnyDoc Setup
+VersionInfoProductName=DiffAnyDoc
+VersionInfoCopyright=Copyright (c) 2026 Mehmet Cagri Aksoy
 Compression=lzma2
-SolidCompression=yes
+SolidCompression=no
 WizardStyle=modern
 
 [Tasks]

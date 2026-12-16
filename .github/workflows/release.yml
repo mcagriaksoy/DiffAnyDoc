@@ -57,14 +57,49 @@ jobs:
           if (-not (Get-Command ISCC -ErrorAction SilentlyContinue) -and -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
             choco install innosetup -y
           }
-      - name: Build portable .exe and installer .exe
-        run: python tools/build.py --targets portable installer
+      - name: Build portable .zip and installer .exe
+        run: python tools/build.py --targets zip installer
+      - name: Sign Windows binaries (Authenticode, optional)
+        shell: pwsh
+        env:
+          WINDOWS_SIGN_PFX_B64: ${{ secrets.WINDOWS_SIGN_PFX_B64 }}
+          WINDOWS_SIGN_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGN_PFX_PASSWORD }}
+        run: |
+          if (-not $env:WINDOWS_SIGN_PFX_B64) {
+            Write-Host "No WINDOWS_SIGN_PFX_B64 secret configured; skipping Authenticode signing."
+            exit 0
+          }
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $signtool) {
+            Write-Error "signtool.exe not found on runner"
+            exit 1
+          }
+          $pfxPath = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfxPath, [Convert]::FromBase64String($env:WINDOWS_SIGN_PFX_B64))
+          try {
+            $inner = Get-ChildItem dist\DiffAnyDoc\*.exe
+            foreach ($f in $inner) {
+              Write-Host "Signing $($f.FullName)..."
+              & $signtool sign /fd SHA256 /f $pfxPath /p $env:WINDOWS_SIGN_PFX_PASSWORD /tr http://timestamp.digicert.com /td SHA256 $f.FullName
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            # Repackage signed inner binaries into portable .zip and installer .exe
+            python tools/build.py --skip-build --no-smoke-test --targets zip installer
+            $installers = Get-ChildItem dist\DiffAnyDoc-*-windows-*-installer.exe
+            foreach ($f in $installers) {
+              Write-Host "Signing $($f.FullName)..."
+              & $signtool sign /fd SHA256 /f $pfxPath /p $env:WINDOWS_SIGN_PFX_PASSWORD /tr http://timestamp.digicert.com /td SHA256 $f.FullName
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+          } finally {
+            Remove-Item -Force -ErrorAction SilentlyContinue $pfxPath
+          }
       - name: Windows Defender scan
         shell: pwsh
         run: |
           $defender = Join-Path $env:ProgramFiles "Windows Defender\MpCmdRun.exe"
           if (Test-Path $defender) {
-            Get-ChildItem dist\DiffAnyDoc-*-windows-*.exe | ForEach-Object {
+            Get-ChildItem dist\DiffAnyDoc-*-windows-*.exe, dist\DiffAnyDoc-*-windows-*.zip | ForEach-Object {
               Write-Host "Scanning $($_.Name) with Windows Defender..."
               $out = & $defender -Scan -ScanType 3 -File $_.FullName 2>&1 | Out-String
               Write-Host $out
@@ -79,7 +114,7 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          Get-ChildItem dist\DiffAnyDoc-*-windows-*.exe | Sort-Object Name | ForEach-Object {
+          Get-ChildItem dist\DiffAnyDoc-*-windows-*.exe, dist\DiffAnyDoc-*-windows-*.zip | Sort-Object Name | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $($_.Name)"
           } | Set-Content -Path dist\SHA256SUMS.txt -Encoding ascii
@@ -88,13 +123,16 @@ jobs:
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
-          subject-path: dist/DiffAnyDoc-*-windows-*.exe
+          subject-path: |
+            dist/DiffAnyDoc-*-windows-*.exe
+            dist/DiffAnyDoc-*-windows-*.zip
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: DiffAnyDoc-windows-${{ steps.version.outputs.tag }}
           path: |
             dist/DiffAnyDoc-*-windows-*.exe
+            dist/DiffAnyDoc-*-windows-*.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
 

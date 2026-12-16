@@ -127,16 +127,16 @@ def _compare_page(
     eff_tolerance = max(options.tolerance, 34) if is_lossy and options.tolerance == 24 else options.tolerance
 
     diff = _difference(left_canvas, right_shifted)
-    mask = diff.point(lambda value: 255 if value > eff_tolerance else 0)
+    raw_mask = diff.point(lambda value: 255 if value > eff_tolerance else 0)
 
     # Median removes isolated scan specks; Max closes one-pixel gaps so a
     # dashed or anti-aliased glyph becomes one readable box instead of many.
-    mask = mask.filter(ImageFilter.MedianFilter(3))
+    mask = raw_mask.filter(ImageFilter.MedianFilter(3))
     mask = mask.filter(ImageFilter.MaxFilter(3))
 
     total_pixels = width * height
     changed_pixels = mask.histogram()[255]
-    if changed_pixels / total_pixels < 0.00001:
+    if changed_pixels / total_pixels < 0.00001 or raw_mask.histogram()[255] < 4:
         changed_pixels = 0
         mask = Image.new("L", (width, height), 0)
 
@@ -153,12 +153,12 @@ def _compare_page(
     right_w, right_h = right.width / scale, right.height / scale
     left_regions: list[BBox] = [
         clipped
-        for box in _mask_regions(left_mask, scale)
+        for box in _mask_regions(left_mask, scale, raw_mask=raw_mask)
         if (clipped := _clip_to_page(box, scale, 0, 0, left_w, left_h)) is not None
     ]
     right_regions: list[BBox] = [
         clipped
-        for box in _mask_regions(right_mask, scale)
+        for box in _mask_regions(right_mask, scale, raw_mask=raw_mask)
         if (clipped := _clip_to_page(box, scale, shift[0], shift[1], right_w, right_h))
         is not None
     ]
@@ -245,7 +245,10 @@ def _estimate_shift(
                     best_score = score
                     best = (dx, dy)
 
-    if best_score > base - 0.05:
+    # Require a meaningful relative improvement so clean digital PDFs with a
+    # small local text shift do not get globally shifted (which would misalign
+    # unchanged headers, footers, copyright watermarks, and page borders).
+    if best_score > base - 0.15 or best_score > base * 0.88:
         return (0, 0)
     return best
 
@@ -331,7 +334,9 @@ def _tighten_box(mask: Image.Image, box: BBox, width: int, height: int) -> BBox 
     )
 
 
-def _mask_regions(mask: Image.Image, scale: float) -> list[BBox]:
+def _mask_regions(
+    mask: Image.Image, scale: float, *, raw_mask: Image.Image | None = None
+) -> list[BBox]:
     """Turn a change mask into tight boxes in canvas pixels.
 
     Uses two-pass XY projection followed by per-box ``getbbox()`` tightening so
@@ -350,18 +355,24 @@ def _mask_regions(mask: Image.Image, scale: float) -> list[BBox]:
         for x0, x1 in _runs(_column_projection(band), gap=column_gap):
             col_crop = band.crop((x0, 0, x1, band_height))
             pixels = col_crop.histogram()[255]
-            if pixels < 18 or (x1 - x0 < 6 and band_height < 6):
+            if pixels < 24 or (x1 - x0 < 6 and band_height < 6):
                 continue
             # Split tall sparse columns by internal row gaps before tightening.
             sub_rows = _runs(_row_projection(col_crop), gap=row_gap)
             for sub_top, sub_bot in sub_rows:
                 sub_pixels = col_crop.crop((0, sub_top, x1 - x0, sub_bot)).histogram()[255]
-                if sub_pixels < 18:
+                if sub_pixels < 24:
                     continue
                 tight = _tighten_box(
                     mask, (x0, top + sub_top, x1, top + sub_bot), width, height
                 )
                 if tight is not None:
+                    if raw_mask is not None:
+                        raw_px = raw_mask.crop(
+                            (int(tight[0]), int(tight[1]), int(tight[2]), int(tight[3]))
+                        ).histogram()[255]
+                        if raw_px < 4:
+                            continue
                     band_boxes.append(tight)
         if band_boxes and len(boxes) + len(band_boxes) > 120:
             # A dense page turns into hundreds of boxes that add nothing for
@@ -430,8 +441,8 @@ def render_xray_page_png(
     eff_tolerance = max(tolerance, 34) if is_lossy and tolerance == 24 else tolerance
 
     diff = _difference(left_canvas, right_shifted)
-    mask = diff.point(lambda value: 255 if value > eff_tolerance else 0)
-    mask = mask.filter(ImageFilter.MedianFilter(3))
+    raw_mask = diff.point(lambda value: 255 if value > eff_tolerance else 0)
+    mask = raw_mask.filter(ImageFilter.MedianFilter(3))
     mask = mask.filter(ImageFilter.MaxFilter(3))
 
     # Dimmed grayscale base (blend of both pages) so coloured X-Ray ink pops out
@@ -453,7 +464,7 @@ def render_xray_page_png(
 
     # Draw bounding boxes around detected diff clusters
     draw = ImageDraw.Draw(out)
-    for box in _mask_regions(mask, scale):
+    for box in _mask_regions(mask, scale, raw_mask=raw_mask):
         draw.rectangle(
             (box[0], box[1], box[2], box[3]),
             outline=(224, 27, 36),

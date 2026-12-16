@@ -497,6 +497,174 @@ def test_pdf_reordered_and_shifted_blocks_numbered_and_paired(tmp_path: Path) ->
     assert text_only_res.stats.similarity == 1.0
 
 
+def test_fixed_footer_copyright_not_flagged_as_shifted_when_body_changes() -> None:
+    """An unmoved footer/copyright at the same (x, y) must stay equal even if the block above changes height."""
+    from diffanydoc.core.model import Block, Document, Page
+
+    left_doc = Document(
+        path=Path("left.pdf"),
+        kind="pdf",
+        pages=[
+            Page(
+                index=0,
+                width=595.0,
+                height=842.0,
+                blocks=[
+                    Block(kind="text", text="Supply Voltage: 3.3 V", bbox=(50.0, 100.0, 260.0, 114.0)),
+                    Block(kind="text", text="Copyright 2026 Acme Semiconductors", bbox=(50.0, 780.0, 320.0, 792.0)),
+                ],
+            )
+        ],
+    )
+    right_doc = Document(
+        path=Path("right.pdf"),
+        kind="pdf",
+        pages=[
+            Page(
+                index=0,
+                width=595.0,
+                height=842.0,
+                blocks=[
+                    Block(kind="text", text="Supply Voltage: 5.0 V", bbox=(50.0, 100.0, 260.0, 145.0)),
+                    Block(kind="text", text="Copyright 2026 Acme Semiconductors", bbox=(50.0, 780.0, 320.0, 792.0)),
+                ],
+            )
+        ],
+    )
+    result = compare(left_doc, right_doc, DiffOptions(compare_mode="strict", fold_equal=False))
+    footer_rows = [r for r in result.rows if r.left and "Copyright" in r.left.text]
+    assert len(footer_rows) == 1
+    assert footer_rows[0].kind == "equal"
+    assert not footer_rows[0].moved
+    assert footer_rows[0].right is not None
+    assert footer_rows[0].right.style.get("position_shift") is None
+
+
+def test_identical_pdf_images_with_renumbered_xobject_names_match_equal() -> None:
+    """Re-exported PDFs renumber internal image names (Im1 -> Im7); identical content must not diff."""
+    from diffanydoc.core.model import Block, Document, Page
+
+    left_doc = Document(
+        path=Path("a.pdf"),
+        kind="pdf",
+        pages=[
+            Page(
+                index=0,
+                width=595.0,
+                height=842.0,
+                blocks=[
+                    Block(kind="text", text="Datasheet Rev 1", bbox=(50.0, 60.0, 200.0, 74.0)),
+                    Block(
+                        kind="image",
+                        text="",
+                        bbox=(420.0, 40.0, 540.0, 80.0),
+                        source_ref={"name": "Im1", "fingerprint": "abc123def456"},
+                    ),
+                    Block(kind="text", text="   \u200b  ", bbox=(50.0, 400.0, 80.0, 412.0)),
+                ],
+            )
+        ],
+    )
+    right_doc = Document(
+        path=Path("b.pdf"),
+        kind="pdf",
+        pages=[
+            Page(
+                index=0,
+                width=595.0,
+                height=842.0,
+                blocks=[
+                    Block(kind="text", text="Datasheet Rev 1", bbox=(50.0, 60.0, 200.0, 74.0)),
+                    Block(
+                        kind="image",
+                        text="",
+                        bbox=(420.0, 40.0, 540.0, 80.0),
+                        source_ref={"name": "Im7", "fingerprint": "abc123def456"},
+                    ),
+                ],
+            )
+        ],
+    )
+    result = compare(left_doc, right_doc, DiffOptions(compare_mode="strict", fold_equal=False))
+    assert result.identical is True
+    assert result.stats.added == 0
+    assert result.stats.removed == 0
+    assert result.stats.changed == 0
+
+
+def test_pdf_diagonal_watermark_chars_filtered() -> None:
+    """Oblique rotated watermark characters (e.g. 45° NDA stamp) must be excluded, keeping horizontal & vertical text."""
+    from diffanydoc.core.adapters.pdf import _keep_non_watermark_obj
+
+    # Normal horizontal text
+    assert _keep_non_watermark_obj({"object_type": "char", "matrix": (1.0, 0.0, 0.0, 1.0, 72.0, 700.0)}) is True
+    # Sheared / italic horizontal text (c != 0, b == 0)
+    assert _keep_non_watermark_obj({"object_type": "char", "matrix": (1.0, 0.0, 0.25, 1.0, 72.0, 700.0)}) is True
+    # 90° vertical axis label inside page body is kept; 90° outer-margin NDA banner is filtered
+    assert _keep_non_watermark_obj(
+        {"object_type": "char", "matrix": (0.0, 1.0, -1.0, 0.0, 140.0, 400.0), "x0": 140.0, "x1": 152.0},
+        crop_x0=0.0,
+        crop_x1=595.0,
+    ) is True
+    assert _keep_non_watermark_obj(
+        {"object_type": "char", "matrix": (0.0, 1.0, -1.0, 0.0, 575.0, 400.0), "x0": 570.0, "x1": 584.0},
+        crop_x0=0.0,
+        crop_x1=595.0,
+    ) is False
+    # 45° diagonal NDA watermark
+    assert _keep_non_watermark_obj({"object_type": "char", "matrix": (0.707, 0.707, -0.707, 0.707, 200.0, 300.0)}) is False
+    # Non-char objects (lines, rects, images) always kept
+    assert _keep_non_watermark_obj({"object_type": "rect", "matrix": (0.707, 0.707, -0.707, 0.707, 0.0, 0.0)}) is True
+
+
+def test_aligned_page_with_uniform_duplex_margin_offset_produces_no_shift_arrows() -> None:
+    """When an inserted page shifts numbering (p.1 -> p.2) and odd/even margins shift uniformly, no arrows fire."""
+    from diffanydoc.core.model import Block, Document, Page
+
+    body_texts = [
+        "4. Customer Recommendations",
+        "4.1 MTD API Version",
+        "The usage of MTD API is highly recommended.",
+        "4.2 Short Preamble Support",
+        "4.3 MDIO Preamble Suppress Mode",
+    ]
+    left_blocks = [
+        Block(kind="text", text=t, bbox=(40.0, 80.0 + i * 32.0, 460.0, 94.0 + i * 32.0))
+        for i, t in enumerate(body_texts)
+    ]
+    # Same content on page index 1 (p.2), uniformly shifted +28pt right (odd-page margin) & +14pt down
+    right_body_blocks = [
+        Block(kind="text", text=t, bbox=(68.0, 94.0 + i * 32.0, 488.0, 108.0 + i * 32.0))
+        for i, t in enumerate(body_texts)
+    ]
+    left_doc = Document(
+        path=Path("rev_a.pdf"),
+        kind="pdf",
+        pages=[Page(index=0, width=595.0, height=842.0, blocks=left_blocks)],
+    )
+    right_doc = Document(
+        path=Path("rev_b.pdf"),
+        kind="pdf",
+        pages=[
+            Page(
+                index=0,
+                width=595.0,
+                height=842.0,
+                blocks=[Block(kind="text", text="Revision History Cover Page", bbox=(68.0, 100.0, 320.0, 114.0))],
+            ),
+            Page(index=1, width=595.0, height=842.0, blocks=right_body_blocks),
+        ],
+    )
+    result = compare(left_doc, right_doc, DiffOptions(compare_mode="strict", fold_equal=False))
+    matched_body = [r for r in result.rows if r.left is not None and r.right is not None]
+    assert len(matched_body) == len(body_texts)
+    assert all(r.kind == "equal" for r in matched_body)
+    assert all(r.right.style.get("position_shift") is None for r in matched_body if r.right)
+
+
+
+
+
 
 
 
