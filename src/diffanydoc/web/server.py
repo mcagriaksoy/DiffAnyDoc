@@ -171,6 +171,12 @@ def create_app() -> FastAPI:
         cfg = load_config()
         if "preset" in body:
             cfg.preset = str(body["preset"] or "qwen-0.5b-q2")
+        if "domain" in body:
+            from ..core.ai import DOMAIN_PROFILES
+
+            dom = str(body["domain"] or "general").strip().lower()
+            if dom in DOMAIN_PROFILES:
+                cfg.domain = dom
         if "custom_endpoint" in body or "custom_endpoint_url" in body:
             cfg.custom_endpoint = str(
                 body.get("custom_endpoint") or body.get("custom_endpoint_url") or ""
@@ -624,6 +630,65 @@ def create_app() -> FastAPI:
             },
         )
 
+    @app.post("/api/compare/{comparison_id}/save/{side}")
+    def save_merged(comparison_id: str, side: str, body: dict[str, Any]) -> dict[str, Any]:
+        from ..core.report.save import write_merged_document
+
+        comparison = _get(comparison_id)
+        if side not in ("left", "right"):
+            raise HTTPException(status_code=404, detail="invalid side")
+        target = comparison.left if side == "left" else comparison.right
+        sys_tmp = Path(tempfile.gettempdir()).resolve()
+        try:
+            comp_dir = comparison.directory.resolve()
+            is_temp_upload = comp_dir != sys_tmp and target.resolve().is_relative_to(comp_dir)
+        except Exception:
+            is_temp_upload = False
+        if target is None or is_temp_upload:
+            raise HTTPException(
+                status_code=400,
+                detail="Original file path is not writable directly; use Save As instead.",
+            )
+        content = str(body.get("content") or "")
+        edits = body.get("edits") if isinstance(body.get("edits"), list) else None
+        dest = write_merged_document(target, content, source_path=target, edits=edits)
+        return {"ok": True, "path": str(dest), "name": dest.name}
+
+    @app.post("/api/compare/{comparison_id}/save-as/{side}")
+    def save_as_merged(comparison_id: str, side: str, body: dict[str, Any]) -> Response:
+        from ..core.report.save import patch_docx_bytes
+
+        comparison = _get(comparison_id)
+        if side not in ("left", "right"):
+            raise HTTPException(status_code=404, detail="invalid side")
+        source = comparison.left if side == "left" else comparison.right
+        source_name = (
+            comparison.payload.get(side, {}).get("name")
+            or (source.name if source else f"merged-{side}.txt")
+        )
+        stem = Path(source_name).stem or f"merged-{side}"
+        suffix = Path(source_name).suffix.lower()
+        content = str(body.get("content") or "")
+        edits = body.get("edits") if isinstance(body.get("edits"), list) else None
+
+        if suffix == ".docx" and source is not None and source.is_file() and edits:
+            data = patch_docx_bytes(source, edits)
+            filename = f"{stem}-merged.docx"
+            return Response(
+                content=data,
+                media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+            )
+
+        ext = suffix if suffix in (".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml") else ".txt"
+        filename = f"{stem}-merged{ext}"
+        text = content + ("\n" if content and not content.endswith("\n") else "")
+        return Response(
+            content=text.encode("utf-8"),
+            media_type="text/plain; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
     @app.get("/api/compare/{comparison_id}/page/{side}/{index}.png")
     def get_page(comparison_id: str, side: str, index: int, dpi: int = 110) -> Response:
         comparison = _get(comparison_id)
@@ -828,10 +893,29 @@ def _run_compare(
     }
     payload["rects"] = change_rects(result)
 
+    comp_dir = existing_dir or directory or Path(tempfile.gettempdir())
+    sys_tmp = Path(tempfile.gettempdir()).resolve()
+
+    def _is_writable_path(p: Path | None) -> bool:
+        if p is None or not p.is_file():
+            return False
+        try:
+            c_dir = comp_dir.resolve()
+            if c_dir != sys_tmp and p.resolve().is_relative_to(c_dir):
+                return False
+        except Exception:
+            return False
+        return True
+
+    if isinstance(payload.get("left"), dict):
+        payload["left"]["writable"] = _is_writable_path(left_path)
+    if isinstance(payload.get("right"), dict):
+        payload["right"]["writable"] = _is_writable_path(right_path)
+
     comp_id = existing_id or (uuid.uuid4().hex if directory else uuid.uuid4().hex)
     comparison = Comparison(
         id=comp_id,
-        directory=existing_dir or directory or Path(tempfile.gettempdir()),
+        directory=comp_dir,
         left=left_path,
         right=right_path,
         result=result,

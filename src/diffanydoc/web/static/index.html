@@ -46,52 +46,73 @@
   </div>
 
   <div class="topbar-end">
-    <label class="switch" id="only-diff-wrap" hidden>
-      <input type="checkbox" id="only-diff">
-      <span data-i18n="filter.onlyDiff">Differences only</span>
-    </label>
-
-    <label class="switch" id="text-only-mode-wrap" data-i18n-title="opt.textOnlySwitchHint" hidden>
-      <input type="checkbox" id="opt-text-only-mode">
-      <span data-i18n="opt.textOnlySwitch">Ignore layout shifts (Text only)</span>
-    </label>
-
-    <label class="switch" id="visual-wrap" hidden>
-      <input type="checkbox" id="opt-visual" checked>
-      <span data-i18n="filter.visual">Visual changes</span>
-    </label>
-
-    <label class="switch" id="annotate-wrap" hidden>
-      <input type="checkbox" id="opt-annotate">
-      <span data-i18n="annotate.toggle">Mark on page</span>
-    </label>
-    <button class="flat icon" id="annotate-clear" type="button" data-i18n-title="annotate.clear" data-i18n-aria-label="annotate.clear" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-
-    <div class="overlay-mode-switch" id="boxes-wrap" role="group" data-i18n-aria-label="boxColor.modeGroup" hidden>
-      <input type="checkbox" id="opt-boxes" checked hidden>
-      <button type="button" class="overlay-mode-btn" data-overlay-mode="off" data-i18n="boxColor.modeOff" data-i18n-title="boxColor.modeOffHint">Off</button>
-      <button type="button" class="overlay-mode-btn" data-overlay-mode="boxes" data-i18n="boxColor.enable" data-i18n-title="boxColor.modeBoxesHint">Show boxes</button>
-      <button type="button" class="overlay-mode-btn active" data-overlay-mode="lines" data-i18n="boxColor.modeLines" data-i18n-title="boxColor.modeLinesHint">Show lines</button>
-    </div>
-
-    <div class="menu-wrap" id="box-color-wrap" hidden>
-      <button class="flat icon box-settings-button" id="box-color-button" data-menu="box-color-menu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="boxSettings.label" data-i18n-aria-label="boxSettings.label">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.8 1.8h2.4l.4 1.6c.4.1.8.3 1.1.5l1.5-.8 1.7 1.7-.8 1.5c.2.3.4.7.5 1.1l1.6.4v2.4l-1.6.4c-.1.4-.3.8-.5 1.1l.8 1.5-1.7 1.7-1.5-.8c-.3.2-.7.4-1.1.5l-.4 1.6H6.8l-.4-1.6c-.4-.1-.8-.3-1.1-.5l-1.5.8-1.7-1.7.8-1.5c-.2-.3-.4-.7-.5-1.1l-1.6-.4V6.8l1.6-.4c.1-.4.3-.8.5-1.1l-.8-1.5 1.7-1.7 1.5.8c.3-.2.7-.4 1.1-.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
-        <span class="box-swatch current" aria-hidden="true"></span>
+    <div class="menu-wrap" id="view-options-wrap" data-result-only hidden>
+      <button class="flat view-options-btn" id="view-options-button" type="button" data-menu="view-options-menu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="menu.viewOptionsHint" data-i18n-aria-label="menu.viewOptions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="21" x2="4" y2="14"/>
+          <line x1="4" y1="10" x2="4" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12" y2="3"/>
+          <line x1="20" y1="21" x2="20" y2="16"/>
+          <line x1="20" y1="12" x2="20" y2="3"/>
+          <line x1="1" y1="14" x2="7" y2="14"/>
+          <line x1="9" y1="8" x2="15" y2="8"/>
+          <line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <span data-i18n="menu.viewOptions">View</span>
+        <svg class="caret" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <div class="menu" id="box-color-menu" role="menu" hidden>
-        <div class="menu-section-label" data-i18n="boxColor.label">Box color</div>
-        <button class="menu-item" type="button" role="menuitemradio" data-color="amber"><span class="box-swatch" data-swatch="amber" aria-hidden="true"></span><span data-i18n="boxColor.amber">Amber</span></button>
-        <button class="menu-item" type="button" role="menuitemradio" data-color="ruby"><span class="box-swatch" data-swatch="ruby" aria-hidden="true"></span><span data-i18n="boxColor.ruby">Ruby</span></button>
-        <button class="menu-item" type="button" role="menuitemradio" data-color="blue"><span class="box-swatch" data-swatch="blue" aria-hidden="true"></span><span data-i18n="boxColor.blue">Accent blue</span></button>
-        <button class="menu-item" type="button" role="menuitemradio" data-color="contrast"><span class="box-swatch" data-swatch="contrast" aria-hidden="true"></span><span data-i18n="boxColor.contrast">High contrast</span></button>
-        <hr>
-        <div class="menu-section-label" data-i18n="boxSize.label">Box size</div>
-        <button class="menu-item" type="button" role="menuitemradio" data-box-size="compact"><span data-i18n="boxSize.compact">Compact</span></button>
-        <button class="menu-item" type="button" role="menuitemradio" data-box-size="normal"><span data-i18n="boxSize.normal">Normal</span></button>
-        <button class="menu-item" type="button" role="menuitemradio" data-box-size="large"><span data-i18n="boxSize.large">Large</span></button>
+      <div class="menu view-options-menu" id="view-options-menu" role="menu" hidden>
+        <label class="switch view-menu-switch" id="only-diff-wrap" hidden>
+          <span data-i18n="filter.onlyDiff">Differences only</span>
+          <input type="checkbox" id="only-diff">
+        </label>
+
+        <label class="switch view-menu-switch" id="text-only-mode-wrap" data-i18n-title="opt.textOnlySwitchHint" hidden>
+          <span data-i18n="opt.textOnlySwitch">Ignore layout shifts (Text only)</span>
+          <input type="checkbox" id="opt-text-only-mode">
+        </label>
+
+        <label class="switch view-menu-switch" id="visual-wrap" hidden>
+          <span data-i18n="filter.visual">Visual changes</span>
+          <input type="checkbox" id="opt-visual" checked>
+        </label>
+
+        <div class="view-menu-annotate-row">
+          <label class="switch view-menu-switch" id="annotate-wrap" hidden>
+            <span data-i18n="annotate.toggle">Mark on page</span>
+            <input type="checkbox" id="opt-annotate">
+          </label>
+          <button class="flat icon view-menu-clear-btn" id="annotate-clear" type="button" data-i18n-title="annotate.clear" data-i18n-aria-label="annotate.clear" hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="overlay-mode-switch view-menu-overlay" id="boxes-wrap" role="group" data-i18n-aria-label="boxColor.modeGroup" hidden>
+          <input type="checkbox" id="opt-boxes" checked hidden>
+          <button type="button" class="overlay-mode-btn" data-overlay-mode="off" data-i18n="boxColor.modeOff" data-i18n-title="boxColor.modeOffHint">Off</button>
+          <button type="button" class="overlay-mode-btn" data-overlay-mode="boxes" data-i18n="boxColor.enable" data-i18n-title="boxColor.modeBoxesHint">Show boxes</button>
+          <button type="button" class="overlay-mode-btn active" data-overlay-mode="lines" data-i18n="boxColor.modeLines" data-i18n-title="boxColor.modeLinesHint">Show lines</button>
+        </div>
+
+        <div class="view-menu-box-settings" id="box-color-wrap" hidden>
+          <div class="menu-sep"></div>
+          <div id="box-color-menu" role="group">
+            <div class="menu-section-label" data-i18n="boxColor.label">Box color</div>
+            <div class="view-menu-pills">
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-color="amber"><span class="box-swatch" data-swatch="amber" aria-hidden="true"></span><span data-i18n="boxColor.amber">Amber</span></button>
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-color="ruby"><span class="box-swatch" data-swatch="ruby" aria-hidden="true"></span><span data-i18n="boxColor.ruby">Ruby</span></button>
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-color="blue"><span class="box-swatch" data-swatch="blue" aria-hidden="true"></span><span data-i18n="boxColor.blue">Accent blue</span></button>
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-color="contrast"><span class="box-swatch" data-swatch="contrast" aria-hidden="true"></span><span data-i18n="boxColor.contrast">High contrast</span></button>
+            </div>
+            <div class="menu-section-label" data-i18n="boxSize.label">Box size</div>
+            <div class="view-menu-pills view-menu-pills-3">
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-box-size="compact"><span data-i18n="boxSize.compact">Compact</span></button>
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-box-size="normal"><span data-i18n="boxSize.normal">Normal</span></button>
+              <button class="view-pill-btn" type="button" role="menuitemradio" data-box-size="large"><span data-i18n="boxSize.large">Large</span></button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -119,18 +140,19 @@
     </button>
 
     <button class="flat icon" id="help-button" type="button" data-i18n-title="menu.help" data-i18n-aria-label="menu.help">
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.35"/>
-        <path d="M6.2 6.2a1.9 1.9 0 0 1 3.5.9c0 1.2-1.7 1.4-1.7 2.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
-        <circle cx="8" cy="11.8" r="0.85" fill="currentColor"/>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
       </svg>
     </button>
 
     <div class="menu-wrap">
       <button class="flat icon" id="lang-button" data-menu="lang-menu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="lang.label" data-i18n-aria-label="lang.label">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3"/>
-          <path d="M2 8h12M8 2c1.8 1.7 1.8 10.3 0 12M8 2c-1.8 1.7-1.8 10.3 0 12" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
         <span id="lang-current">EN</span>
       </button>
@@ -199,6 +221,10 @@
         <span class="drop-hint" data-i18n="drop.hint">Drop a file or click</span>
         <span class="file-chip" hidden></span>
       </label>
+
+      <button class="flat icon swap-upload-btn" id="swap-upload-btn" type="button" data-i18n-title="action.swap" data-i18n-aria-label="action.swap">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h11m-2.5-2.5 2.5 2.5-2.5 2.5M13.5 10.5h-11m2.5-2.5-2.5 2.5 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
 
       <label class="drop" data-side="right" role="button" tabindex="0" data-i18n-aria-label="drop.ariaRight">
         <input type="file" id="file-right" hidden>
@@ -275,19 +301,22 @@
     <div class="result-sticky-header">
       <div class="result-head">
         <div class="files">
-          <div class="file"><span class="side-badge">A</span><b id="name-left"></b><span class="meta" id="meta-left"></span></div>
-          <span class="arrow">↔</span>
-          <div class="file"><span class="side-badge">B</span><b id="name-right"></b><span class="meta" id="meta-right"></span></div>
+          <div class="file" id="file-left-wrap"><span class="side-badge">A</span><b id="name-left"></b><span class="meta" id="meta-left"></span></div>
+          <button class="flat icon swap-result-btn" id="swap-result-btn" type="button" data-i18n-title="action.swap" data-i18n-aria-label="action.swap">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5h11m-2.5-2.5 2.5 2.5-2.5 2.5M13.5 10.5h-11m2.5-2.5-2.5 2.5 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="file" id="file-right-wrap"><span class="side-badge">B</span><b id="name-right"></b><span class="meta" id="meta-right"></span></div>
         </div>
 
         <div class="head-end">
           <div class="result-tools">
+            <button class="flat save-dirty-btn" id="save-dirty-btn" type="button" data-i18n-title="unsaved.saveHint" data-i18n-aria-label="unsaved.save" hidden>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h8.2L13.5 4.8V13a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V3.3a.8.8 0 0 1 .5-.8zM5 2.5v3.2h5V2.5M5 13.8V9.2h6v4.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="unsaved.save">Save</span>
+            </button>
             <button class="flat" id="new-compare-btn" type="button" data-i18n-title="app.newComparison" data-i18n-aria-label="app.newComparison">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <span data-i18n="app.newComparison">New comparison</span>
-            </button>
-            <button class="flat icon" id="new-tab-btn" type="button" data-i18n-title="action.newTab" data-i18n-aria-label="action.newTab">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="9" height="9" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10 3.5h3.5V7M9 7l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </button>
             <button class="flat icon" id="reload" type="button" data-i18n-title="action.reload" data-i18n-aria-label="action.reload">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 3v3.5H9.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -316,15 +345,17 @@
                 <button class="menu-item" id="download-right" type="button" role="menuitem" data-i18n="merge.downloadRight">Download right document (B)</button>
               </div>
             </div>
-          </div>
-          <div class="change-nav" id="change-nav" hidden>
-            <button class="flat icon" id="prev-change" data-i18n-title="nav.prev" data-i18n-aria-label="nav.prev">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <span class="change-count" id="change-count" aria-live="polite">0 / 0</span>
-            <button class="flat icon" id="next-change" data-i18n-title="nav.next" data-i18n-aria-label="nav.next">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+            <div class="menu-wrap" id="export-wrap">
+              <button class="flat" id="export-button" type="button" data-menu="export-menu" aria-haspopup="menu" aria-expanded="false" data-i18n-title="action.export" data-i18n-aria-label="action.export">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5.2 7.2M8 10l2.8-2.8M3 12.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="action.export">Export</span>
+              </button>
+              <div class="menu" id="export-menu" role="menu" hidden>
+                <a class="menu-item" id="export-bar-pdf" target="_blank" rel="noopener" role="menuitem" data-i18n="action.reportPdf">PDF report</a>
+                <a class="menu-item" id="export-bar-html" target="_blank" rel="noopener" role="menuitem" data-i18n="action.report">HTML report</a>
+                <a class="menu-item" id="export-bar-docx" download role="menuitem" data-i18n="action.reportDocx">Word Track Changes (.docx)</a>
+              </div>
+            </div>
           </div>
           <div class="stats" id="stats"></div>
         </div>
@@ -735,17 +766,33 @@
       <div class="pref-card">
         <div class="pref-row">
           <div class="pref-row-info">
+            <span class="pref-row-title" data-i18n="ai.domainLabel">Document Focus</span>
+            <span class="pref-row-subtitle" id="settings-ai-domain-hint" data-i18n="ai.domainHint">Auto-recommends a compact model and tailors AI explanations to your field</span>
+          </div>
+          <select id="settings-ai-domain" class="pref-select">
+            <option value="general" data-i18n="ai.domainGeneral" selected>General / Office</option>
+            <option value="code" data-i18n="ai.domainCode">Code &amp; Config</option>
+            <option value="datasheet" data-i18n="ai.domainDatasheet">Technical Datasheet / Specs</option>
+            <option value="legal" data-i18n="ai.domainLegal">Legal &amp; Contracts</option>
+            <option value="marketing" data-i18n="ai.domainMarketing">Marketing &amp; Copy</option>
+          </select>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-row-info">
             <span class="pref-row-title" data-i18n="ai.presetLabel">AI Model Preset</span>
             <span class="pref-row-subtitle" id="settings-ai-status-text"></span>
           </div>
           <select id="settings-ai-preset" class="pref-select">
             <option value="qwen-0.5b-q2" data-i18n="ai.presetNano" selected>Qwen2.5-0.5B Instruct Q2_K (Recommended · Nano · ~215 MB)</option>
             <option value="smollm2-135m" data-i18n="ai.presetTiny">SmolLM2-135M Instruct (Tiny · ~105 MB)</option>
+            <option value="lfm2-350m" data-i18n="ai.presetLfm2">LiquidAI LFM2-350M (Ultra-Light · Marketing · ~219 MB)</option>
             <option value="smollm2-360m" data-i18n="ai.presetFeather">SmolLM2-360M Instruct (Featherweight · ~258 MB)</option>
             <option value="qwen-0.5b" data-i18n="ai.presetFast">Qwen2.5-0.5B Instruct Q4_K_M (Ultra-Fast · ~398 MB)</option>
-            <option value="qwen3-0.6b" data-i18n="ai.presetQwen3">Qwen3-0.6B Q4_K_M (Next-Gen Fast · ~395 MB)</option>
+            <option value="qwen3-0.6b" data-i18n="ai.presetQwen3">Qwen3-0.6B Q4_K_M (Next-Gen Fast · Specs/Legal · ~395 MB)</option>
+            <option value="qwen-coder-0.5b" data-i18n="ai.presetCoder">Qwen2.5-Coder-0.5B (Code &amp; Config · ~469 MB)</option>
             <option value="qwen-1.5b" data-i18n="ai.presetBalanced">Qwen2.5-1.5B Instruct (Balanced · ~986 MB)</option>
-            <option value="custom" data-i18n="ai.presetCustom">Custom Model (.gguf / Qwen3.8-Flash-Next / Local URL)</option>
+            <option value="custom" data-i18n="ai.presetCustom">Custom Model (.gguf / Local URL)</option>
           </select>
         </div>
 
@@ -780,6 +827,24 @@
   </div>
   <div class="dialog-actions">
     <button class="suggested" type="button" data-close data-i18n="action.close">Close</button>
+  </div>
+</dialog>
+
+<dialog id="unsaved-dialog" class="dialog unsaved-dialog" aria-labelledby="unsaved-title">
+  <div class="dialog-head">
+    <h2 id="unsaved-title" data-i18n="unsaved.title">Unsaved changes</h2>
+    <button class="flat icon" type="button" data-close data-i18n-aria-label="action.close">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dialog-body">
+    <p class="unsaved-desc" id="unsaved-desc" data-i18n="unsaved.desc">The following modified document(s) have unsaved changes. Choose how you want to save them:</p>
+    <p class="unsaved-error" id="unsaved-error" role="alert" hidden></p>
+    <div class="unsaved-list" id="unsaved-list"></div>
+  </div>
+  <div class="dialog-actions unsaved-actions">
+    <button class="flat destructive" id="unsaved-discard-btn" type="button" data-i18n="unsaved.discard">Discard &amp; Close</button>
+    <button class="flat" id="unsaved-cancel-btn" type="button" data-close data-i18n="action.cancel">Cancel</button>
   </div>
 </dialog>
 

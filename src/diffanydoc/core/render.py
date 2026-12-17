@@ -77,10 +77,53 @@ def _get_font(size: int, bold: bool = False) -> ImageFont.ImageFont:
         return ImageFont.load_default()
 
 
+def _render_pdf_page(pdf_path: Path, index: int, dpi: int) -> Image.Image:
+    """Render one page from a PDF file via pypdfium2 (caller holds ``_LOCK``)."""
+    import pypdfium2 as pdfium
+
+    dkey = _doc_key(pdf_path)
+    document = _PDF_DOCS.get(dkey)
+    if document is not None:
+        _PDF_DOCS.move_to_end(dkey)
+    else:
+        document = pdfium.PdfDocument(pdf_path.read_bytes())
+        _PDF_DOCS[dkey] = document
+        _PDF_DOCS.move_to_end(dkey)
+        while len(_PDF_DOCS) > _MAX_DOCS:
+            _, old_doc = _PDF_DOCS.popitem(last=False)
+            try:
+                old_doc.close()
+            except Exception:
+                pass
+    if index < 0 or index >= len(document):
+        raise IndexError(f"page {index} does not exist")
+    page = document[index]
+    bitmap = page.render(scale=max(dpi, 24) / 72)
+    try:
+        return bitmap.to_pil().convert("RGB")
+    finally:
+        bitmap.close()
+
+
 def render_sheet_page(path: str | Path, index: int, dpi: int = 96) -> Image.Image:
     """Render one paginated page of an office/text document into an A4 sheet image."""
     from .adapters import load
-    from .layout import paginate_document
+    from .layout import (
+        A4_MARGIN,
+        BODY_FONT_PT,
+        BODY_LINE_H,
+        CELL_FONT_PT,
+        CELL_LINE_H,
+        CELL_PAD_X,
+        CELL_PAD_Y,
+        HEADING_FONT_PT,
+        HEADING_LINE_H,
+        get_sheet_font,
+        is_heading_block,
+        measure_table_row_pt,
+        paginate_document,
+        wrap_text_pt,
+    )
 
     target = Path(path)
     dkey = _doc_key(target)
@@ -108,10 +151,52 @@ def render_sheet_page(path: str | Path, index: int, dpi: int = 96) -> Image.Imag
     image = Image.new("RGB", (img_w, img_h), "#ffffff")
     draw = ImageDraw.Draw(image)
 
-    title_font = _get_font(max(12, round(15 * scale)), bold=True)
-    body_font = _get_font(max(9, round(10.5 * scale)), bold=False)
-    bold_body_font = _get_font(max(9, round(10.5 * scale)), bold=True)
-    footer_font = _get_font(max(8, round(8.5 * scale)), bold=False)
+    title_font = get_sheet_font(max(10, round(HEADING_FONT_PT * scale)), bold=True)
+    body_font = get_sheet_font(max(8, round(BODY_FONT_PT * scale)), bold=False)
+    bold_body_font = get_sheet_font(max(8, round(BODY_FONT_PT * scale)), bold=True)
+    cell_font = get_sheet_font(max(8, round(CELL_FONT_PT * scale)), bold=False)
+    cell_bold_font = get_sheet_font(max(8, round(CELL_FONT_PT * scale)), bold=True)
+    footer_font = get_sheet_font(max(7, round(8.5 * scale)), bold=False)
+
+    content_w_pt = max(width_pt - 2.0 * A4_MARGIN, 100.0)
+
+    def _draw_table_row(
+        cells: list[str],
+        row_x_pt: float,
+        row_y_pt: float,
+        table_w_pt: float,
+        *,
+        is_header: bool = False,
+    ) -> float:
+        row_h_pt, cell_w_pt, wrapped_cells = measure_table_row_pt(
+            cells, table_w_pt, bold=is_header
+        )
+        fill_bg = "#f3f4f6" if is_header else "#fbfcfd"
+        c_font = cell_bold_font if is_header else cell_font
+        tx_pt = row_x_pt
+        for wrapped_lines in wrapped_cells:
+            draw.rectangle(
+                [
+                    tx_pt * scale,
+                    row_y_pt * scale,
+                    (tx_pt + cell_w_pt) * scale,
+                    (row_y_pt + row_h_pt) * scale,
+                ],
+                outline="#d0d7de",
+                fill=fill_bg,
+            )
+            ly_pt = row_y_pt + CELL_PAD_Y
+            for line in wrapped_lines:
+                for w_text, x_off_pt, _ in line:
+                    draw.text(
+                        ((tx_pt + CELL_PAD_X + x_off_pt) * scale, ly_pt * scale),
+                        w_text,
+                        fill="#111827" if is_header else "#24292e",
+                        font=c_font,
+                    )
+                ly_pt += CELL_LINE_H
+            tx_pt += cell_w_pt
+        return row_h_pt
 
     for block in page.blocks:
         if not block.bbox:
@@ -136,7 +221,6 @@ def render_sheet_page(path: str | Path, index: int, dpi: int = 96) -> Image.Imag
             pasted = False
             if img_data:
                 try:
-                    import io
                     with Image.open(io.BytesIO(img_data)) as pic:
                         pic_rgb = pic.convert("RGB")
                         if (pic_w, pic_h) != pic_rgb.size:
@@ -152,57 +236,43 @@ def render_sheet_page(path: str | Path, index: int, dpi: int = 96) -> Image.Imag
             continue
 
         if block.kind == "table" and block.children:
-            ty = ptop
-            for row in block.children:
+            table_w_pt = max(bx1 - bx0, 60.0)
+            ty_pt = btop
+            for r_idx, row in enumerate(block.children):
                 cells = row.cells or [c.text for c in row.children] or [row.text]
                 if not cells:
                     continue
-                cell_w = (bx1 - bx0) * scale / max(len(cells), 1)
-                row_h = 20.0 * scale
-                tx = px0
-                for cell_txt in cells:
-                    draw.rectangle([tx, ty, tx + cell_w, ty + row_h], outline="#d0d7de", fill="#fbfcfd")
-                    draw.text((tx + 4 * scale, ty + 3 * scale), str(cell_txt)[:50], fill="#24292e", font=body_font)
-                    tx += cell_w
-                ty += row_h
+                row_h_pt = _draw_table_row(cells, bx0, ty_pt, table_w_pt, is_header=(r_idx == 0))
+                ty_pt += row_h_pt
             continue
 
         if block.cells is not None:
-            cell_w = (bx1 - bx0) * scale / max(len(block.cells), 1)
-            row_h = 20.0 * scale
-            tx = px0
-            for cell_txt in block.cells:
-                draw.rectangle([tx, ptop, tx + cell_w, ptop + row_h], outline="#d0d7de", fill="#fbfcfd")
-                draw.text((tx + 4 * scale, ptop + 3 * scale), str(cell_txt)[:50], fill="#24292e", font=body_font)
-                tx += cell_w
+            table_w_pt = max(bx1 - bx0, 60.0)
+            _draw_table_row(block.cells, bx0, btop, table_w_pt, is_header=False)
             continue
 
-        is_heading = bool(block.style.get("heading") or (block.style.get("bold") and len(block.text) < 80))
-        font = title_font if is_heading else (bold_body_font if block.style.get("bold") else body_font)
+        is_heading = is_heading_block(block)
+        is_bold = is_heading or bool(block.style.get("bold"))
+        font = title_font if is_heading else (bold_body_font if is_bold else body_font)
+        font_pt = HEADING_FONT_PT if is_heading else BODY_FONT_PT
+        line_h_pt = HEADING_LINE_H if is_heading else BODY_LINE_H
         text_color = "#111827" if is_heading else "#24292e"
 
-        line_spacing = 22.0 * scale if is_heading else 15.0 * scale
         text = block.text
         if not text:
             continue
 
-        max_chars = max(int(((bx1 - bx0) * scale) / (6.0 * scale)), 15)
-        words = text.split()
-        current_line: list[str] = []
-        cur_len = 0
-        cur_y = ptop
-
-        for w in words:
-            if cur_len + len(w) + 1 > max_chars and current_line:
-                draw.text((px0, cur_y), " ".join(current_line), fill=text_color, font=font)
-                cur_y += line_spacing
-                current_line = [w]
-                cur_len = len(w)
-            else:
-                current_line.append(w)
-                cur_len += len(w) + 1
-        if current_line:
-            draw.text((px0, cur_y), " ".join(current_line), fill=text_color, font=font)
+        wrapped = wrap_text_pt(text, content_w_pt, font_pt, bold=is_bold)
+        cur_y_pt = btop
+        for line in wrapped:
+            for w_text, x_off_pt, _ in line:
+                draw.text(
+                    ((bx0 + x_off_pt) * scale, cur_y_pt * scale),
+                    w_text,
+                    fill=text_color,
+                    font=font,
+                )
+            cur_y_pt += line_h_pt
 
     footer_text = f"{index + 1} / {len(doc.pages)}"
     draw.text(
@@ -253,32 +323,22 @@ def render_page(path: str | Path, index: int, dpi: int = 96) -> Image.Image:
                 if (out_w, out_h) != image.size:
                     image = image.resize((out_w, out_h), Image.Resampling.LANCZOS)
         elif target.suffix.lower() == ".pdf":
-            import pypdfium2 as pdfium
-
-            dkey = _doc_key(target)
-            document = _PDF_DOCS.get(dkey)
-            if document is not None:
-                _PDF_DOCS.move_to_end(dkey)
-            else:
-                document = pdfium.PdfDocument(target.read_bytes())
-                _PDF_DOCS[dkey] = document
-                _PDF_DOCS.move_to_end(dkey)
-                while len(_PDF_DOCS) > _MAX_DOCS:
-                    _, old_doc = _PDF_DOCS.popitem(last=False)
-                    try:
-                        old_doc.close()
-                    except Exception:
-                        pass
-            if index < 0 or index >= len(document):
-                raise IndexError(f"page {index} does not exist")
-            page = document[index]
-            bitmap = page.render(scale=max(dpi, 24) / 72)
-            try:
-                image = bitmap.to_pil().convert("RGB")
-            finally:
-                bitmap.close()
+            image = _render_pdf_page(target, index, dpi)
         else:
-            image = render_sheet_page(target, index, dpi)
+            from .office_preview import OFFICE_PREVIEW_SUFFIXES, office_preview_pdf
+
+            preview_pdf = (
+                office_preview_pdf(target)
+                if target.suffix.lower() in OFFICE_PREVIEW_SUFFIXES
+                else None
+            )
+            if preview_pdf is not None:
+                try:
+                    image = _render_pdf_page(preview_pdf, index, dpi)
+                except Exception:
+                    image = render_sheet_page(target, index, dpi)
+            else:
+                image = render_sheet_page(target, index, dpi)
 
         _IMAGES[key] = image
         _IMAGES.move_to_end(key)

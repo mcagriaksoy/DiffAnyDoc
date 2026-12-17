@@ -121,6 +121,8 @@ class DesktopApi:
         self._window: Any = None
         self._loaded = False
         self._pending: list[dict[str, str]] = []
+        self._has_unsaved = False
+        self._allow_close = False
 
     def attach(self, window: Any) -> None:
         self._window = window
@@ -190,6 +192,92 @@ class DesktopApi:
         if not selected:
             return None
         return str(selected[0])
+
+    def pick_save_path(self, default_name: str = "merged.txt", language: str = "en") -> str | None:
+        """Open a native OS Save As dialog and return the chosen path or ``None``."""
+        if self._window is None:
+            return None
+        import webview
+
+        lang = resolve_language(language)
+        dialog_type = getattr(getattr(webview, "FileDialog", None), "SAVE", None)
+        if dialog_type is None:  # older pywebview
+            dialog_type = webview.SAVE_DIALOG
+        selected = self._window.create_file_dialog(
+            dialog_type,
+            save_filename=str(default_name or "merged.txt"),
+            file_types=(
+                f"{t('dialog.documents', lang)} (*.docx;*.txt;*.md;*.csv;*.tsv;*.json;*.xml;*.yaml;*.yml)",
+                f"{t('dialog.allFiles', lang)} (*.*)",
+            ),
+        )
+        if not selected:
+            return None
+        if isinstance(selected, (list, tuple)):
+            return str(selected[0]) if selected else None
+        return str(selected)
+
+    def save_merged_file(
+        self,
+        path: str,
+        content: str,
+        source_path: str | None = None,
+        edits: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Write merged text (or format-preserved ``.docx``) directly to ``path`` on disk."""
+        from ..core.report.save import write_merged_document
+
+        try:
+            dest = write_merged_document(
+                Path(path).expanduser(),
+                str(content or ""),
+                source_path=Path(source_path).expanduser() if source_path else None,
+                edits=edits if isinstance(edits, list) else None,
+            )
+            return {"success": True, "path": str(dest), "name": dest.name}
+        except Exception as exc:
+            return {"success": False, "error": str(exc)}
+
+    def set_unsaved_state(self, dirty: bool) -> None:
+        """Track whether any open tab has unsaved merge changes."""
+        self._has_unsaved = bool(dirty)
+
+    def on_closing(self) -> bool:
+        """Intercept desktop window close when unsaved merge changes exist."""
+        if self._allow_close or not self._has_unsaved or self._window is None:
+            return True
+
+        # Dispatch JS asynchronously off the native UI thread so WebView2's
+        # WinForms message loop never deadlocks while handling the closing event.
+        def _notify_js() -> None:
+            if self._window is None:
+                return
+            try:
+                self._window.evaluate_js(
+                    "window.diffanydocPromptClose && window.diffanydocPromptClose();"
+                )
+            except Exception:
+                pass
+
+        timer = threading.Timer(0.03, _notify_js)
+        timer.daemon = True
+        timer.start()
+        return False
+
+    def force_close(self) -> None:
+        """Close the desktop window immediately after user confirms Save or Discard."""
+        self._allow_close = True
+        self._has_unsaved = False
+        if self._window is not None:
+            def _destroy() -> None:
+                try:
+                    self._window.destroy()
+                except Exception:
+                    pass
+
+            timer = threading.Timer(0.02, _destroy)
+            timer.daemon = True
+            timer.start()
 
     def open_external(self, url: str) -> bool:
         """Open a link in the system browser instead of navigating the webview."""
@@ -360,6 +448,7 @@ def run_desktop(
     )
     api.attach(window)
     window.events.loaded += api.on_loaded
+    window.events.closing += api.on_closing
     _attach_native_drop(window, api)
 
     failed = threading.Event()

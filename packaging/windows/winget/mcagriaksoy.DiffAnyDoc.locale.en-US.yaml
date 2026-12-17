@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.6.0.schema.json
+
+PackageIdentifier: mcagriaksoy.DiffAnyDoc
+PackageVersion: 0.8.1
+PackageLocale: en-US
+Publisher: Mehmet Cagri Aksoy
+PublisherUrl: https://diffanydoc.com/
+PublisherSupportUrl: https://github.com/mcagriaksoy/DiffAnyDoc/issues
+PrivacyUrl: https://diffanydoc.com/privacy.html
+Author: Mehmet Cagri Aksoy
+PackageName: DiffAnyDoc
+PackageUrl: https://diffanydoc.com/
+License: Proprietary
+LicenseUrl: https://diffanydoc.com/eula.html
+Copyright: Copyright (c) 2026 Mehmet Cagri Aksoy
+ShortDescription: Offline document and file comparison for PDF, Word, Excel, scans, and code.
+Description: >-
+  DiffAnyDoc is a local-first desktop and CLI tool that compares PDF, DOCX, DOC,
+  ODT, RTF, XLSX, CSV, scanned images, and source code side by side with embedded
+  RapidOCR, numbered shift arrows, X-Ray visual overlay, and optional offline AI
+  summaries.
+Moniker: diffanydoc
+Tags:
+  - diff
+  - compare
+  - pdf
+  - docx
+  - ocr
+  - offline
+  - document
+ReleaseNotesUrl: https://github.com/mcagriaksoy/DiffAnyDoc/releases/tag/v0.8.1
+ManifestType: defaultLocale
+ManifestVersion: 1.6.0

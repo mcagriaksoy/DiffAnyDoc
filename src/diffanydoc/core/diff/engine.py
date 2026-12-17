@@ -258,10 +258,21 @@ def compare(
     left_doc, left_ocr = _load_or_cached(left, left_hash, options)
     right_doc, right_ocr = _load_or_cached(right, right_hash, options)
 
-    from ..layout import paginate_document
+    from ..layout import paginate_document, project_document_to_pdf_geometry
+    from ..office_preview import OFFICE_PREVIEW_SUFFIXES, office_preview_pdf, reject_office_preview
 
-    left_doc = paginate_document(left_doc)
-    right_doc = paginate_document(right_doc)
+    def _layout_doc(doc: Document) -> Document:
+        if doc.path and doc.path.suffix.lower() in OFFICE_PREVIEW_SUFFIXES and doc.path.is_file():
+            preview_pdf = office_preview_pdf(doc.path)
+            if preview_pdf is not None:
+                projected = project_document_to_pdf_geometry(doc, preview_pdf)
+                if projected is not None:
+                    return projected
+                reject_office_preview(doc.path)
+        return paginate_document(doc)
+
+    left_doc = _layout_doc(left_doc)
+    right_doc = _layout_doc(right_doc)
 
     ocr: OcrStats | None = None
     for page_stats in (left_ocr, right_ocr):

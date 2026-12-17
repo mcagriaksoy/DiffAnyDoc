@@ -77,7 +77,7 @@
       new_ai_p1:
         "Reviewing technical datasheets, supplier invoices, or long contracts? Local AI models inspect every changed line on your CPU and summarize what actually matters.",
       new_ai_p2:
-        "It separates harmless layout shifts from real wording or numeric edits, and explains individual rows inline without sending a single byte online.",
+        "Hover any changed row—even hex dumps, register tables, code, or legal clauses—to jump straight to its page box with ↗ Show on page or click ✨ Explain with AI for an instant offline explanation tailored to your field (Code, Datasheet, Legal, Marketing).",
       fmt_title: "Supported formats",
       fmt_lead: "Native parsers with zero external office suite dependencies.",
       th_format: "Format",
@@ -123,16 +123,22 @@
       direct_mail: "Email:",
       direct_bugs: "Bug reports:",
       direct_ent: "On-premise / air-gapped team licensing inquiries are answered directly.",
+      maker_title: "Built independently by Mehmet Alksoy",
+      maker_bio: "Created to compare NDA datasheets, contracts, and spreadsheets reliably without ever uploading sensitive files to the cloud.",
       foot_desc: "Local-first desktop & CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.",
+      sister_safepdf: "Offline PDF converter, merger & compressor",
       foot_product: "Product",
       foot_guides: "Guides",
       foot_legal: "Legal & Support",
       foot_privacy: "Privacy Policy",
       foot_terms: "Terms of Service",
       foot_eula: "EULA",
+      foot_cookies: "Cookie Settings",
       foot_changelog: "Changelog",
       faq_title: "Frequently asked questions",
       faq_lead: "Quick answers about privacy, OCR, local AI, and licensing.",
+      faq0_q: "Why should I use DiffAnyDoc when there are dozens of online diff tools?",
+      faq0_a: "Most online diff tools upload your files to remote servers, struggle with scanned PDFs, and mark moved paragraphs as giant deletions. DiffAnyDoc runs 100% offline with zero uploads, compares mixed formats directly (such as Word vs. scanned PDF), connects moved clauses with numbered shift arrows (#1, #2), aligns shifted scans in X-Ray Vision, and summarizes changes locally on your CPU.",
       faq1_q: "Do my documents ever leave my computer?",
       faq1_a: "No. All parsing, RapidOCR recognition, X-Ray pixel diffing, and local GGUF AI summaries run 100% offline on your own machine with zero telemetry.",
       faq2_q: "Do I need to install Tesseract or Microsoft Office?",
@@ -167,19 +173,26 @@
       g4_p: "Built-in RapidOCR reads image-only PDFs and photos automatically on your machine, with SHA-256 caching and zero Tesseract setup.",
       g5_t: "How can I get AI summaries without uploading confidential files?",
       g5_p: "Run compact open-weights models locally on your CPU, then export Word Track Changes (.docx) or SHA-256 audit reports.",
+      g6_t: "Why you should never upload confidential PDFs to online tools",
+      g6_p: "NDAs, supplier datasheets, and invoices risk server logs and third-party retention online. Keep every byte strictly offline on your own machine.",
+      guide_priv_t: "Why you should never upload confidential PDFs to online diff tools",
       read_guide: "Read guide",
       consent_text: "We store theme/language preferences locally and only load privacy-friendly Cloudflare Web Analytics if you accept.",
       consent_essential: "Essential Only",
       consent_accept: "Accept",
       consent_privacy: "Privacy Policy",
+      consent_manage: "Change Cookie Settings",
       dl_title: "Download DiffAnyDoc",
       dl_lead: "Standalone desktop builds and source installation. Everything runs locally with zero telemetry.",
       dl_available: "Available · {ver}",
       dl_win_desc: "Standalone installer (.exe) and portable archive (.zip) with embedded RapidOCR and Edge WebView2 shell.",
-      dl_win_btn: "Download for Windows",
-      dl_winget: "winget package: planned (coming soon)",
+      dl_win_btn: "Download Installer (.exe)",
+      dl_win_zip: "Portable (.zip)",
+      dl_vt_link: "VirusTotal Report ↗",
+      dl_winget: "winget: mcagriaksoy.DiffAnyDoc",
       dl_lin_desc: "AppImage and .tar.gz bundles for x86_64 desktops (GNOME, Cinnamon, KDE). Or install system GTK bindings for source runs:",
-      dl_lin_btn: "Download AppImage / tar.gz",
+      dl_lin_btn: "Download AppImage",
+      dl_lin_tar: "Archive (.tar.gz)",
       dl_soon: "Planned",
       dl_mac_desc: "Universal .dmg / .app bundle for Apple Silicon and Intel Macs is on the roadmap. Currently you can run the CLI and local web UI via Python 3.10–3.12:",
       dl_pypi_soon: "PyPI: Planned",
@@ -279,7 +292,7 @@
       new_ai_p1:
         "Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU'nuzda inceleyip önemli farkları özetler.",
       new_ai_p2:
-        "Masum düzen kaymalarını gerçek metin veya tutar değişikliklerinden ayırır, tek bir bayt bile internete göndermeden satırları açıklar.",
+        "Değişen herhangi bir satırda — hex dökümleri, register tabloları, kod veya sözleşme maddeleri dahil — ↗ Sayfada göster ile doğrudan belgedeki yerine zıplayın veya ✨ AI ile açıkla ile alanınıza (Kodlama, Datasheet, Hukuk, Pazarlama) özel anında çevrimdışı açıklama alın.",
       fmt_title: "Desteklenen formatlar",
       fmt_lead: "Harici ofis paketi gerektirmeyen yerleşik ayrıştırıcılar.",
       th_format: "Format",
@@ -325,16 +338,22 @@
       direct_mail: "E-posta:",
       direct_bugs: "Hata bildirimi:",
       direct_ent: "Kurum içi / internetsiz (air-gapped) ekip lisans talepleri doğrudan yanıtlanır.",
+      maker_title: "Mehmet Alksoy tarafından bağımsız olarak geliştirildi",
+      maker_bio: "NDA datasheet'leri, sözleşmeleri ve tabloları buluta yüklemeden güvenle karşılaştırmak için oluşturuldu.",
       foot_desc: "PDF, Word, Excel, tarama ve kod dosyaları için yerel öncelikli masaüstü ve CLI belge analizi, dahili OCR, X-Ray bindirmesi ve çevrimdışı AI özetleriyle.",
+      sister_safepdf: "Çevrimdışı PDF dönüştürme, birleştirme & sıkıştırma",
       foot_product: "Ürün",
       foot_guides: "Rehberler",
       foot_legal: "Yasal & Destek",
       foot_privacy: "Gizlilik Politikası",
       foot_terms: "Kullanım Koşulları",
       foot_eula: "EULA",
+      foot_cookies: "Çerez Tercihleri",
       foot_changelog: "Sürüm Notları",
       faq_title: "Sıkça sorulan sorular",
       faq_lead: "Gizlilik, OCR, yerel yapay zeka ve lisanslama hakkında kısa yanıtlar.",
+      faq0_q: "İnternette onlarca diff aracı varken neden DiffAnyDoc kullanmalıyım?",
+      faq0_a: "Çevrimiçi araçların çoğu belgelerinizi uzak sunuculara yükler, taranmış PDF'lerde zorlanır ve yeri değişen paragrafları komple silindi/eklendi gösterir. DiffAnyDoc sıfır yüklemeyle %100 çevrimdışı çalışır; farklı formatları doğrudan karşılaştırır (ör. Word ile taranmış PDF), taşınan maddeleri numaralı kayma oklarıyla (#1, #2) bağlar, tarama kaymalarını X-Ray ile hizalar ve değişiklikleri yerel CPU üzerinde özetler.",
       faq1_q: "Belgelerim bilgisayarımdan dışarı çıkıyor mu?",
       faq1_a: "Hayır. Tüm ayrıştırma, RapidOCR tanıma, X-Ray piksel farkı ve yerel GGUF AI özetleri sıfır telemetri ile %100 çevrimdışı olarak kendi bilgisayarınızda çalışır.",
       faq2_q: "Tesseract veya Microsoft Office kurmam gerekiyor mu?",
@@ -369,19 +388,26 @@
       g4_p: "Dahili RapidOCR resim PDF'leri ve fotoğrafları bilgisayarınızda otomatik okur; Tesseract kurulumu gerekmez.",
       g5_t: "Gizli dosyaları yüklemeden nasıl AI özeti alırım?",
       g5_p: "Açık ağırlıklı kompakt modelleri CPU'nuzda yerel çalıştırın, ardından Word Track Changes (.docx) veya SHA-256 raporu alın.",
+      g6_t: "Gizli PDF'leri neden asla çevrimiçi diff sitelerine yüklememelisiniz?",
+      g6_p: "NDA sözleşmeleri, datasheet ve faturalar çevrimiçi sitelerde sunucu logu ve üçüncü parti riski taşır. Her bayt kendi bilgisayarınızda çevrimdışı kalsın.",
+      guide_priv_t: "Gizli PDF'leri neden asla çevrimiçi diff araçlarına yüklememelisiniz?",
       read_guide: "Rehberi oku",
       consent_text: "Tema ve dil tercihinizi tarayıcınızda saklıyoruz; çerezsiz Cloudflare Web Analytics yalnızca onay verirseniz yüklenir.",
       consent_essential: "Sadece Zorunlu",
       consent_accept: "Kabul Et",
       consent_privacy: "Gizlilik Politikası",
+      consent_manage: "Çerez Tercihlerini Değiştir",
       dl_title: "DiffAnyDoc İndir",
       dl_lead: "Bağımsız masaüstü paketleri ve kaynaktan kurulum. Her şey sıfır telemetri ile yerel olarak çalışır.",
       dl_available: "Yayında · {ver}",
       dl_win_desc: "Gömülü RapidOCR ve Edge WebView2 arayüzüyle tek dosya kurulum (.exe) ve taşınabilir arşiv (.zip).",
-      dl_win_btn: "Windows için İndir",
-      dl_winget: "winget paketi: planlandı (yakında)",
+      dl_win_btn: "Kurulumu İndir (.exe)",
+      dl_win_zip: "Taşınabilir (.zip)",
+      dl_vt_link: "VirusTotal Raporu ↗",
+      dl_winget: "winget: mcagriaksoy.DiffAnyDoc",
       dl_lin_desc: "x86_64 masaüstleri (GNOME, Cinnamon, KDE) için AppImage ve .tar.gz paketleri. Kaynaktan çalıştırmak için sistem GTK paketleri:",
-      dl_lin_btn: "AppImage / tar.gz İndir",
+      dl_lin_btn: "AppImage İndir",
+      dl_lin_tar: "Arşiv (.tar.gz)",
       dl_soon: "Planlandı",
       dl_mac_desc: "Apple Silicon ve Intel Mac'ler için evrensel .dmg / .app paketi yol haritasında. Şu an Python 3.10–3.12 ile CLI ve yerel web arayüzünü çalıştırabilirsiniz:",
       dl_pypi_soon: "PyPI: Planlandı",
@@ -434,12 +460,19 @@
   let lang = location.pathname.includes("/tr") ? "tr" : (getPref("dad_lang") || "en");
   if (!I18N[lang]) lang = "en";
   let currentView = "text";
-  let latestVersion = "v0.8.0";
+  let latestVersion = "v0.8.1";
+  let latestAssets = {};
 
   function applyVersion() {
     document.querySelectorAll("[data-app-version], .footer-bottom .mono").forEach((el) => {
       if (/^v?\d+\.\d+/.test(el.textContent.trim()) || el.hasAttribute("data-app-version")) {
         el.textContent = latestVersion;
+      }
+    });
+    document.querySelectorAll("[data-dl-asset]").forEach((el) => {
+      const key = el.getAttribute("data-dl-asset");
+      if (key && latestAssets[key]) {
+        el.setAttribute("href", latestAssets[key]);
       }
     });
   }
@@ -462,16 +495,19 @@
     updateCaption();
   }
 
-  // Fetch latest published release version dynamically from GitHub Releases (cached 15 min)
+  // Fetch latest published release version & direct asset URLs dynamically from GitHub Releases (cached 15 min)
   (function fetchLatestVersion() {
     const CACHE_KEY = "dad_latest_ver";
+    const CACHE_ASSETS = "dad_latest_assets";
     const CACHE_TS = "dad_latest_ts";
     const TTL_MS = 15 * 60 * 1000;
     try {
       const cached = sessionStorage.getItem(CACHE_KEY);
+      const cachedAssets = sessionStorage.getItem(CACHE_ASSETS);
       const ts = Number(sessionStorage.getItem(CACHE_TS) || 0);
       if (cached && Date.now() - ts < TTL_MS) {
         latestVersion = cached;
+        if (cachedAssets) latestAssets = JSON.parse(cachedAssets);
         applyI18n();
         return;
       }
@@ -487,8 +523,21 @@
         const tag = String(data.tag_name).trim();
         if (!/^v?\d+\.\d+/.test(tag)) return;
         latestVersion = tag.startsWith("v") ? tag : `v${tag}`;
+        const map = {};
+        for (const a of data.assets || []) {
+          const n = String(a.name || "").toLowerCase();
+          const u = a.browser_download_url;
+          if (!u) continue;
+          if (n.endsWith("installer.exe")) map["win-installer"] = u;
+          else if (n.endsWith("portable.zip")) map["win-portable"] = u;
+          else if (n === "sha256sums.txt") map["win-sha"] = u;
+          else if (n.endsWith(".appimage")) map["lin-appimage"] = u;
+          else if (n.includes("linux") && n.endsWith(".tar.gz")) map["lin-tar"] = u;
+        }
+        latestAssets = map;
         try {
           sessionStorage.setItem(CACHE_KEY, latestVersion);
+          sessionStorage.setItem(CACHE_ASSETS, JSON.stringify(map));
           sessionStorage.setItem(CACHE_TS, String(Date.now()));
         } catch {
           /* ignore */
@@ -496,7 +545,7 @@
         applyI18n();
       })
       .catch(() => {
-        /* keep static fallback version */
+        /* keep static fallback version & links */
       });
   })();
 
@@ -507,6 +556,11 @@
   }
 
   // Theme handling (light/white by default unless user explicitly selects dark)
+  const MOON_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  const SUN_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+
   function applyTheme(theme) {
     if (theme === "dark" || theme === "light") {
       document.documentElement.setAttribute("data-theme", theme);
@@ -515,7 +569,7 @@
     }
     const btn = document.getElementById("theme-toggle");
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    if (btn) btn.textContent = isDark ? "☀" : "☾";
+    if (btn) btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
   }
 
   const savedTheme = getPref("dad_theme");
@@ -532,118 +586,6 @@
     setPref("dad_lang", lang);
     applyI18n();
   });
-
-  // Slightly randomize Hero margin SVG triangles & curved arrows on each load (stays within viewBox)
-  (function initHeroDeco() {
-    const leftSvg = document.querySelector(".hero-deco-left");
-    const rightSvg = document.querySelector(".hero-deco-right");
-    if (!leftSvg && !rightSvg) return;
-
-    const NS = "http://www.w3.org/2000/svg";
-    const rnd = (min, max) => min + Math.random() * (max - min);
-    const r = (n) => Math.round(n * 10) / 10;
-    const mk = (tag, attrs) => {
-      const node = document.createElementNS(NS, tag);
-      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
-      return node;
-    };
-
-    function addTriangle(svg, cx, cy, size, rot, inverted) {
-      const h = size * 0.88;
-      const pts = inverted
-        ? `${r(cx - size * 0.55)},${r(cy - h * 0.45)} ${r(cx + size * 0.55)},${r(cy - h * 0.45)} ${r(cx)},${r(cy + h * 0.6)}`
-        : `${r(cx)},${r(cy - h * 0.6)} ${r(cx - size * 0.55)},${r(cy + h * 0.48)} ${r(cx + size * 0.55)},${r(cy + h * 0.48)}`;
-      svg.appendChild(
-        mk("polygon", {
-          points: pts,
-          stroke: "var(--accent)",
-          "stroke-width": "1.5",
-          "stroke-linejoin": "round",
-          transform: `rotate(${r(rot)} ${r(cx)} ${r(cy)})`,
-          opacity: rnd(0.2, 0.28).toFixed(2),
-        })
-      );
-    }
-
-    function addCurvedArrow(svg, x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
-      const op = rnd(0.24, 0.32).toFixed(2);
-      svg.appendChild(
-        mk("path", {
-          d: `M${r(x1)} ${r(y1)} C ${r(cx1)} ${r(cy1)}, ${r(cx2)} ${r(cy2)}, ${r(x2)} ${r(y2)}`,
-          stroke: "var(--accent)",
-          "stroke-width": "1.5",
-          "stroke-linecap": "round",
-          opacity: op,
-        })
-      );
-      const angle = Math.atan2(y2 - cy2, x2 - cx2);
-      const headLen = 18;
-      const a1 = angle - 0.52;
-      const a2 = angle + 0.52;
-      const hx1 = x2 - headLen * Math.cos(a1);
-      const hy1 = y2 - headLen * Math.sin(a1);
-      const hx2 = x2 - headLen * Math.cos(a2);
-      const hy2 = y2 - headLen * Math.sin(a2);
-      svg.appendChild(
-        mk("path", {
-          d: `M${r(hx1)} ${r(hy1)} L${r(x2)} ${r(y2)} L${r(hx2)} ${r(hy2)}`,
-          stroke: "var(--accent)",
-          "stroke-width": "1.5",
-          "stroke-linecap": "round",
-          "stroke-linejoin": "round",
-          opacity: op,
-        })
-      );
-    }
-
-    if (leftSvg) {
-      leftSvg.textContent = "";
-      // Top-left inverted triangle
-      addTriangle(leftSvg, rnd(118, 152), rnd(54, 82), rnd(60, 78), rnd(-16, 14), true);
-      // Mid-left curved arrow sweeping down-right
-      addCurvedArrow(
-        leftSvg,
-        rnd(18, 36), rnd(196, 232),
-        rnd(86, 112), rnd(196, 232),
-        rnd(112, 134), rnd(266, 304),
-        rnd(138, 162), rnd(340, 376)
-      );
-      // Bottom-left upward S-arrow
-      addCurvedArrow(
-        leftSvg,
-        rnd(62, 86), rnd(696, 728),
-        rnd(24, 46), rnd(650, 686),
-        rnd(28, 52), rnd(516, 558),
-        rnd(32, 52), rnd(432, 468)
-      );
-      // Bottom-left large upright triangle
-      addTriangle(leftSvg, rnd(124, 146), rnd(536, 570), rnd(106, 134), rnd(-12, 12), false);
-    }
-
-    if (rightSvg) {
-      rightSvg.textContent = "";
-      // Top-right curved arrow sweeping left
-      addCurvedArrow(
-        rightSvg,
-        rnd(154, 178), rnd(18, 40),
-        rnd(108, 132), rnd(16, 38),
-        rnd(62, 86), rnd(30, 52),
-        rnd(18, 36), rnd(58, 82)
-      );
-      // Mid-right large tilted triangle
-      addTriangle(rightSvg, rnd(98, 122), rnd(184, 218), rnd(112, 140), rnd(-24, -6), false);
-      // Lower-right tall S-arrow sweeping down
-      addCurvedArrow(
-        rightSvg,
-        rnd(136, 164), rnd(304, 336),
-        rnd(68, 96), rnd(320, 356),
-        rnd(94, 128), rnd(510, 560),
-        rnd(112, 138), rnd(600, 632)
-      );
-      // Bottom-right small upright triangle
-      addTriangle(rightSvg, rnd(106, 134), rnd(682, 708), rnd(54, 72), rnd(-14, 14), false);
-    }
-  })();
 
   // Showcase tabs
   const imgEl = document.getElementById("showcase-img");
@@ -811,10 +753,8 @@
     document.body.appendChild(s);
   }
 
-  const consent = getPref("dad_consent");
-  if (consent === "accepted") {
-    loadAnalytics();
-  } else if (!consent) {
+  function showConsentBanner() {
+    document.querySelector(".consent-banner")?.remove();
     const banner = document.createElement("aside");
     banner.className = "consent-banner";
     banner.setAttribute("role", "dialog");
@@ -822,13 +762,14 @@
     banner.innerHTML =
       `<p data-i18n="consent_text">${I18N[lang].consent_text}</p>` +
       `<div class="consent-actions">` +
-      `<a href="privacy.html" style="margin-right:auto;font-size:12.5px;" data-i18n="consent_privacy">${I18N[lang].consent_privacy}</a>` +
+      `<a href="${ASSET_PREFIX}privacy.html" style="margin-right:auto;font-size:12.5px;" data-i18n="consent_privacy">${I18N[lang].consent_privacy}</a>` +
       `<button type="button" class="btn btn-secondary" id="consent-min" data-i18n="consent_essential">${I18N[lang].consent_essential}</button>` +
       `<button type="button" class="btn btn-primary" id="consent-ok" data-i18n="consent_accept">${I18N[lang].consent_accept}</button>` +
       `</div>`;
     document.body.appendChild(banner);
     document.getElementById("consent-min")?.addEventListener("click", () => {
       setPref("dad_consent", "essential");
+      document.querySelector('script[data-cf-beacon]')?.remove();
       banner.remove();
     });
     document.getElementById("consent-ok")?.addEventListener("click", () => {
@@ -836,6 +777,20 @@
       loadAnalytics();
       banner.remove();
     });
+  }
+
+  document.querySelectorAll("[data-cookie-settings]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      showConsentBanner();
+    });
+  });
+
+  const consent = getPref("dad_consent");
+  if (consent === "accepted") {
+    loadAnalytics();
+  } else if (!consent) {
+    showConsentBanner();
   }
 
   applyI18n();
