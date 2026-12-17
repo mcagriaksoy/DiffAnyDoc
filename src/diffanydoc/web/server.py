@@ -207,6 +207,44 @@ def create_app() -> FastAPI:
         except AiError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @app.get("/api/semantic/status")
+    def semantic_status_endpoint() -> dict[str, Any]:
+        from ..core.semantic import get_semantic_status
+
+        return get_semantic_status()
+
+    @app.post("/api/semantic/config")
+    def semantic_config_endpoint(body: dict[str, Any]) -> dict[str, Any]:
+        from ..core.semantic import get_semantic_status, save_semantic_config
+
+        model_id = str(body.get("model_id") or "").strip() or None
+        enabled = bool(body["enabled"]) if "enabled" in body else None
+        try:
+            save_semantic_config(model_id=model_id, enabled=enabled)
+            return get_semantic_status()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/semantic/download")
+    def semantic_download_endpoint(body: dict[str, Any] | None = None) -> dict[str, Any]:
+        from ..core.semantic import (
+            cancel_semantic_download,
+            get_semantic_status,
+            start_semantic_download,
+        )
+
+        payload = body or {}
+        action = str(payload.get("action") or "start")
+        if action == "cancel":
+            cancel_semantic_download()
+            return get_semantic_status()
+        model_id = str(payload.get("model_id") or "").strip() or None
+        try:
+            start_semantic_download(model_id=model_id)
+            return get_semantic_status()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     @app.get("/api/integrate/status")
     def integrate_status() -> dict[str, Any]:
         from .. import integrate
@@ -298,6 +336,7 @@ def create_app() -> FastAPI:
         numeric_tolerance: float | None = Form(None),
         ignore_headers_footers: bool = Form(False),
         compare_mode: str = Form("strict"),
+        semantic_match: bool = Form(True),
     ) -> JSONResponse:
         directory = Path(tempfile.mkdtemp(prefix="diffanydoc-pre-"))
         try:
@@ -389,6 +428,7 @@ def create_app() -> FastAPI:
         numeric_tolerance: float | None = Form(None),
         ignore_headers_footers: bool = Form(False),
         compare_mode: str = Form("strict"),
+        semantic_match: bool = Form(True),
     ) -> JSONResponse:
         directory = Path(tempfile.mkdtemp(prefix="diffanydoc-"))
         try:
@@ -421,6 +461,7 @@ def create_app() -> FastAPI:
                 numeric_tolerance,
                 ignore_headers_footers,
                 compare_mode,
+                semantic_match=semantic_match,
             )
         except Exception:
             shutil.rmtree(directory, ignore_errors=True)
@@ -448,6 +489,7 @@ def create_app() -> FastAPI:
             float(body["numeric_tolerance"]) if body.get("numeric_tolerance") is not None else None,
             bool(body.get("ignore_headers_footers", False)),
             str(body.get("compare_mode", "strict")),
+            semantic_match=bool(body.get("semantic_match", True)),
         )
         return JSONResponse(_summary(comparison))
 
@@ -550,6 +592,7 @@ def create_app() -> FastAPI:
             numeric_tolerance,
             bool(body.get("ignore_headers_footers", prev_opts.get("ignore_headers_footers", False))),
             str(body.get("compare_mode", prev_opts.get("compare_mode", "strict"))),
+            semantic_match=bool(body.get("semantic_match", prev_opts.get("semantic_match", True))),
             existing_id=existing.id,
             existing_dir=existing.directory,
         )
@@ -618,7 +661,7 @@ def create_app() -> FastAPI:
             comparison.payload.get(side, {}).get("name")
             or f"merged-{side}.txt"
         )
-        stem = Path(source_name).stem or f"merged-{side}"
+        stem = re.sub(r'["\\\r\n]', "_", Path(source_name).stem or f"merged-{side}")
         suffix = Path(source_name).suffix.lower()
         ext = suffix if suffix in (".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml") else ".txt"
         filename = f"{stem}-merged{ext}"
@@ -666,7 +709,7 @@ def create_app() -> FastAPI:
             comparison.payload.get(side, {}).get("name")
             or (source.name if source else f"merged-{side}.txt")
         )
-        stem = Path(source_name).stem or f"merged-{side}"
+        stem = re.sub(r'["\\\r\n]', "_", Path(source_name).stem or f"merged-{side}")
         suffix = Path(source_name).suffix.lower()
         content = str(body.get("content") or "")
         edits = body.get("edits") if isinstance(body.get("edits"), list) else None
@@ -846,6 +889,7 @@ def _run_compare(
     numeric_tolerance: float | None = None,
     ignore_headers_footers: bool = False,
     compare_mode: str = "strict",
+    semantic_match: bool = False,
     existing_id: str | None = None,
     existing_dir: Path | None = None,
 ) -> Comparison:
@@ -862,6 +906,7 @@ def _run_compare(
         numeric_tolerance=numeric_tolerance,
         ignore_headers_footers=ignore_headers_footers,
         compare_mode=compare_mode,
+        semantic_match=semantic_match,
     )
     try:
         result = compare(left_path, right_path, options)
@@ -878,6 +923,7 @@ def _run_compare(
             numeric_tolerance=numeric_tolerance,
             ignore_headers_footers=ignore_headers_footers,
             compare_mode=compare_mode,
+            semantic_match=semantic_match,
         )
         result = compare(left_path, right_path, options)
 
@@ -892,6 +938,18 @@ def _run_compare(
         "right": is_renderable_path(right_path) if right_path else True,
     }
     payload["rects"] = change_rects(result)
+    from ..core.semantic import is_semantic_available
+
+    sem_matches = sum(
+        1
+        for r in result.rows
+        if (r.right and r.right.style and r.right.style.get("semantic_match"))
+        or (r.left and r.left.style and r.left.style.get("semantic_match"))
+    )
+    payload["semantic"] = {
+        "active": bool(semantic_match and is_semantic_available()),
+        "matches": sem_matches,
+    }
 
     comp_dir = existing_dir or directory or Path(tempfile.gettempdir())
     sys_tmp = Path(tempfile.gettempdir()).resolve()

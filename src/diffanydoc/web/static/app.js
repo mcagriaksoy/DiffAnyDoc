@@ -917,6 +917,13 @@ async function comparisonRequest(useExistingId = false) {
   const compareFormatting = Boolean(formatCheckbox && formatCheckbox.checked);
   const headersCheckbox = $("#opt-headers");
   const ignoreHeadersFooters = Boolean(headersCheckbox && headersCheckbox.checked);
+  const semanticCheckbox = $("#opt-semantic");
+  const semanticPref = $("#pref-semantic");
+  const semanticMatch = Boolean(
+    (_semanticStatus && typeof _semanticStatus.enabled === "boolean")
+      ? _semanticStatus.enabled
+      : ((semanticCheckbox && semanticCheckbox.checked) || (semanticPref && semanticPref.checked))
+  );
   const modeSelect = $("#opt-compare-mode");
   const textOnlyToggle = $("#opt-text-only-mode");
   const compareMode = (textOnlyToggle && textOnlyToggle.checked)
@@ -949,6 +956,7 @@ async function comparisonRequest(useExistingId = false) {
         numeric_tolerance: numericTolerance,
         ignore_headers_footers: ignoreHeadersFooters,
         compare_mode: compareMode,
+        semantic_match: semanticMatch,
       }),
     });
     if (resp.ok || !isReady()) return resp;
@@ -975,6 +983,7 @@ async function comparisonRequest(useExistingId = false) {
         numeric_tolerance: numericTolerance,
         ignore_headers_footers: ignoreHeadersFooters,
         compare_mode: compareMode,
+        semantic_match: semanticMatch,
       }),
     });
   }
@@ -1005,6 +1014,7 @@ async function comparisonRequest(useExistingId = false) {
   }
   form.append("ignore_headers_footers", String(ignoreHeadersFooters));
   form.append("compare_mode", compareMode);
+  form.append("semantic_match", String(semanticMatch));
   return postFormWithProgress("/api/compare", form, (fraction) => {
     const pct = Math.round(fraction * 35);
     setCompareProgress(pct, "progress.uploading");
@@ -2197,6 +2207,24 @@ function renderStats(stats) {
       ])
     );
   }
+  const semInfo = state.comparison && state.comparison.semantic;
+  if (semInfo && semInfo.active) {
+    const cnt = Number(semInfo.matches || 0);
+    nodes.push(
+      el(
+        "span",
+        {
+          class: `stat${cnt > 0 ? " semantic-stat-hit" : ""}`,
+          title: i18n.t("semantic.statusReady"),
+        },
+        [
+          cnt > 0
+            ? `✨ ${i18n.t("semantic.statsMatches", { n: cnt })}`
+            : `✨ ${i18n.t("semantic.statsActive")}`,
+        ]
+      )
+    );
+  }
   if (state.comparison && state.comparison.byte_identical) {
     nodes.push(
       el("span", { class: "stat" }, [
@@ -2529,6 +2557,17 @@ function buildCell(
         class: "page-tag",
         title: line.style.style_change,
         text: line.style.summary || line.style.style_change,
+      })
+    );
+  }
+  if (line.style && line.style.semantic_match && side === "right") {
+    const sm = line.style.semantic_match;
+    const pct = sm.pct || Math.round((sm.score || 0.8) * 100);
+    text.append(
+      el("span", {
+        class: "page-tag semantic-match-pill",
+        title: i18n.t("semantic.badgeHint", { pct }),
+        text: `✨ ${i18n.t("semantic.badge", { pct })}`,
       })
     );
   }
@@ -3974,6 +4013,21 @@ function renderDiffSidebar(entriesByPair, totalChanges) {
         );
       }
       kindChildren.push(el("span", { text: kindLabel }));
+      const semMeta =
+        entry.type === "row" && entry.row
+          ? (entry.row.right && entry.row.right.style && entry.row.right.style.semantic_match) ||
+            (entry.row.left && entry.row.left.style && entry.row.left.style.semantic_match)
+          : null;
+      if (semMeta) {
+        const pct = semMeta.pct || Math.round((semMeta.score || 0.8) * 100);
+        kindChildren.push(
+          el("span", {
+            class: "page-tag semantic-match-pill",
+            title: i18n.t("semantic.badgeHint", { pct }),
+            text: `✨ ${i18n.t("semantic.badge", { pct })}`,
+          })
+        );
+      }
 
       const actions = el("div", { class: "diff-card-actions" });
       if (entry.type === "row" && entry.kind !== "shifted") {
@@ -5242,8 +5296,14 @@ function updateAiNudge() {
 }
 
 function wireAiNudge() {
-  $("#ai-nudge-open")?.addEventListener("click", () => {
+  $("#ai-nudge-open")?.addEventListener("click", async () => {
     setMode("ai");
+    if (state.comparison && !state.comparison.ai_analysis && !state.aiRunning) {
+      const status = state.aiStatus || (await loadAiStatus());
+      if (status && status.available) {
+        runAiAnalysis();
+      }
+    }
   });
   $("#ai-nudge-close")?.addEventListener("click", () => {
     state.aiNudgeDismissed = true;
@@ -6022,7 +6082,195 @@ function syncSettingsAiUI(status) {
     dlBtn.hidden = activePreset === "custom" || Boolean(pInfo && pInfo.installed && status.llamafile_installed);
     dlBtn.textContent = i18n.t("ai.downloadBtn", { size: sizeMb });
   }
+  refreshSemanticStatus();
 }
+
+const SEMANTIC_PREF_KEY = "diffanydoc:semantic-match";
+let _semanticPollTimer = null;
+let _semanticStatus = null;
+
+const SEMANTIC_FLAG_SVGS = {
+  multi:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  en:
+    '<svg viewBox="0 0 60 36"><rect width="60" height="36" fill="#012169"/><path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="6"/><path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" stroke-width="3"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="10"/><path d="M30 0v36M0 18h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  tr:
+    '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#E30A17"/><circle cx="24" cy="20" r="10" fill="#fff"/><circle cx="26.8" cy="20" r="8" fill="#E30A17"/><polygon points="34,20 39.2,21.7 36,17.2 36,22.8 39.2,18.3" fill="#fff"/></svg>',
+};
+
+function updateSemanticFlagIcon(modelId) {
+  const host = $("#settings-semantic-flag");
+  if (!host) return;
+  const kind =
+    modelId === "bilge-embedding-1b"
+      ? "tr"
+      : modelId === "all-minilm-l6-v2" || modelId === "bge-small-en-v1.5"
+        ? "en"
+        : "multi";
+  host.innerHTML = SEMANTIC_FLAG_SVGS[kind];
+}
+
+function syncSemanticUI(st) {
+  if (!st) return;
+  _semanticStatus = st;
+  const txt = $("#settings-semantic-status-text");
+  const dlBtn = $("#settings-semantic-download");
+  const modelSel = $("#settings-semantic-model");
+  const prefSw = $("#pref-semantic");
+  const optSw = $("#opt-semantic");
+  const isEnabled = typeof st.enabled === "boolean" ? st.enabled : Boolean(st.available);
+
+  if (modelSel && document.activeElement !== modelSel && st.model_id) {
+    modelSel.value = st.model_id;
+  }
+  updateSemanticFlagIcon((modelSel && modelSel.value) || st.model_id || "multilingual-e5-small");
+  if (prefSw && document.activeElement !== prefSw) prefSw.checked = isEnabled;
+  if (optSw && document.activeElement !== optSw) optSw.checked = isEnabled;
+  setSemanticModelRowEnabled(isEnabled);
+
+  const sizeMb = st.size_mb || 129;
+  if (txt) {
+    if (st.download && st.download.active) {
+      txt.textContent = i18n.t("semantic.downloading", { pct: Math.round(st.download.percent || 0) });
+    } else if (!st.runtime_installed) {
+      txt.textContent = i18n.t("semantic.runtimeMissing");
+    } else if (st.available) {
+      txt.textContent = i18n.t("semantic.statusReadyModel", { model: st.model_name || st.model_id });
+    } else if (st.gated) {
+      txt.textContent = i18n.t("semantic.gatedHint", { dir: st.model_dir || "" });
+    } else {
+      txt.textContent = i18n.t("semantic.statusMissingSize", { size: sizeMb, license: st.license || "MIT" });
+    }
+  }
+  if (dlBtn) {
+    dlBtn.hidden = !st.runtime_installed || Boolean(st.model_installed) || Boolean(st.gated);
+    dlBtn.disabled = Boolean(st.download && st.download.active);
+    dlBtn.textContent = st.download && st.download.active
+      ? i18n.t("semantic.downloading", { pct: Math.round(st.download.percent || 0) })
+      : i18n.t("semantic.downloadSize", { size: sizeMb });
+  }
+  if (st.download && st.download.active && !_semanticPollTimer) {
+    _semanticPollTimer = setTimeout(() => {
+      _semanticPollTimer = null;
+      refreshSemanticStatus();
+    }, 900);
+  }
+}
+
+async function refreshSemanticStatus() {
+  try {
+    const resp = await fetch("/api/semantic/status");
+    if (!resp.ok) return;
+    const st = await resp.json();
+    syncSemanticUI(st);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function triggerSemanticDownload() {
+  const modelSel = $("#settings-semantic-model");
+  const model_id = modelSel ? modelSel.value : undefined;
+  try {
+    const resp = await fetch("/api/semantic/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "start", model_id }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+$("#settings-semantic-model")?.addEventListener("change", async (e) => {
+  const model_id = e.target.value;
+  updateSemanticFlagIcon(model_id);
+  try {
+    const resp = await fetch("/api/semantic/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model_id }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+});
+
+$("#settings-semantic-download")?.addEventListener("click", triggerSemanticDownload);
+
+function setSemanticModelRowEnabled(enabled) {
+  const row = $("#settings-semantic-model-row");
+  const modelSel = $("#settings-semantic-model");
+  const dlBtn = $("#settings-semantic-download");
+  if (row) row.classList.toggle("is-disabled", !enabled);
+  if (modelSel) modelSel.disabled = !enabled;
+  if (dlBtn) {
+    const downloading = Boolean(_semanticStatus && _semanticStatus.download && _semanticStatus.download.active);
+    dlBtn.disabled = !enabled || downloading;
+  }
+}
+
+async function _onSemanticToggle(checked) {
+  if ($("#pref-semantic")) $("#pref-semantic").checked = checked;
+  if ($("#opt-semantic")) $("#opt-semantic").checked = checked;
+  setSemanticModelRowEnabled(checked);
+  if (_semanticStatus) _semanticStatus.enabled = checked;
+  try {
+    const resp = await fetch("/api/semantic/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: checked }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+  if (checked && _semanticStatus && _semanticStatus.runtime_installed && !_semanticStatus.model_installed && !_semanticStatus.gated) {
+    triggerSemanticDownload();
+  }
+}
+
+refreshSemanticStatus();
+
+$("#pref-semantic")?.addEventListener("change", (e) => _onSemanticToggle(Boolean(e.target.checked)));
+$("#opt-semantic")?.addEventListener("change", (e) => _onSemanticToggle(Boolean(e.target.checked)));
+
+const WHATS_NEW_BANNER_KEY = "diffanydoc:banner-v082-semantic-dismissed";
+(function initWhatsNewBanner() {
+  const banner = $("#whats-new-banner");
+  if (!banner) return;
+  if (safeStorageGet(WHATS_NEW_BANNER_KEY) === "1") {
+    banner.hidden = true;
+    return;
+  }
+  $("#whats-new-close")?.addEventListener("click", () => {
+    banner.hidden = true;
+    safeStorageSet(WHATS_NEW_BANNER_KEY, "1");
+  });
+  $("#whats-new-try")?.addEventListener("click", () => {
+    const dlg = $("#settings-dialog");
+    if (dlg) {
+      loadAiStatus();
+      refreshSemanticStatus();
+      if (!dlg.open) dlg.showModal();
+      const target = $("#settings-semantic-model");
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+      }
+    }
+  });
+})();
 
 async function saveAiConfigFromUI(customOverrides = null) {
   const domainEl = $("#settings-ai-domain");
@@ -6402,11 +6650,56 @@ async function renderAiView() {
   const layoutCount = items.filter((it) => it.category === "layout").length;
   const simPct = `${((compStats.similarity ?? 1) * 100).toFixed(1)}%`;
 
+function buildAiSummaryNodes(rawText) {
+  const text = String(rawText || "").trim();
+  if (!text) return [];
+
+  // Detect inline or multiline numbered lists: "Intro: 1. Foo 2. Bar"
+  const numSplit = text.split(/(?:^|\s+)(?=\d+\.\s+)/);
+  const numberedItems = numSplit.filter((part) => /^\d+\.\s+/.test(part.trim()));
+  if (numberedItems.length >= 2) {
+    const nodes = [];
+    const lead = numSplit[0] && !/^\d+\.\s+/.test(numSplit[0].trim()) ? numSplit[0].trim() : "";
+    if (lead) nodes.push(el("p", { class: "ai-summary-text ai-summary-lead", text: lead }));
+    nodes.push(
+      el(
+        "ol",
+        { class: "ai-summary-list" },
+        numberedItems.map((item) =>
+          el("li", { text: item.trim().replace(/^\d+\.\s+/, "") })
+        )
+      )
+    );
+    return nodes;
+  }
+
+  // Detect newline-separated bullet lists or paragraphs
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const bulletLines = lines.filter((l) => /^[-•*]\s+/.test(l));
+  if (bulletLines.length >= 2) {
+    const nodes = [];
+    const leadLines = lines.filter((l) => !/^[-•*]\s+/.test(l));
+    for (const lead of leadLines) {
+      nodes.push(el("p", { class: "ai-summary-text ai-summary-lead", text: lead }));
+    }
+    nodes.push(
+      el(
+        "ul",
+        { class: "ai-summary-list" },
+        bulletLines.map((b) => el("li", { text: b.replace(/^[-•*]\s+/, "") }))
+      )
+    );
+    return nodes;
+  }
+
+  return lines.map((line) => el("p", { class: "ai-summary-text", text: line }));
+}
+
   const summaryCard = el("div", { class: `ai-summary-card verdict-${analysis.verdict || "minor_changes"}` }, [
     el("div", { class: "ai-summary-top" }, [
       el("span", { class: `ai-verdict-badge verdict-${analysis.verdict || "minor_changes"}`, text: i18n.t(verdictKey) }),
     ]),
-    el("p", { class: "ai-summary-text", text: analysis.summary || "" }),
+    ...buildAiSummaryNodes(analysis.summary || ""),
   ]);
   container.appendChild(summaryCard);
 
@@ -6506,12 +6799,18 @@ $("#settings-ai-domain")?.addEventListener("change", (e) => {
   const dom = e.target.value || "general";
   const rec = AI_DOMAIN_RECOMMENDED[dom];
   const presetEl = $("#settings-ai-preset");
+  const hintEl = $("#settings-ai-domain-hint");
   if (rec && presetEl && presetEl.value !== "custom") {
     presetEl.value = rec;
-    if (state.aiStatus) syncSettingsAiUI(state.aiStatus);
+    if (state.aiStatus) {
+      if (!state.aiStatus.config) state.aiStatus.config = {};
+      state.aiStatus.config.domain = dom;
+      state.aiStatus.config.preset = rec;
+      syncSettingsAiUI(state.aiStatus);
+    }
     const opt = presetEl.selectedOptions && presetEl.selectedOptions[0];
-    if (opt) {
-      showToast(i18n.t("ai.domainRecommended", { model: opt.textContent }));
+    if (opt && hintEl) {
+      hintEl.textContent = i18n.t("ai.domainRecommended", { model: opt.textContent });
     }
   }
 });

@@ -72,6 +72,12 @@
       f4_desc:
         "Byte-identical files short-circuit in 0 ms via SHA-256. Compare folders with risk CSV summaries, run 3-way merges, inspect metadata/hidden chars, and export Track Changes (.docx) or PDF reports.",
       f4_meta: "Multi-tab sessions + Track Changes redline export",
+      f5_badge: "ONNX · 100 Languages",
+      f5_title: "Semantic Paragraph Matching",
+      f5_desc:
+        "When a legal clause, policy, or technical requirement is rewritten with completely different words, classic diff tools show a noisy Delete + Insert. DiffAnyDoc pairs semantically equivalent paragraphs locally via ONNX (multilingual-e5-small) so you spot real obligations—not rephrasing noise.",
+      f5_meta:
+        "Use cases: Legal contract reviews · Compliance audits · Spec rewrites (EN/TR + 100 languages)",
       new_badge: "Optional · 100% Offline",
       new_ai_t: "Offline AI Summary",
       new_ai_p1:
@@ -287,6 +293,12 @@
       f4_desc:
         "Bayt düzeyinde aynı dosyalar SHA-256 ile 0 ms'de atlanır. Klasör risk CSV özeti alın, 3-yönlü karşılaştırma yapın, metadata/gizli karakterleri denetleyin ve Track Changes (.docx) veya PDF raporu alın.",
       f4_meta: "Çoklu sekme oturumları + Track Changes .docx dışa aktarma",
+      f5_badge: "ONNX · 100 Dil",
+      f5_title: "Anlamsal Paragraf Eşleştirme",
+      f5_desc:
+        "Bir sözleşme maddesi, şirket politikası veya teknik şartname tamamen farklı kelimelerle yeniden yazıldığında klasik fark araçları bunu ilgisiz bir Silme + Ekleme gibi gösterir. DiffAnyDoc, yerel ONNX motoru (multilingual-e5-small) ile anlamca aynı paragrafları otomatik eşleştirir.",
+      f5_meta:
+        "Kullanım alanları: Sözleşme & hukuk incelemesi · Uyum denetimleri · Şartname revizyonları (TR/EN + 100 dil)",
       new_badge: "İsteğe Bağlı · %100 Çevrimdışı",
       new_ai_t: "Çevrimdışı AI Özeti",
       new_ai_p1:

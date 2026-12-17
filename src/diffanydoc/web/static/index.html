@@ -209,6 +209,20 @@
       <p class="status-body" data-i18n="upload.subtitle">Drag and drop your files, or click to choose. Everything runs on your machine; nothing is uploaded.</p>
     </div>
 
+    <div class="whats-new-banner" id="whats-new-banner" role="region" aria-label="New feature">
+      <span class="whats-new-badge" data-i18n="banner.new">NEW</span>
+      <div class="whats-new-copy">
+        <strong data-i18n="banner.semanticTitle">Semantic Paragraph Matching (100% Offline)</strong>
+        <span data-i18n="banner.semanticDesc">Pairs rewritten clauses like “7 days” ↔ “1 week” across 100 languages instead of false Delete + Insert.</span>
+      </div>
+      <div class="whats-new-actions">
+        <button class="flat whats-new-try" id="whats-new-try" type="button" data-i18n="banner.tryIt">Try in Settings</button>
+        <button class="flat icon whats-new-close" id="whats-new-close" type="button" data-i18n-title="action.close" data-i18n-aria-label="action.close">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
     <div class="drops">
       <label class="drop" data-side="left" role="button" tabindex="0" data-i18n-aria-label="drop.ariaLeft">
         <input type="file" id="file-left" hidden>
@@ -257,6 +271,7 @@
           <label class="check"><input type="checkbox" id="opt-space" checked> <span data-i18n="opt.ignoreWhitespace">Ignore extra whitespace</span></label>
           <label class="check"><input type="checkbox" id="opt-format"> <span data-i18n="opt.formatDiff">Compare formatting (font, size, bold/italic)</span></label>
           <label class="check"><input type="checkbox" id="opt-headers"> <span data-i18n="opt.ignoreHeadersFooters">Ignore headers, footers &amp; page numbers</span></label>
+          <label class="check" data-i18n-title="semantic.hint"><input type="checkbox" id="opt-semantic"> <span data-i18n="semantic.toggle">Semantic paragraph matching (ONNX)</span></label>
           <label class="check" data-i18n-title="opt.toleranceTitle">
             <span data-i18n="opt.tolerance">Numeric tolerance</span>
             <input type="number" id="opt-tolerance" step="any" min="0" placeholder="0.01" data-i18n-placeholder="opt.tolerancePlaceholder" class="tolerance-input">
@@ -431,6 +446,7 @@
   <div class="dialog-body">
     <p data-i18n="about.description">Compare PDF and text documents side by side. Everything runs on your machine.</p>
     <p class="about-author" data-i18n="about.author">Created by mcagriaksoy</p>
+    <p class="about-author"><span data-i18n="about.bilgeNotice">Built with Bilge</span> — <a href="https://bilge.gov.tr/license" target="_blank" rel="noopener">bilge.gov.tr/license</a></p>
     <div class="about-links">
       <a class="about-link" href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">
         <span data-i18n="about.github">GitHub Repository</span>
@@ -587,10 +603,31 @@
       </div>
       <div class="license-card">
         <div class="license-card-head">
-          <span class="license-card-name">Qwen2.5 / Qwen3 / SmolLM2 (GGUF)</span>
+          <span class="license-card-name">Qwen2.5 / Qwen2.5-Coder / Qwen3 / SmolLM2 (GGUF)</span>
           <span class="license-card-badge">Apache-2.0</span>
         </div>
         <div class="license-card-meta" data-i18n="license.thirdparty.models">Optional downloadable compact language models for local semantic diffing</div>
+      </div>
+      <div class="license-card">
+        <div class="license-card-head">
+          <span class="license-card-name">Multilingual-E5-Small (ONNX) &amp; tokenizers</span>
+          <span class="license-card-badge">MIT / Apache-2.0</span>
+        </div>
+        <div class="license-card-meta" data-i18n="license.thirdparty.semantic">Optional local ONNX embeddings for cross-wording semantic paragraph matching</div>
+      </div>
+      <div class="license-card">
+        <div class="license-card-head">
+          <span class="license-card-name">LiquidAI LFM2-350M (GGUF)</span>
+          <span class="license-card-badge">LFM-1.0</span>
+        </div>
+        <div class="license-card-meta" data-i18n="license.thirdparty.lfm2">Optional ultra-light local language model preset (Liquid AI)</div>
+      </div>
+      <div class="license-card">
+        <div class="license-card-head">
+          <span class="license-card-name">TÜBİTAK BİLGEM · Bilge-embedding-1B</span>
+          <span class="license-card-badge">bilge-community-1.0</span>
+        </div>
+        <div class="license-card-meta" data-i18n="license.thirdparty.bilge">Built with Bilge — Optional Turkish embedding model (user-supplied from Hugging Face under TÜBİTAK Bilge Community License)</div>
       </div>
       <div class="license-card">
         <div class="license-card-head">
@@ -810,6 +847,35 @@
               <span data-i18n="ai.customModelLabel">Model name (optional, e.g. qwen3.8-flash-next)</span>
               <input type="text" id="settings-ai-custom-model" class="ai-text-input" placeholder="qwen3.8-flash-next">
             </label>
+          </div>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-row-info">
+            <span class="pref-row-title" data-i18n="semantic.title">Semantic Paragraph Matching (ONNX)</span>
+            <span class="pref-row-subtitle" data-i18n="semantic.hint">Pairs rewritten clauses with the same meaning (100% offline via ONNX)</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pref-semantic">
+            <span data-i18n="semantic.toggle">Semantic paragraph matching (ONNX)</span>
+          </label>
+        </div>
+
+        <div class="pref-row" id="settings-semantic-model-row">
+          <div class="pref-row-info">
+            <span class="pref-row-title" data-i18n="semantic.modelLabel">Semantic Embedding Model</span>
+            <span class="pref-row-subtitle" id="settings-semantic-status-text"></span>
+          </div>
+          <div class="ai-settings-actions">
+            <span class="semantic-flag-icon" id="settings-semantic-flag" aria-hidden="true"></span>
+            <select id="settings-semantic-model" class="pref-select" aria-label="Semantic embedding model">
+              <option value="multilingual-e5-small">🌐 Multilingual-E5-Small (Multi-language · ~129 MB)</option>
+              <option value="all-minilm-l6-v2">[EN] all-MiniLM-L6-v2 (Fast English · ~23 MB)</option>
+              <option value="bge-small-en-v1.5">[EN] BGE-Small-EN v1.5 (Accurate English · ~33 MB)</option>
+              <option value="paraphrase-multilingual-minilm">🌐 Paraphrase-Multilingual (Multi-language · ~129 MB)</option>
+              <option value="bilge-embedding-1b">[TR] TÜBİTAK BİLGEM · Bilge-embedding-1B (Türkçe · Manual)</option>
+            </select>
+            <button class="flat" id="settings-semantic-download" type="button" data-i18n="semantic.downloadBtn" hidden>Download (~129 MB)</button>
           </div>
         </div>
 

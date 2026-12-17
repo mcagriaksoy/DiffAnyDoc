@@ -810,6 +810,131 @@ body.boxes-off #box-color-wrap {
   line-height: 1.45;
 }
 
+.semantic-match-pill {
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  color: var(--accent-color);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 32%, transparent);
+  font-weight: 600;
+}
+
+.semantic-stat-hit {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.semantic-flag-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 16px;
+  flex: none;
+}
+
+.semantic-flag-icon svg {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  display: block;
+}
+
+.pref-row.is-disabled {
+  opacity: 0.48;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ai-summary-lead {
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.ai-summary-list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-color);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ai-summary-list li::marker {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+/* ---------- Start screen What's New banner (GNOME HIG AdwBanner) ---------- */
+.whats-new-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 32%, var(--border-color));
+  background: color-mix(in srgb, var(--accent-color) 7%, var(--view-bg-color));
+}
+
+.whats-new-banner[hidden] {
+  display: none;
+}
+
+.whats-new-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.whats-new-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.whats-new-copy strong {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.whats-new-copy span {
+  color: var(--dim-label-color);
+}
+
+.whats-new-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.whats-new-try {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 40%, var(--border-color));
+  color: var(--accent-color);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.whats-new-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
 .unsaved-error {
   margin: 0 0 12px;
   padding: 8px 12px;
@@ -2604,7 +2729,12 @@ kbd {
   gap: 0;
 }
 
-.pref-row > .switch > span {
+.pref-row .switch {
+  gap: 0;
+  padding: 0;
+}
+
+.pref-row .switch > span {
   position: absolute;
   width: 1px;
   height: 1px;

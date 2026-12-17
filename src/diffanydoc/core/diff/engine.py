@@ -56,6 +56,8 @@ class DiffOptions:
     numeric_tolerance: float | None = None
     #: Skip repeating headers, footers, and page numbers in top/bottom 7% bands.
     ignore_headers_footers: bool = False
+    #: Pair semantically equivalent rewritten paragraphs using local ONNX embeddings.
+    semantic_match: bool = False
 
 
 def file_sha256(path: str | Path) -> str:
@@ -317,6 +319,10 @@ def compare(
             pair_fuzzy=has_real_geometry and not is_text_only,
             tolerance=options.numeric_tolerance,
         )
+    if options.semantic_match:
+        from ..semantic import pair_semantic_rows
+
+        rows = pair_semantic_rows(rows)
     page_map = align_pages(left_doc, right_doc)
     _detect_position_shifts(
         rows,

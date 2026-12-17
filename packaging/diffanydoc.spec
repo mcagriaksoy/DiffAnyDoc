@@ -10,11 +10,14 @@ WIN = sys.platform == "win32"
 STATIC = ROOT / "src" / "diffanydoc" / "web" / "static"
 
 datas, binaries, hiddenimports = [], [], []
-for package in ("rapidocr_onnxruntime", "onnxruntime", "pypdfium2", "pypdfium2_raw", "pdfminer", "pdfplumber"):
-    d, b, h = collect_all(package)
-    datas += d
-    binaries += b
-    hiddenimports += h
+for package in ("rapidocr_onnxruntime", "onnxruntime", "tokenizers", "pypdfium2", "pypdfium2_raw", "pdfminer", "pdfplumber"):
+    try:
+        d, b, h = collect_all(package)
+        datas += d
+        binaries += b
+        hiddenimports += h
+    except Exception:
+        pass
 # diffanydoc ships locales/*.json and web/static/*
 d, b, h = collect_all("diffanydoc")
 datas += d

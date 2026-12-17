@@ -182,14 +182,30 @@ def _convert_via_libreoffice(src: Path, dst_pdf: Path, lo_bin: Path) -> bool:
             return False
 
 
+def _prune_cache_dir(cache_dir: Path, max_files: int = 40) -> None:
+    """Keep the temporary Office preview PDF cache bounded on disk."""
+    try:
+        pdfs = sorted(
+            cache_dir.glob("*.pdf"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        for stale in pdfs[max_files:]:
+            try:
+                stale.unlink(missing_ok=True)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
 def _convert_via_ms_word(src: Path, dst_pdf: Path) -> bool:
     """Convert ``src`` to ``dst_pdf`` via Windows Microsoft Word COM (PowerShell)."""
     if sys.platform != "win32":
         return False
 
     tmp_dst = dst_pdf.with_suffix(".pdf.tmp")
-    src_escaped = str(src.resolve()).replace("'", "''")
-    dst_escaped = str(tmp_dst.resolve()).replace("'", "''")
+    # Pass paths via environment variables (never string-interpolated into PowerShell).
     ps_script = (
         "$ErrorActionPreference = 'Stop';"
         "$word = $null; $doc = $null;"
@@ -197,13 +213,16 @@ def _convert_via_ms_word(src: Path, dst_pdf: Path) -> bool:
         "  $word = New-Object -ComObject Word.Application;"
         "  $word.Visible = $false;"
         "  $word.DisplayAlerts = 0;"
-        f"  $doc = $word.Documents.Open('{src_escaped}', $false, $true);"
-        f"  $doc.ExportAsFixedFormat('{dst_escaped}', 17);"
+        "  $doc = $word.Documents.Open($env:DIFFANYDOC_SRC, $false, $true);"
+        "  $doc.ExportAsFixedFormat($env:DIFFANYDOC_DST, 17);"
         "} finally {"
         "  if ($doc -ne $null) { try { $doc.Close($false) } catch {} };"
         "  if ($word -ne $null) { try { $word.Quit() } catch {} };"
         "}"
     )
+    env = dict(os.environ)
+    env["DIFFANYDOC_SRC"] = str(src.resolve())
+    env["DIFFANYDOC_DST"] = str(tmp_dst.resolve())
     try:
         proc = subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_script],
@@ -211,6 +230,7 @@ def _convert_via_ms_word(src: Path, dst_pdf: Path) -> bool:
             stderr=subprocess.DEVNULL,
             timeout=_CONVERT_TIMEOUT_S,
             creationflags=_creation_flags(),
+            env=env,
             check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
@@ -284,6 +304,7 @@ def office_preview_pdf(path: str | Path) -> Path | None:
             ok = _convert_via_ms_word(target, dst_pdf)
         if ok:
             result = dst_pdf
+            _prune_cache_dir(dst_pdf.parent)
 
     with _RESULT_LOCK:
         _RESULT_CACHE[cache_key] = result
@@ -302,6 +323,8 @@ def reject_office_preview(path: str | Path) -> None:
         return
     cache_key = (str(target.resolve()), st.st_mtime_ns, st.st_size)
     with _RESULT_LOCK:
+        if len(_REJECTED_KEYS) > 128:
+            _REJECTED_KEYS.clear()
         _REJECTED_KEYS.add(cache_key)
 
 

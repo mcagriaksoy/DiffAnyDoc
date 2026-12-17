@@ -467,6 +467,12 @@ def run_desktop(
     try:
         webview.start(load_app, debug=debug, icon=window_icon())
     finally:
+        try:
+            from ..core.ai import stop_server as stop_ai_server
+
+            stop_ai_server()
+        except Exception:
+            pass
         session.stop()
         server.stop()
     return 2 if failed.is_set() else 0

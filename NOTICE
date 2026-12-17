@@ -20,6 +20,9 @@ Core & Runtime Components:
 - pywebview — BSD-3-Clause License
 
 Optional Local AI Runtime & Downloadable Model Presets:
-- llamafile (Mozilla Ocho / Justine Tunney) & llama.cpp — Apache-2.0 / MIT / ISC License
-- Qwen2.5-0.5B-Instruct / Qwen2.5-1.5B-Instruct / Qwen3-0.6B (Alibaba Cloud Qwen Team) — Apache-2.0 License
+- llamafile (Mozilla AI / Justine Tunney) & llama.cpp — Apache-2.0 / MIT / ISC License
+- Qwen2.5-0.5B-Instruct / Qwen2.5-Coder-0.5B-Instruct / Qwen2.5-1.5B-Instruct / Qwen3-0.6B (Alibaba Cloud Qwen Team) — Apache-2.0 License
 - SmolLM2-135M-Instruct / SmolLM2-360M-Instruct (Hugging Face) — Apache-2.0 License
+- LiquidAI LFM2-350M (Liquid AI) — LFM Open License v1.0
+- Multilingual-E5-Small (ONNX) & Hugging Face tokenizers & NumPy — MIT / Apache-2.0 / BSD-3-Clause License
+- TÜBİTAK BİLGEM BİLGE (BILGEM-AI/Bilge-embedding-1B) — TÜBİTAK Bilge Community License (bilge-community-1.0) — Built with Bilge — https://bilge.gov.tr/license (Independent product; not affiliated with or endorsed by TÜBİTAK / TÜBİTAK BİLGEM)

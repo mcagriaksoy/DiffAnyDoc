@@ -41,6 +41,11 @@ web = [
 desktop = [
     "pywebview>=5",        # BSD-3 - native window, uses the system webview
 ]
+semantic = [
+    "onnxruntime>=1.17",   # MIT - local CPU ONNX inference
+    "tokenizers>=0.19",    # Apache-2.0 - fast Rust BPE/SentencePiece tokenizer
+    "numpy>=1.26",         # BSD-3 - vector cosine similarity
+]
 dev = [
     "pytest>=8",
     "httpx>=0.27",
