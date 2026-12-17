@@ -17,6 +17,7 @@ const state = {
   annotations: [],
   nextAnnotationId: 1,
   dirty: { left: false, right: false },
+  edits: { left: [], right: [] },
   preloadedHashes: { left: "", right: "" },
   search: {
     query: "",
@@ -34,6 +35,7 @@ const state = {
       zoom: "width",
       annotations: [],
       dirty: { left: false, right: false },
+      edits: { left: [], right: [] },
     },
   ],
   activeTabId: "tab-1",
@@ -1340,16 +1342,75 @@ function removeRectsForRow(data, rowIndex) {
   }
 }
 
+function recordMergeEdit(rows, rowIndex, fromSide) {
+  const row = rows[rowIndex];
+  if (!row) return;
+  const toSide = fromSide === "left" ? "right" : "left";
+  if (!state.edits) state.edits = { left: [], right: [] };
+  if (!Array.isArray(state.edits[toSide])) state.edits[toSide] = [];
+
+  let prevText = null;
+  for (let i = rowIndex - 1; i >= 0; i -= 1) {
+    if (rows[i] && rows[i][toSide] && rows[i][toSide].text) {
+      prevText = rows[i][toSide].text;
+      break;
+    }
+  }
+
+  const src = row[fromSide];
+  const dst = row[toSide];
+  if (src && dst) {
+    state.edits[toSide].push({
+      op: "replace",
+      oldText: dst.text,
+      oldCells: dst.cells ? [...dst.cells] : null,
+      newText: src.text,
+      newCells: src.cells ? [...src.cells] : null,
+      prevText,
+    });
+  } else if (src && !dst) {
+    state.edits[toSide].push({
+      op: "insert",
+      oldText: null,
+      oldCells: null,
+      newText: src.text,
+      newCells: src.cells ? [...src.cells] : null,
+      prevText,
+    });
+  } else if (!src && dst) {
+    state.edits[toSide].push({
+      op: "delete",
+      oldText: dst.text,
+      oldCells: dst.cells ? [...dst.cells] : null,
+      newText: null,
+      newCells: null,
+      prevText,
+    });
+  }
+}
+
 async function mergeRowToSide(rowIndex, fromSide) {
   const data = state.comparison;
   if (!data || !Array.isArray(data.rows)) return;
   const row = data.rows[rowIndex];
-  if (!row || !row[fromSide]) return;
+  if (!row) return;
   const toSide = fromSide === "left" ? "right" : "left";
-  const copiedText = row[fromSide].text;
-  applyRowChangeToSide(row, fromSide);
-  row.moved = false;
-  row.move_id = null;
+  if (!row[fromSide] && !row[toSide]) return;
+  const copiedText = row[fromSide] ? row[fromSide].text : "";
+  recordMergeEdit(data.rows, rowIndex, fromSide);
+  if (row[fromSide]) {
+    applyRowChangeToSide(row, fromSide);
+    row.moved = false;
+    row.move_id = null;
+  } else {
+    // Source side does not have this line: remove it from the target side.
+    row[toSide] = null;
+    row.kind = "equal";
+    row.left_inline = null;
+    row.right_inline = null;
+    row.moved = false;
+    row.move_id = null;
+  }
   removeRectsForRow(data, rowIndex);
   recomputeStatsFromRows(data);
   markSideDirty(toSide, true);
@@ -1368,7 +1429,7 @@ async function mergeRowToSide(rowIndex, fromSide) {
     collectChanges();
     if (sidebar) sidebar.scrollTop = sideScroll;
   }
-  await copyText(copiedText);
+  if (copiedText) await copyText(copiedText);
   showToast(
     i18n.t(
       fromSide === "left" ? "merge.lineToRightDone" : "merge.lineToLeftDone"
@@ -1384,11 +1445,13 @@ async function mergeAllToSide(fromSide) {
   const nextRows = [];
   let applied = 0;
 
-  for (const row of data.rows) {
+  for (let i = 0; i < data.rows.length; i += 1) {
+    const row = data.rows[i];
     if (row.kind === "equal") {
       nextRows.push(row);
       continue;
     }
+    recordMergeEdit(data.rows, i, fromSide);
     if (row[fromSide]) {
       applyRowChangeToSide(row, fromSide);
       row.moved = false;
@@ -1483,9 +1546,13 @@ function markSideDirty(side, dirty = true) {
   if (side !== "left" && side !== "right") return;
   if (!state.dirty) state.dirty = { left: false, right: false };
   state.dirty[side] = Boolean(dirty);
+  if (!dirty && state.edits) {
+    state.edits[side] = [];
+  }
   const tab = activeTab();
   if (tab) {
     tab.dirty = { left: state.dirty.left, right: state.dirty.right };
+    tab.edits = state.edits ? { left: [...state.edits.left], right: [...state.edits.right] } : { left: [], right: [] };
   }
   updateDirtyIndicators();
   syncDesktopUnsavedState();
@@ -1556,8 +1623,19 @@ function updateDirtyIndicators() {
 function canOverwriteSide(side) {
   if (desktop.available && desktop.paths && desktop.paths[side]) return true;
   const data = state.comparison;
-  if (data && data.id && data[side] && data[side].path) return true;
+  if (data && data.id && data[side] && data[side].writable === true) return true;
   return false;
+}
+
+function showUnsavedError(message) {
+  const errNode = $("#unsaved-error");
+  const dlg = $("#unsaved-dialog");
+  if (errNode && dlg && dlg.open) {
+    errNode.textContent = message;
+    errNode.hidden = !message;
+  } else if (message) {
+    showToast(message, true);
+  }
 }
 
 function defaultSaveNameForSide(side) {
@@ -1573,17 +1651,20 @@ function defaultSaveNameForSide(side) {
 async function saveDirtySide(side, mode = "saveAs") {
   const data = state.comparison;
   if (!data) return false;
+  showUnsavedError("");
   const content = buildCopyText(side);
+  const edits = (state.edits && Array.isArray(state.edits[side])) ? state.edits[side] : [];
+  const sourcePath = (desktop.available && desktop.paths && desktop.paths[side]) ? desktop.paths[side] : null;
 
   if (mode === "overwrite") {
-    if (desktop.available && desktop.paths && desktop.paths[side] && window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_merged_file === "function") {
-      const res = await window.pywebview.api.save_merged_file(desktop.paths[side], content);
+    if (sourcePath && window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_merged_file === "function") {
+      const res = await window.pywebview.api.save_merged_file(sourcePath, content, sourcePath, edits);
       if (res && res.success) {
         markSideDirty(side, false);
         showToast(i18n.t("unsaved.saved", { name: res.name || data[side].name }));
         return true;
       }
-      showToast(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }), true);
+      showUnsavedError(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }));
       return false;
     }
     if (data.id) {
@@ -1591,18 +1672,18 @@ async function saveDirtySide(side, mode = "saveAs") {
         const res = await fetch(`/api/compare/${encodeURIComponent(data.id)}/save/${side}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content }),
+          body: JSON.stringify({ content, edits }),
         });
         const payload = await res.json().catch(() => ({}));
         if (!res.ok) {
-          showToast(i18n.t("unsaved.saveFailed", { error: payload.detail || res.statusText }), true);
+          showUnsavedError(i18n.t("unsaved.saveFailed", { error: payload.detail || res.statusText }));
           return false;
         }
         markSideDirty(side, false);
         showToast(i18n.t("unsaved.saved", { name: payload.name || data[side].name }));
         return true;
       } catch (err) {
-        showToast(i18n.t("unsaved.saveFailed", { error: String(err) }), true);
+        showUnsavedError(i18n.t("unsaved.saveFailed", { error: String(err) }));
         return false;
       }
     }
@@ -1612,14 +1693,41 @@ async function saveDirtySide(side, mode = "saveAs") {
   if (desktop.available && window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_save_path === "function") {
     const chosen = await window.pywebview.api.pick_save_path(defaultSaveNameForSide(side), i18n.lang);
     if (!chosen) return false;
-    const res = await window.pywebview.api.save_merged_file(chosen, content);
+    const res = await window.pywebview.api.save_merged_file(chosen, content, sourcePath, edits);
     if (res && res.success) {
       markSideDirty(side, false);
       showToast(i18n.t("unsaved.saved", { name: res.name || basename(chosen) }));
       return true;
     }
-    showToast(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }), true);
+    showUnsavedError(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }));
     return false;
+  }
+
+  if (data.id) {
+    try {
+      const res = await fetch(`/api/compare/${encodeURIComponent(data.id)}/save-as/${side}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content, edits }),
+      });
+      if (res.ok) {
+        const blob = await res.blob();
+        const outName = defaultSaveNameForSide(side);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = outName;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        markSideDirty(side, false);
+        showToast(i18n.t("merge.downloadDone", { name: outName }));
+        return true;
+      }
+    } catch {
+      /* fallback to plain download below */
+    }
   }
 
   downloadSideDocument(side);
@@ -1719,6 +1827,11 @@ function openUnsavedDialog(pendingAction = null) {
   const dlg = $("#unsaved-dialog");
   if (!dlg) return;
   _pendingUnsavedAction = pendingAction;
+  const errNode = $("#unsaved-error");
+  if (errNode) {
+    errNode.textContent = "";
+    errNode.hidden = true;
+  }
   const discardBtn = $("#unsaved-discard-btn");
   if (discardBtn) {
     discardBtn.hidden = !pendingAction;
@@ -1757,6 +1870,7 @@ function syncActiveTab() {
   tab.zoom = state.zoom;
   tab.annotations = state.annotations ? [...state.annotations] : [];
   tab.dirty = state.dirty ? { left: state.dirty.left, right: state.dirty.right } : { left: false, right: false };
+  tab.edits = state.edits ? { left: [...state.edits.left], right: [...state.edits.right] } : { left: [], right: [] };
   renderSessionTabs();
 }
 
@@ -1873,6 +1987,7 @@ function switchSessionTab(tabId) {
   state.zoom = target.zoom || "width";
   state.annotations = Array.isArray(target.annotations) ? [...target.annotations] : [];
   state.dirty = target.dirty ? { left: Boolean(target.dirty.left), right: Boolean(target.dirty.right) } : { left: false, right: false };
+  state.edits = target.edits ? { left: [...target.edits.left], right: [...target.edits.right] } : { left: [], right: [] };
   restoreDropChipsFromState();
   renderSessionTabs();
   if (state.comparison) {
@@ -1895,6 +2010,7 @@ function createNewSessionTab() {
     zoom: "width",
     annotations: [],
     dirty: { left: false, right: false },
+    edits: { left: [], right: [] },
   });
   switchSessionTab(newId);
 }
@@ -2338,7 +2454,25 @@ function buildCell(
   rowIndex = -1,
   moveNum = 0
 ) {
-  if (!line) return el("div", { class: "cell" });
+  if (!line) {
+    if (copyable && rowIndex >= 0) {
+      const label = i18n.t(
+        side === "left" ? "copy.lineToRight" : "copy.lineToLeft"
+      );
+      const gutter = el("span", { class: "gutter" }, [
+        el("button", {
+          class: "gutter-copy",
+          type: "button",
+          title: label,
+          "aria-label": label,
+          text: side === "left" ? "\u2192" : "\u2190",
+          onclick: () => mergeRowToSide(rowIndex, side),
+        }),
+      ]);
+      return el("div", { class: "cell", "data-side": side }, [gutter]);
+    }
+    return el("div", { class: "cell" });
+  }
   const text = el("span", { class: "text" });
   if (inline && inline.length) {
     for (const segment of inline) {
@@ -3843,38 +3977,34 @@ function renderDiffSidebar(entriesByPair, totalChanges) {
 
       const actions = el("div", { class: "diff-card-actions" });
       if (entry.type === "row" && entry.kind !== "shifted") {
-        if (entry.row.left) {
-          const lblRight = i18n.t("copy.lineToRight");
-          actions.append(
-            el("button", {
-              class: "diff-merge-btn",
-              type: "button",
-              title: lblRight,
-              "aria-label": lblRight,
-              text: "\u2192",
-              onclick: (e) => {
-                e.stopPropagation();
-                mergeRowToSide(entry.rowIndex, "left");
-              },
-            })
-          );
-        }
-        if (entry.row.right) {
-          const lblLeft = i18n.t("copy.lineToLeft");
-          actions.append(
-            el("button", {
-              class: "diff-merge-btn",
-              type: "button",
-              title: lblLeft,
-              "aria-label": lblLeft,
-              text: "\u2190",
-              onclick: (e) => {
-                e.stopPropagation();
-                mergeRowToSide(entry.rowIndex, "right");
-              },
-            })
-          );
-        }
+        const lblRight = i18n.t("copy.lineToRight");
+        actions.append(
+          el("button", {
+            class: "diff-merge-btn",
+            type: "button",
+            title: lblRight,
+            "aria-label": lblRight,
+            text: "\u2192",
+            onclick: (e) => {
+              e.stopPropagation();
+              mergeRowToSide(entry.rowIndex, "left");
+            },
+          })
+        );
+        const lblLeft = i18n.t("copy.lineToLeft");
+        actions.append(
+          el("button", {
+            class: "diff-merge-btn",
+            type: "button",
+            title: lblLeft,
+            "aria-label": lblLeft,
+            text: "\u2190",
+            onclick: (e) => {
+              e.stopPropagation();
+              mergeRowToSide(entry.rowIndex, "right");
+            },
+          })
+        );
       }
 
       let fullTooltip = "";
@@ -5167,6 +5297,7 @@ function reset(force = false) {
     return;
   }
   state.dirty = { left: false, right: false };
+  state.edits = { left: [], right: [] };
   state.files = { left: null, right: null };
   desktop.paths = { left: null, right: null };
   state.preloadedHashes = { left: "", right: "" };
@@ -5835,8 +5966,17 @@ async function loadAiStatus() {
   }
 }
 
+const AI_DOMAIN_RECOMMENDED = {
+  general: "qwen-0.5b-q2",
+  code: "qwen-coder-0.5b",
+  datasheet: "qwen3-0.6b",
+  legal: "qwen3-0.6b",
+  marketing: "lfm2-350m",
+};
+
 function syncSettingsAiUI(status) {
   if (!status) return;
+  const domainEl = $("#settings-ai-domain");
   const presetEl = $("#settings-ai-preset");
   const customWrap = $("#settings-ai-custom-wrap");
   const pathEl = $("#settings-ai-custom-path");
@@ -5847,6 +5987,10 @@ function syncSettingsAiUI(status) {
   const dlBtn = $("#settings-ai-download");
 
   const cfg = status.config || {};
+  const domain = cfg.domain || "general";
+  if (domainEl && document.activeElement !== domainEl) {
+    domainEl.value = domain;
+  }
   const preset = cfg.preset || "qwen-0.5b-q2";
   if (presetEl && document.activeElement !== presetEl) {
     presetEl.value = preset;
@@ -5881,11 +6025,13 @@ function syncSettingsAiUI(status) {
 }
 
 async function saveAiConfigFromUI(customOverrides = null) {
+  const domainEl = $("#settings-ai-domain");
   const presetEl = $("#settings-ai-preset");
   const pathEl = $("#settings-ai-custom-path");
   const urlEl = $("#settings-ai-custom-url");
   const modelEl = $("#settings-ai-custom-model");
   const payload = customOverrides || {
+    domain: domainEl ? domainEl.value : "general",
     preset: presetEl ? presetEl.value : "qwen-0.5b-q2",
     custom_model_path: pathEl ? pathEl.value.trim() : "",
     custom_endpoint_url: urlEl ? urlEl.value.trim() : "",
@@ -6142,6 +6288,11 @@ async function renderAiView() {
           text: i18n.t("ai.presetTiny"),
         }),
         el("option", {
+          value: "lfm2-350m",
+          selected: activePreset === "lfm2-350m",
+          text: i18n.t("ai.presetLfm2"),
+        }),
+        el("option", {
           value: "smollm2-360m",
           selected: activePreset === "smollm2-360m",
           text: i18n.t("ai.presetFeather"),
@@ -6155,6 +6306,11 @@ async function renderAiView() {
           value: "qwen3-0.6b",
           selected: activePreset === "qwen3-0.6b",
           text: i18n.t("ai.presetQwen3"),
+        }),
+        el("option", {
+          value: "qwen-coder-0.5b",
+          selected: activePreset === "qwen-coder-0.5b",
+          text: i18n.t("ai.presetCoder"),
         }),
         el("option", {
           value: "qwen-1.5b",
@@ -6345,6 +6501,20 @@ async function renderAiView() {
   }
   container.appendChild(list);
 }
+
+$("#settings-ai-domain")?.addEventListener("change", (e) => {
+  const dom = e.target.value || "general";
+  const rec = AI_DOMAIN_RECOMMENDED[dom];
+  const presetEl = $("#settings-ai-preset");
+  if (rec && presetEl && presetEl.value !== "custom") {
+    presetEl.value = rec;
+    if (state.aiStatus) syncSettingsAiUI(state.aiStatus);
+    const opt = presetEl.selectedOptions && presetEl.selectedOptions[0];
+    if (opt) {
+      showToast(i18n.t("ai.domainRecommended", { model: opt.textContent }));
+    }
+  }
+});
 
 $("#settings-ai-preset")?.addEventListener("change", (e) => {
   const wrap = $("#settings-ai-custom-wrap");

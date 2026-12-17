@@ -217,12 +217,23 @@ class DesktopApi:
             return str(selected[0]) if selected else None
         return str(selected)
 
-    def save_merged_file(self, path: str, content: str) -> dict[str, Any]:
-        """Write merged text (or ``.docx``) directly to ``path`` on disk."""
+    def save_merged_file(
+        self,
+        path: str,
+        content: str,
+        source_path: str | None = None,
+        edits: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Write merged text (or format-preserved ``.docx``) directly to ``path`` on disk."""
         from ..core.report.save import write_merged_document
 
         try:
-            dest = write_merged_document(Path(path).expanduser(), str(content or ""))
+            dest = write_merged_document(
+                Path(path).expanduser(),
+                str(content or ""),
+                source_path=Path(source_path).expanduser() if source_path else None,
+                edits=edits if isinstance(edits, list) else None,
+            )
             return {"success": True, "path": str(dest), "name": dest.name}
         except Exception as exc:
             return {"success": False, "error": str(exc)}

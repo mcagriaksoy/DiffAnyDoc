@@ -66,6 +66,28 @@ MODEL_PRESETS: dict[str, dict[str, Any]] = {
             "SmolLM2-360M-Instruct-Q4_K_M.gguf"
         ),
     },
+    "lfm2-350m": {
+        "id": "lfm2-350m",
+        "name": "LiquidAI LFM2-350M (Q4_K_M · Ultra-Light · ~219 MB)",
+        "filename": "LFM2-350M-Q4_K_M.gguf",
+        "size_mb": 219,
+        "license": "LFM-1.0",
+        "url": (
+            "https://huggingface.co/LiquidAI/LFM2-350M-GGUF/resolve/main/"
+            "LFM2-350M-Q4_K_M.gguf"
+        ),
+    },
+    "qwen-coder-0.5b": {
+        "id": "qwen-coder-0.5b",
+        "name": "Qwen2.5-Coder-0.5B-Instruct (Q4_K_M · Code & Specs · ~469 MB)",
+        "filename": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+        "size_mb": 469,
+        "license": "Apache-2.0",
+        "url": (
+            "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/"
+            "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf"
+        ),
+    },
     "qwen-0.5b": {
         "id": "qwen-0.5b",
         "name": "Qwen2.5-0.5B-Instruct (Q4_K_M · Ultra-Fast · ~398 MB)",
@@ -134,12 +156,47 @@ MODEL_PRESETS: dict[str, dict[str, Any]] = {
     },
 }
 
-#: Mozilla Builders llamafile release binary (Apache-2.0, runs on Win/Linux/macOS).
-LLAMAFILE_VERSION = "0.8.16"
+#: Mozilla AI llamafile release binary (Apache-2.0, CPU-optimized thin APE binary, ~45 MB).
+LLAMAFILE_VERSION = "0.10.7"
 LLAMAFILE_URL = (
-    f"https://github.com/Mozilla-Ocho/llamafile/releases/download/"
-    f"{LLAMAFILE_VERSION}/llamafile-{LLAMAFILE_VERSION}"
+    f"https://github.com/mozilla-ai/llamafile/releases/download/"
+    f"{LLAMAFILE_VERSION}/llamafile-{LLAMAFILE_VERSION}-thin"
 )
+
+
+#: Domain profiles that tailor both the recommended compact model and system prompt.
+DOMAIN_PROFILES: dict[str, dict[str, str]] = {
+    "general": {
+        "id": "general",
+        "recommended_preset": "qwen-0.5b-q2",
+        "prompt_en": "",
+        "prompt_tr": "",
+    },
+    "code": {
+        "id": "code",
+        "recommended_preset": "qwen-coder-0.5b",
+        "prompt_en": "Focus on source code logic, API/function signatures, configuration keys/values, and behavioral impact.",
+        "prompt_tr": "Kaynak kod mantığı, fonksiyon/API imzaları, yapılandırma anahtarları/değerleri ve davranışsal etkilere odaklan.",
+    },
+    "datasheet": {
+        "id": "datasheet",
+        "recommended_preset": "qwen3-0.6b",
+        "prompt_en": "Focus on technical specifications, electrical/mechanical tolerances, pinouts, registers, timings, part numbers, and revision history.",
+        "prompt_tr": "Teknik özellikler, elektriksel/mekanik toleranslar, pin düzeni, register adresleri, zamanlama değerleri, parça numaraları ve revizyon geçmişine odaklan.",
+    },
+    "legal": {
+        "id": "legal",
+        "recommended_preset": "qwen3-0.6b",
+        "prompt_en": "Focus on legal obligations, liability, payment terms, amounts, deadlines, dates, SLA/termination clauses, and compliance impact.",
+        "prompt_tr": "Hukuki yükümlülükler, sorumluluk sınırları, ödeme şartları, tutarlar, son tarihler ve fesih/SLA maddelerine odaklan.",
+    },
+    "marketing": {
+        "id": "marketing",
+        "recommended_preset": "lfm2-350m",
+        "prompt_en": "Focus on messaging, tone of voice, product claims, pricing/offers, headlines, and calls to action.",
+        "prompt_tr": "Mesajlaşma, dil tonu, ürün iddiaları, fiyat/kampanya ifadeleri, başlıklar ve harekete geçirici ifadelere odaklan.",
+    },
+}
 
 
 class AiError(RuntimeError):
@@ -152,6 +209,8 @@ class AiConfig:
 
     #: Preset key in ``MODEL_PRESETS`` or ``"custom"``.
     preset: str = "qwen-0.5b-q2"
+    #: Document domain profile in ``DOMAIN_PROFILES``.
+    domain: str = "general"
     #: Optional OpenAI-compatible base URL (e.g. ``http://127.0.0.1:8080/v1``).
     custom_endpoint: str = ""
     #: Optional custom ``.gguf`` / ``.llamafile`` file path or remote model tag.
@@ -227,8 +286,12 @@ def load_config(ai_dir: Path | None = None) -> AiConfig:
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(raw, dict):
+            domain = str(raw.get("domain") or "general").strip().lower()
+            if domain not in DOMAIN_PROFILES:
+                domain = "general"
             return AiConfig(
                 preset=str(raw.get("preset") or "qwen-0.5b-q2"),
+                domain=domain,
                 custom_endpoint=str(raw.get("custom_endpoint") or "").strip(),
                 custom_model=str(raw.get("custom_model") or "").strip(),
                 max_tokens=int(raw.get("max_tokens") or 900),
@@ -250,6 +313,21 @@ def llamafile_binary_path(ai_dir: Path | None = None) -> Path:
     root = ai_dir or default_ai_dir()
     name = "llamafile.exe" if sys.platform == "win32" else "llamafile"
     return root / "bin" / name
+
+
+def _llamafile_version_path(ai_dir: Path | None = None) -> Path:
+    return llamafile_binary_path(ai_dir).parent / "llamafile.version"
+
+
+def _is_llamafile_current(ai_dir: Path | None = None) -> bool:
+    bin_dest = llamafile_binary_path(ai_dir)
+    if not (bin_dest.is_file() and bin_dest.stat().st_size > 1024 * 100):
+        return False
+    ver_file = _llamafile_version_path(ai_dir)
+    try:
+        return ver_file.read_text(encoding="utf-8").strip() == LLAMAFILE_VERSION
+    except OSError:
+        return False
 
 
 def model_file_path(preset: str, ai_dir: Path | None = None) -> Path | None:
@@ -349,7 +427,7 @@ def start_download(preset: str = "qwen-0.5b-q2", ai_dir: Path | None = None) -> 
             return dict(_DOWNLOAD_STATE)
         _CANCEL_EVENT.clear()
         info = MODEL_PRESETS[preset]
-        est_total = int(info["size_mb"]) * 1024 * 1024 + (38 * 1024 * 1024)
+        est_total = int(info["size_mb"]) * 1024 * 1024 + (45 * 1024 * 1024)
         _DOWNLOAD_STATE.update(
             {
                 "status": "downloading",
@@ -368,13 +446,13 @@ def start_download(preset: str = "qwen-0.5b-q2", ai_dir: Path | None = None) -> 
             with _DOWNLOAD_LOCK:
                 est = int(_DOWNLOAD_STATE["total_bytes"])
             bin_dest = llamafile_binary_path(ai_dir)
-            if not (bin_dest.is_file() and bin_dest.stat().st_size > 1024 * 100) and not shutil.which(
-                "llamafile"
-            ):
+            if not _is_llamafile_current(ai_dir) and not shutil.which("llamafile"):
+                stop_server()
                 done_bytes = _download_file(LLAMAFILE_URL, bin_dest, "llamafile", done_bytes, est)
                 if sys.platform != "win32":
                     current_mode = bin_dest.stat().st_mode
                     bin_dest.chmod(current_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                _llamafile_version_path(ai_dir).write_text(LLAMAFILE_VERSION, encoding="utf-8")
 
             m_dest = model_file_path(preset, ai_dir)
             assert m_dest is not None
@@ -443,9 +521,11 @@ def _local_opener():
 
 def _ping_endpoint(base_url: str, timeout: float = 1.5) -> bool:
     opener = _local_opener()
-    for suffix in ("/models", "/health"):
+    trimmed = base_url.rstrip("/")
+    root = trimmed[:-3] if trimmed.endswith("/v1") else trimmed
+    urls = [f"{trimmed}/models", f"{root}/health", f"{trimmed}/health"]
+    for url in urls:
         try:
-            url = base_url.rstrip("/") + suffix
             with opener.open(url, timeout=timeout) as resp:
                 if resp.status == 200:
                     return True
@@ -568,21 +648,46 @@ def ensure_server_running(
         _SERVER_MODEL_KEY = model_key
         base_url = f"http://127.0.0.1:{port}/v1"
 
+    # Drain stderr continuously in a daemon thread so llamafile's GGUF startup logs
+    # never fill Windows's 4 KB pipe buffer and deadlock the server before it binds.
+    stderr_lines: list[str] = []
+
+    def _drain_stderr(stream: Any) -> None:
+        if stream is None:
+            return
+        try:
+            for raw_line in iter(stream.readline, b""):
+                text = raw_line.decode("utf-8", "replace").rstrip()
+                if text:
+                    stderr_lines.append(text)
+                    if len(stderr_lines) > 40:
+                        del stderr_lines[:-40]
+        except Exception:
+            pass
+        finally:
+            try:
+                stream.close()
+            except Exception:
+                pass
+
+    threading.Thread(
+        target=_drain_stderr, args=(proc.stderr,), daemon=True, name="diffanydoc-ai-stderr"
+    ).start()
+
     deadline = time.monotonic() + 30.0
     while time.monotonic() < deadline:
         if proc.poll() is not None:
-            err = ""
-            if proc.stderr:
-                try:
-                    err = proc.stderr.read().decode("utf-8", "replace")[-400:].strip()
-                except Exception:
-                    pass
+            time.sleep(0.05)
+            err = " | ".join(stderr_lines[-6:])[-400:].strip()
             raise AiError(f"llamafile exited unexpectedly: {err or proc.returncode}")
         if _ping_endpoint(base_url, timeout=1.0):
             return base_url, model_label
         time.sleep(0.15)
 
-    raise AiError("Timed out waiting for local llamafile server to become ready.")
+    tail = " | ".join(stderr_lines[-4:])[-300:].strip()
+    stop_server()
+    detail = f" ({tail})" if tail else ""
+    raise AiError(f"Timed out waiting for local llamafile server to become ready.{detail}")
 
 
 def get_status(ai_dir: Path | None = None) -> dict[str, Any]:
@@ -823,11 +928,14 @@ def analyze_comparison(
         if is_tr
         else "Respond entirely in plain, user-friendly ENGLISH. Never mention technical coordinates like Δx, Δy, pt, or JSON keys."
     )
+    domain_profile = DOMAIN_PROFILES.get(cfg.domain) or DOMAIN_PROFILES["general"]
+    domain_hint = domain_profile["prompt_tr" if is_tr else "prompt_en"]
+    domain_clause = f"{domain_hint} " if domain_hint else ""
     system_prompt = (
         "You are a clear, user-friendly document comparison assistant. "
         "Explain what actually changed between Document A (Left) and Document B (Right) in plain everyday language so a non-technical reader understands immediately. "
         "Clearly separate items whose text stayed the same and only moved on the page from real wording, title, date, or content edits. "
-        f"{lang_instruction} "
+        f"{domain_clause}{lang_instruction} "
         "Return ONLY valid JSON matching this schema:\n"
         "{\n"
         '  "summary": "2-3 sentence clear summary of the main differences",\n'
@@ -1073,10 +1181,13 @@ def explain_row_with_ai(
         else "Respond entirely in plain, user-friendly ENGLISH. Never mention technical coordinates like Δx, Δy, or pt."
     )
 
+    domain_profile = DOMAIN_PROFILES.get(cfg.domain) or DOMAIN_PROFILES["general"]
+    domain_hint = domain_profile["prompt_tr" if is_tr else "prompt_en"]
+    domain_clause = f"{domain_hint} " if domain_hint else ""
     system_prompt = (
         "You are a clear document comparison assistant. "
         "Explain what changed in this single line in 1-2 simple sentences for an everyday user. "
-        f"{lang_instruction} "
+        f"{domain_clause}{lang_instruction} "
         "Return ONLY valid JSON:\n"
         "{\n"
         '  "category": "content | rewording | layout",\n'

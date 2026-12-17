@@ -766,17 +766,33 @@
       <div class="pref-card">
         <div class="pref-row">
           <div class="pref-row-info">
+            <span class="pref-row-title" data-i18n="ai.domainLabel">Document Focus</span>
+            <span class="pref-row-subtitle" id="settings-ai-domain-hint" data-i18n="ai.domainHint">Auto-recommends a compact model and tailors AI explanations to your field</span>
+          </div>
+          <select id="settings-ai-domain" class="pref-select">
+            <option value="general" data-i18n="ai.domainGeneral" selected>General / Office</option>
+            <option value="code" data-i18n="ai.domainCode">Code &amp; Config</option>
+            <option value="datasheet" data-i18n="ai.domainDatasheet">Technical Datasheet / Specs</option>
+            <option value="legal" data-i18n="ai.domainLegal">Legal &amp; Contracts</option>
+            <option value="marketing" data-i18n="ai.domainMarketing">Marketing &amp; Copy</option>
+          </select>
+        </div>
+
+        <div class="pref-row">
+          <div class="pref-row-info">
             <span class="pref-row-title" data-i18n="ai.presetLabel">AI Model Preset</span>
             <span class="pref-row-subtitle" id="settings-ai-status-text"></span>
           </div>
           <select id="settings-ai-preset" class="pref-select">
             <option value="qwen-0.5b-q2" data-i18n="ai.presetNano" selected>Qwen2.5-0.5B Instruct Q2_K (Recommended · Nano · ~215 MB)</option>
             <option value="smollm2-135m" data-i18n="ai.presetTiny">SmolLM2-135M Instruct (Tiny · ~105 MB)</option>
+            <option value="lfm2-350m" data-i18n="ai.presetLfm2">LiquidAI LFM2-350M (Ultra-Light · Marketing · ~219 MB)</option>
             <option value="smollm2-360m" data-i18n="ai.presetFeather">SmolLM2-360M Instruct (Featherweight · ~258 MB)</option>
             <option value="qwen-0.5b" data-i18n="ai.presetFast">Qwen2.5-0.5B Instruct Q4_K_M (Ultra-Fast · ~398 MB)</option>
-            <option value="qwen3-0.6b" data-i18n="ai.presetQwen3">Qwen3-0.6B Q4_K_M (Next-Gen Fast · ~395 MB)</option>
+            <option value="qwen3-0.6b" data-i18n="ai.presetQwen3">Qwen3-0.6B Q4_K_M (Next-Gen Fast · Specs/Legal · ~395 MB)</option>
+            <option value="qwen-coder-0.5b" data-i18n="ai.presetCoder">Qwen2.5-Coder-0.5B (Code &amp; Config · ~469 MB)</option>
             <option value="qwen-1.5b" data-i18n="ai.presetBalanced">Qwen2.5-1.5B Instruct (Balanced · ~986 MB)</option>
-            <option value="custom" data-i18n="ai.presetCustom">Custom Model (.gguf / Qwen3.8-Flash-Next / Local URL)</option>
+            <option value="custom" data-i18n="ai.presetCustom">Custom Model (.gguf / Local URL)</option>
           </select>
         </div>
 
@@ -823,6 +839,7 @@
   </div>
   <div class="dialog-body">
     <p class="unsaved-desc" id="unsaved-desc" data-i18n="unsaved.desc">The following modified document(s) have unsaved changes. Choose how you want to save them:</p>
+    <p class="unsaved-error" id="unsaved-error" role="alert" hidden></p>
     <div class="unsaved-list" id="unsaved-list"></div>
   </div>
   <div class="dialog-actions unsaved-actions">

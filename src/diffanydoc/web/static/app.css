@@ -810,6 +810,18 @@ body.boxes-off #box-color-wrap {
   line-height: 1.45;
 }
 
+.unsaved-error {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--error-color) 42%, transparent);
+  background: color-mix(in srgb, var(--error-color) 12%, transparent);
+  color: var(--error-color);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .unsaved-list {
   display: flex;
   flex-direction: column;
