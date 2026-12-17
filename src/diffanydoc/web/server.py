@@ -624,6 +624,27 @@ def create_app() -> FastAPI:
             },
         )
 
+    @app.post("/api/compare/{comparison_id}/save/{side}")
+    def save_merged(comparison_id: str, side: str, body: dict[str, Any]) -> dict[str, Any]:
+        from ..core.report.save import write_merged_document
+
+        comparison = _get(comparison_id)
+        if side not in ("left", "right"):
+            raise HTTPException(status_code=404, detail="invalid side")
+        target = comparison.left if side == "left" else comparison.right
+        try:
+            is_temp_upload = target.resolve().is_relative_to(comparison.directory.resolve())
+        except Exception:
+            is_temp_upload = False
+        if target is None or is_temp_upload:
+            raise HTTPException(
+                status_code=400,
+                detail="Original file path is not writable directly; use Save As instead.",
+            )
+        content = str(body.get("content") or "")
+        dest = write_merged_document(target, content)
+        return {"ok": True, "path": str(dest), "name": dest.name}
+
     @app.get("/api/compare/{comparison_id}/page/{side}/{index}.png")
     def get_page(comparison_id: str, side: str, index: int, dpi: int = 110) -> Response:
         comparison = _get(comparison_id)

@@ -229,3 +229,70 @@ def test_pdf_page_frame_border_is_not_treated_as_table(tmp_path: Path) -> None:
     blocks, boxes = _extract_tables(_MockPage())
     assert blocks == []
     assert boxes == []
+
+
+def test_sheet_pagination_wraps_long_paragraphs_and_table_cells_without_overlap(tmp_path: Path) -> None:
+    """Built-in A4 pagination must use real font metrics so blocks never overlap vertically."""
+    from diffanydoc.core.layout import paginate_document
+    from diffanydoc.core.render import clear_cache, render_sheet_page
+    from .docxgen import write_docx
+
+    docx_path = write_docx(
+        tmp_path / "sheet.docx",
+        [
+            ("p", "SECTION ONE: LONG HEADING THAT WRAPS CLEANLY ON A4 PAGE WIDTH"),
+            ("p", " ".join(["Word"] * 60)),
+            (
+                "table",
+                [
+                    ["Item", "Description", "Price"],
+                    [
+                        "Engine",
+                        "Offline document comparison engine with automatic OCR and pixel-registered visual overlay",
+                        "USD 25,000",
+                    ],
+                ],
+            ),
+        ],
+    )
+    doc = paginate_document(load(docx_path))
+    assert len(doc.pages) >= 1
+    page = doc.pages[0]
+    # Blocks on the same page must be strictly non-overlapping vertically.
+    for prev, nxt in zip(page.blocks, page.blocks[1:]):
+        assert prev.bbox is not None and nxt.bbox is not None
+        assert prev.bbox[3] <= nxt.bbox[1] + 0.1
+    # The multi-line table row must expand beyond the 20 pt single-line minimum.
+    tables = [b for b in page.blocks if b.kind == "table"]
+    assert len(tables) == 1
+    data_row = tables[0].children[1]
+    assert data_row.bbox is not None
+    assert (data_row.bbox[3] - data_row.bbox[1]) > 20.0
+
+    clear_cache()
+    img = render_sheet_page(docx_path, 0, dpi=72)
+    assert img.size == (595, 842)
+
+
+def test_project_document_to_pdf_geometry_maps_native_blocks(tmp_path: Path) -> None:
+    """Geometry projection keeps native DOCX blocks while assigning real PDF word boxes."""
+    from diffanydoc.core.layout import project_document_to_pdf_geometry
+    from .docxgen import write_docx
+
+    docx_path = write_docx(
+        tmp_path / "doc.docx",
+        [
+            ("p", "Agreement Revision 1.0"),
+            ("p", "Total fee is 1000 EUR payable net 30 days."),
+        ],
+    )
+    pdf_path = write_pdf(
+        tmp_path / "preview.pdf",
+        [["Agreement Revision 1.0", "Total fee is 1000 EUR payable net 30 days."]],
+    )
+    native = load(docx_path)
+    projected = project_document_to_pdf_geometry(native, pdf_path)
+    assert projected is not None
+    assert len(projected.pages) == 1
+    assert projected.meta.get("office_preview_pdf") == str(pdf_path)
+    assert all(b.bbox is not None and len(b.spans) > 0 for b in projected.pages[0].blocks)

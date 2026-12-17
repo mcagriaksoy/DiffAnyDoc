@@ -16,6 +16,7 @@ const state = {
   annotating: false,
   annotations: [],
   nextAnnotationId: 1,
+  dirty: { left: false, right: false },
   preloadedHashes: { left: "", right: "" },
   search: {
     query: "",
@@ -32,6 +33,7 @@ const state = {
       mode: "pages",
       zoom: "width",
       annotations: [],
+      dirty: { left: false, right: false },
     },
   ],
   activeTabId: "tab-1",
@@ -1343,12 +1345,14 @@ async function mergeRowToSide(rowIndex, fromSide) {
   if (!data || !Array.isArray(data.rows)) return;
   const row = data.rows[rowIndex];
   if (!row || !row[fromSide]) return;
+  const toSide = fromSide === "left" ? "right" : "left";
   const copiedText = row[fromSide].text;
   applyRowChangeToSide(row, fromSide);
   row.moved = false;
   row.move_id = null;
   removeRectsForRow(data, rowIndex);
   recomputeStatsFromRows(data);
+  markSideDirty(toSide, true);
   syncActiveTab();
   renderStats(data.stats);
   if (state.mode === "text") {
@@ -1408,6 +1412,7 @@ async function mergeAllToSide(fromSide) {
     node.remove();
   }
   recomputeStatsFromRows(data);
+  markSideDirty(toSide, true);
   syncActiveTab();
   renderStats(data.stats);
   if (state.mode === "text") {
@@ -1449,7 +1454,293 @@ function downloadSideDocument(side) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
   showToast(i18n.t("merge.downloadDone", { name: outName }));
+  markSideDirty(side, false);
 }
+
+/* ---------- unsaved / dirty document tracking & save modal ---------- */
+let _pendingUnsavedAction = null;
+
+function isTabDirty(tab) {
+  return Boolean(tab && tab.dirty && (tab.dirty.left || tab.dirty.right));
+}
+
+function hasAnyUnsavedChanges() {
+  if (state.dirty && (state.dirty.left || state.dirty.right)) return true;
+  return state.tabs.some((t) => isTabDirty(t));
+}
+
+function syncDesktopUnsavedState() {
+  if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.set_unsaved_state === "function") {
+    try {
+      window.pywebview.api.set_unsaved_state(hasAnyUnsavedChanges());
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+function markSideDirty(side, dirty = true) {
+  if (side !== "left" && side !== "right") return;
+  if (!state.dirty) state.dirty = { left: false, right: false };
+  state.dirty[side] = Boolean(dirty);
+  const tab = activeTab();
+  if (tab) {
+    tab.dirty = { left: state.dirty.left, right: state.dirty.right };
+  }
+  updateDirtyIndicators();
+  syncDesktopUnsavedState();
+}
+
+function clearAllDirty(tabOnly = false) {
+  state.dirty = { left: false, right: false };
+  const tab = activeTab();
+  if (tab) tab.dirty = { left: false, right: false };
+  if (!tabOnly) {
+    for (const t of state.tabs) {
+      t.dirty = { left: false, right: false };
+    }
+  }
+  updateDirtyIndicators();
+  syncDesktopUnsavedState();
+}
+
+function updateDirtyIndicators() {
+  const data = state.comparison;
+  const dirtyL = Boolean(state.dirty && state.dirty.left);
+  const dirtyR = Boolean(state.dirty && state.dirty.right);
+
+  if (data && data.left && data.right) {
+    const nameLeft = $("#name-left");
+    const nameRight = $("#name-right");
+    if (nameLeft) nameLeft.textContent = dirtyL ? `* ${data.left.name}` : data.left.name;
+    if (nameRight) nameRight.textContent = dirtyR ? `* ${data.right.name}` : data.right.name;
+  }
+
+  const wrapL = $("#file-left-wrap");
+  const wrapR = $("#file-right-wrap");
+  if (wrapL) wrapL.classList.toggle("is-dirty", dirtyL);
+  if (wrapR) wrapR.classList.toggle("is-dirty", dirtyR);
+
+  // Text view pane headers
+  const paneL = $("#text-view .pane-heads > div[data-side='left']");
+  const paneR = $("#text-view .pane-heads > div[data-side='right']");
+  if (paneL && data && data.left) {
+    paneL.textContent = `${dirtyL ? "* " : ""}A — ${data.left.name}`;
+    paneL.classList.toggle("is-dirty", dirtyL);
+  }
+  if (paneR && data && data.right) {
+    paneR.textContent = `${dirtyR ? "* " : ""}B — ${data.right.name}`;
+    paneR.classList.toggle("is-dirty", dirtyR);
+  }
+
+  // Page view card headers
+  for (const card of $$("#page-view .page-card")) {
+    const side = card.dataset.side;
+    const isDirty = side === "left" ? dirtyL : dirtyR;
+    card.classList.toggle("is-dirty", isDirty);
+    const labelSpan = card.querySelector(".page-label > span:first-child");
+    if (labelSpan && data && data[side]) {
+      labelSpan.textContent = `${isDirty ? "* " : ""}${side === "left" ? "A" : "B"} — ${data[side].name}`;
+    }
+  }
+
+  // Inline Save button in result toolbar
+  const saveBtn = $("#save-dirty-btn");
+  if (saveBtn) {
+    saveBtn.hidden = !(dirtyL || dirtyR);
+  }
+
+  renderSessionTabs();
+}
+
+function canOverwriteSide(side) {
+  if (desktop.available && desktop.paths && desktop.paths[side]) return true;
+  const data = state.comparison;
+  if (data && data.id && data[side] && data[side].path) return true;
+  return false;
+}
+
+function defaultSaveNameForSide(side) {
+  const data = state.comparison;
+  const sourceName = (data && data[side] && data[side].name) || `${side}.txt`;
+  const dot = sourceName.lastIndexOf(".");
+  const stem = dot > 0 ? sourceName.slice(0, dot) : sourceName;
+  const ext = dot > 0 ? sourceName.slice(dot).toLowerCase() : ".txt";
+  const writableExts = [".docx", ".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml"];
+  return `${stem}-merged${writableExts.includes(ext) ? ext : ".txt"}`;
+}
+
+async function saveDirtySide(side, mode = "saveAs") {
+  const data = state.comparison;
+  if (!data) return false;
+  const content = buildCopyText(side);
+
+  if (mode === "overwrite") {
+    if (desktop.available && desktop.paths && desktop.paths[side] && window.pywebview && window.pywebview.api && typeof window.pywebview.api.save_merged_file === "function") {
+      const res = await window.pywebview.api.save_merged_file(desktop.paths[side], content);
+      if (res && res.success) {
+        markSideDirty(side, false);
+        showToast(i18n.t("unsaved.saved", { name: res.name || data[side].name }));
+        return true;
+      }
+      showToast(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }), true);
+      return false;
+    }
+    if (data.id) {
+      try {
+        const res = await fetch(`/api/compare/${encodeURIComponent(data.id)}/save/${side}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content }),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(i18n.t("unsaved.saveFailed", { error: payload.detail || res.statusText }), true);
+          return false;
+        }
+        markSideDirty(side, false);
+        showToast(i18n.t("unsaved.saved", { name: payload.name || data[side].name }));
+        return true;
+      } catch (err) {
+        showToast(i18n.t("unsaved.saveFailed", { error: String(err) }), true);
+        return false;
+      }
+    }
+  }
+
+  // Save As
+  if (desktop.available && window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_save_path === "function") {
+    const chosen = await window.pywebview.api.pick_save_path(defaultSaveNameForSide(side), i18n.lang);
+    if (!chosen) return false;
+    const res = await window.pywebview.api.save_merged_file(chosen, content);
+    if (res && res.success) {
+      markSideDirty(side, false);
+      showToast(i18n.t("unsaved.saved", { name: res.name || basename(chosen) }));
+      return true;
+    }
+    showToast(i18n.t("unsaved.saveFailed", { error: (res && res.error) || "Error" }), true);
+    return false;
+  }
+
+  downloadSideDocument(side);
+  return true;
+}
+
+function executePendingUnsavedAction(action) {
+  if (!action) return;
+  if (action.type === "close-tab") {
+    closeSessionTab(action.tabId, true);
+  } else if (action.type === "new-comparison") {
+    reset(true);
+  } else if (action.type === "close-app") {
+    clearAllDirty(false);
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.force_close === "function") {
+      window.pywebview.api.force_close();
+    } else {
+      window.close();
+    }
+  }
+}
+
+function renderUnsavedDialogRows() {
+  const list = $("#unsaved-list");
+  if (!list) return;
+  list.replaceChildren();
+  const data = state.comparison;
+  const dirtySides = [];
+  if (state.dirty && state.dirty.left && data && data.left) dirtySides.push("left");
+  if (state.dirty && state.dirty.right && data && data.right) dirtySides.push("right");
+
+  for (const side of dirtySides) {
+    const badgeText = side === "left" ? "A" : "B";
+    const fileName = data[side].name;
+    const actions = [];
+
+    if (canOverwriteSide(side)) {
+      actions.push(
+        el("button", {
+          class: "suggested",
+          type: "button",
+          text: i18n.t("unsaved.modifyFile"),
+          onclick: async () => {
+            const ok = await saveDirtySide(side, "overwrite");
+            if (ok) afterUnsavedRowSaved();
+          },
+        })
+      );
+    }
+
+    actions.push(
+      el("button", {
+        class: canOverwriteSide(side) ? "flat" : "suggested",
+        type: "button",
+        text: i18n.t("unsaved.saveAs"),
+        onclick: async () => {
+          const ok = await saveDirtySide(side, "saveAs");
+          if (ok) afterUnsavedRowSaved();
+        },
+      })
+    );
+
+    list.append(
+      el("div", { class: "unsaved-row" }, [
+        el("div", { class: "unsaved-row-info" }, [
+          el("span", { class: "side-badge", text: badgeText }),
+          el("span", { class: "unsaved-row-name", text: `* ${fileName}`, title: fileName }),
+        ]),
+        el("div", { class: "unsaved-row-actions" }, actions),
+      ])
+    );
+  }
+}
+
+function afterUnsavedRowSaved() {
+  const dlg = $("#unsaved-dialog");
+  if (state.dirty && (state.dirty.left || state.dirty.right)) {
+    renderUnsavedDialogRows();
+    return;
+  }
+  // If closing the whole app and another tab is still dirty, switch to it!
+  if (_pendingUnsavedAction && _pendingUnsavedAction.type === "close-app") {
+    const otherDirty = state.tabs.find((t) => isTabDirty(t));
+    if (otherDirty) {
+      switchSessionTab(otherDirty.id);
+      renderUnsavedDialogRows();
+      return;
+    }
+  }
+  const pending = _pendingUnsavedAction;
+  _pendingUnsavedAction = null;
+  if (dlg && dlg.open) dlg.close();
+  executePendingUnsavedAction(pending);
+}
+
+function openUnsavedDialog(pendingAction = null) {
+  const dlg = $("#unsaved-dialog");
+  if (!dlg) return;
+  _pendingUnsavedAction = pendingAction;
+  const discardBtn = $("#unsaved-discard-btn");
+  if (discardBtn) {
+    discardBtn.hidden = !pendingAction;
+  }
+  renderUnsavedDialogRows();
+  if (!dlg.open) dlg.showModal();
+}
+
+window.diffanydocPromptClose = function diffanydocPromptClose() {
+  if (!hasAnyUnsavedChanges()) {
+    if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.force_close === "function") {
+      window.pywebview.api.force_close();
+    }
+    return;
+  }
+  const currentDirty = state.dirty && (state.dirty.left || state.dirty.right);
+  if (!currentDirty) {
+    const dirtyTab = state.tabs.find((t) => isTabDirty(t));
+    if (dirtyTab) switchSessionTab(dirtyTab.id);
+  }
+  openUnsavedDialog({ type: "close-app" });
+};
 
 /* ---------- session tabs ---------- */
 function activeTab() {
@@ -1465,6 +1756,7 @@ function syncActiveTab() {
   tab.mode = state.mode;
   tab.zoom = state.zoom;
   tab.annotations = state.annotations ? [...state.annotations] : [];
+  tab.dirty = state.dirty ? { left: state.dirty.left, right: state.dirty.right } : { left: false, right: false };
   renderSessionTabs();
 }
 
@@ -1501,7 +1793,8 @@ function renderSessionTabs() {
   const addBtn = $("#add-tab");
   container.replaceChildren();
   for (const tab of state.tabs) {
-    const labelText = tabTitle(tab);
+    const dirtyTab = isTabDirty(tab);
+    const labelText = (dirtyTab ? "* " : "") + tabTitle(tab);
     const children = [
       el("span", { class: "session-tab-label", text: labelText }),
     ];
@@ -1530,7 +1823,7 @@ function renderSessionTabs() {
     const btn = el(
       "button",
       {
-        class: `session-tab${tab.id === state.activeTabId ? " active" : ""}`,
+        class: `session-tab${tab.id === state.activeTabId ? " active" : ""}${dirtyTab ? " is-dirty" : ""}`,
         "data-tab-id": tab.id,
         role: "tab",
         type: "button",
@@ -1579,6 +1872,7 @@ function switchSessionTab(tabId) {
   state.mode = target.mode || "pages";
   state.zoom = target.zoom || "width";
   state.annotations = Array.isArray(target.annotations) ? [...target.annotations] : [];
+  state.dirty = target.dirty ? { left: Boolean(target.dirty.left), right: Boolean(target.dirty.right) } : { left: false, right: false };
   restoreDropChipsFromState();
   renderSessionTabs();
   if (state.comparison) {
@@ -1600,16 +1894,28 @@ function createNewSessionTab() {
     mode: "pages",
     zoom: "width",
     annotations: [],
+    dirty: { left: false, right: false },
   });
   switchSessionTab(newId);
 }
 
-function closeSessionTab(tabId) {
+function closeSessionTab(tabId, force = false) {
+  const targetTab = state.tabs.find((t) => t.id === tabId);
+  if (!force && targetTab) {
+    const dirty = tabId === state.activeTabId
+      ? Boolean(state.dirty && (state.dirty.left || state.dirty.right))
+      : isTabDirty(targetTab);
+    if (dirty) {
+      if (tabId !== state.activeTabId) switchSessionTab(tabId);
+      openUnsavedDialog({ type: "close-tab", tabId });
+      return;
+    }
+  }
   if (state.tabs.length <= 1) {
     // Last tab: back to a clean home screen.
     state.mode = "pages";
     state.zoom = "width";
-    reset();
+    reset(true);
     return;
   }
   const idx = state.tabs.findIndex((t) => t.id === tabId);
@@ -1625,11 +1931,13 @@ function closeSessionTab(tabId) {
     state.mode = nextTab.mode || "pages";
     state.zoom = nextTab.zoom || "width";
     state.annotations = Array.isArray(nextTab.annotations) ? [...nextTab.annotations] : [];
+    state.dirty = nextTab.dirty ? { left: Boolean(nextTab.dirty.left), right: Boolean(nextTab.dirty.right) } : { left: false, right: false };
     restoreDropChipsFromState();
     if (state.comparison) renderResult();
     else showUploadView();
   }
   renderSessionTabs();
+  syncDesktopUnsavedState();
 }
 
 /* ---------- toast ---------- */
@@ -1679,6 +1987,7 @@ function renderResult() {
   $("#name-right").textContent = data.right.name;
   $("#meta-left").textContent = `${data.left.kind} · ${i18n.t("meta.pages", { n: data.left.pages })}`;
   $("#meta-right").textContent = `${data.right.kind} · ${i18n.t("meta.pages", { n: data.right.pages })}`;
+  updateDirtyIndicators();
 
   state.visual = data.visual && data.visual.available ? data.visual : null;
   state.ocr = data.ocr && data.ocr.available ? data.ocr : null;
@@ -1712,9 +2021,20 @@ function renderResult() {
   $("#opt-visual").checked = !document.body.classList.contains("visual-off");
   $("#reload").hidden = !canReload();
 
-  $("#export").href = `/api/compare/${data.id}/report?lang=${i18n.lang}`;
-  if ($("#export-pdf")) {
-    $("#export-pdf").href = `/api/compare/${data.id}/report.pdf?lang=${i18n.lang}`;
+  const htmlReportUrl = `/api/compare/${data.id}/report?lang=${i18n.lang}`;
+  const pdfReportUrl = `/api/compare/${data.id}/report.pdf?lang=${i18n.lang}`;
+  const docxReportUrl = `/api/compare/${data.id}/export-redline`;
+  $("#export").href = htmlReportUrl;
+  if ($("#export-pdf")) $("#export-pdf").href = pdfReportUrl;
+  if ($("#export-bar-html")) $("#export-bar-html").href = htmlReportUrl;
+  if ($("#export-bar-pdf")) $("#export-bar-pdf").href = pdfReportUrl;
+  if ($("#export-bar-docx")) $("#export-bar-docx").href = docxReportUrl;
+  if ($("#swap-result-btn")) {
+    const canSwap = Boolean(
+      (desktop.available && desktop.paths.left && desktop.paths.right) ||
+        (state.files.left && state.files.right)
+    );
+    $("#swap-result-btn").disabled = !canSwap;
   }
 
   syncActiveTab();
@@ -1917,8 +2237,16 @@ function renderText() {
 
   container.append(
     el("div", { class: "pane-heads" }, [
-      el("div", { text: `A — ${data.left.name}` }),
-      el("div", { text: `B — ${data.right.name}` }),
+      el("div", {
+        "data-side": "left",
+        class: state.dirty && state.dirty.left ? "is-dirty" : "",
+        text: `${state.dirty && state.dirty.left ? "* " : ""}A — ${data.left.name}`,
+      }),
+      el("div", {
+        "data-side": "right",
+        class: state.dirty && state.dirty.right ? "is-dirty" : "",
+        text: `${state.dirty && state.dirty.right ? "* " : ""}B — ${data.right.name}`,
+      }),
     ])
   );
 
@@ -2711,16 +3039,17 @@ function buildPageCard(side, index, visualPage, pairIdx = 0) {
   const name = side === "left" ? data.left.name : data.right.name;
   const renderable = side === "left" ? data.renderable.left : data.renderable.right;
 
+  const isSideDirty = Boolean(state.dirty && state.dirty[side]);
   const card = el(
     "div",
     {
-      class: "page-card",
+      class: `page-card${isSideDirty ? " is-dirty" : ""}`,
       "data-side": side,
       ...(index !== null ? { "data-page": String(index) } : {}),
     },
     [
       el("div", { class: "page-label" }, [
-        el("span", { text: `${side === "left" ? "A" : "B"} — ${name}` }),
+        el("span", { text: `${isSideDirty ? "* " : ""}${side === "left" ? "A" : "B"} — ${name}` }),
         el("span", { text: index === null ? i18n.t("page.none") : i18n.t("page.label", { n: index + 1 }) }),
       ]),
     ]
@@ -4202,6 +4531,7 @@ function setMode(mode) {
   if (stickyHeader) stickyHeader.hidden = isFolderMode;
   $("#only-diff-wrap").hidden = mode !== "text";
   if ($("#text-only-mode-wrap")) $("#text-only-mode-wrap").hidden = isFolderMode;
+  if ($("#view-options-wrap")) $("#view-options-wrap").hidden = isFolderMode || isAiMode;
   $("#zoom-wrap").hidden = !isPageMode;
   if ($("#boxes-wrap")) $("#boxes-wrap").hidden = !isPageMode;
   $("#box-color-wrap").hidden = !isPageMode;
@@ -4416,7 +4746,6 @@ function setupBoxColor() {
   applyBoxColor(saved);
   for (const item of $$("#box-color-menu [data-color]")) {
     item.addEventListener("click", () => {
-      closeMenus();
       applyBoxColor(item.dataset.color);
       safeStorageSet(BOX_COLOR_KEY, item.dataset.color);
     });
@@ -4425,7 +4754,6 @@ function setupBoxColor() {
   applyBoxSize(savedSize);
   for (const item of $$("#box-color-menu [data-box-size]")) {
     item.addEventListener("click", () => {
-      closeMenus();
       applyBoxSize(item.dataset.boxSize);
       safeStorageSet(BOX_SIZE_KEY, item.dataset.boxSize);
     });
@@ -4833,7 +5161,12 @@ function showUploadView() {
   window.scrollTo({ top: 0 });
 }
 
-function reset() {
+function reset(force = false) {
+  if (!force && state.dirty && (state.dirty.left || state.dirty.right)) {
+    openUnsavedDialog({ type: "new-comparison" });
+    return;
+  }
+  state.dirty = { left: false, right: false };
   state.files = { left: null, right: null };
   desktop.paths = { left: null, right: null };
   state.preloadedHashes = { left: "", right: "" };
@@ -4860,6 +5193,7 @@ function reset() {
   showUploadView();
   updateCompareButton();
   syncActiveTab();
+  syncDesktopUnsavedState();
 }
 
 /* ---------- deep link: /?id=<comparison>&view=pages ---------- */
@@ -4926,16 +5260,31 @@ window.diffanydocReceive = function (payload) {
 window.addEventListener("pywebviewready", initDesktop);
 
 /* In the desktop shell, reports open in the real browser, not the webview. */
-$("#export").addEventListener("click", (event) => {
-  closeMenus();
-  openExternal(event, $("#export").getAttribute("href"));
-});
-if ($("#export-pdf")) {
-  $("#export-pdf").addEventListener("click", (event) => {
-    closeMenus();
-    openExternal(event, $("#export-pdf").getAttribute("href"));
-  });
+for (const id of ["#export", "#export-pdf", "#export-bar-html", "#export-bar-pdf"]) {
+  const link = $(id);
+  if (link) {
+    link.addEventListener("click", (event) => {
+      closeMenus();
+      openExternal(event, link.getAttribute("href"));
+    });
+  }
 }
+if ($("#export-bar-docx")) {
+  $("#export-bar-docx").addEventListener("click", () => closeMenus());
+}
+
+function swapSides({ rerun = false } = {}) {
+  [state.files.left, state.files.right] = [state.files.right, state.files.left];
+  [desktop.paths.left, desktop.paths.right] = [desktop.paths.right, desktop.paths.left];
+  restoreDropChipsFromState();
+  updateCompareButton();
+  if (rerun && canReload()) {
+    runComparison();
+  }
+}
+
+$("#swap-upload-btn")?.addEventListener("click", () => swapSides({ rerun: false }));
+$("#swap-result-btn")?.addEventListener("click", () => swapSides({ rerun: true }));
 
 /* ---------- wiring ---------- */
 setupDropZones();
@@ -5122,8 +5471,35 @@ if (compareBtn) {
   });
 }
 const restartBtn = $("#restart");
-if (restartBtn) restartBtn.addEventListener("click", reset);
-if ($("#new-compare-btn")) $("#new-compare-btn").addEventListener("click", reset);
+if (restartBtn) restartBtn.addEventListener("click", () => reset(false));
+if ($("#new-compare-btn")) $("#new-compare-btn").addEventListener("click", () => reset(false));
+if ($("#save-dirty-btn")) {
+  $("#save-dirty-btn").addEventListener("click", () => openUnsavedDialog(null));
+}
+if ($("#unsaved-discard-btn")) {
+  $("#unsaved-discard-btn").addEventListener("click", () => {
+    const pending = _pendingUnsavedAction;
+    _pendingUnsavedAction = null;
+    const dlg = $("#unsaved-dialog");
+    if (dlg && dlg.open) dlg.close();
+    if (pending && (pending.type === "close-tab" || pending.type === "new-comparison")) {
+      markSideDirty("left", false);
+      markSideDirty("right", false);
+    }
+    executePendingUnsavedAction(pending);
+  });
+}
+if ($("#unsaved-dialog")) {
+  $("#unsaved-dialog").addEventListener("close", () => {
+    _pendingUnsavedAction = null;
+  });
+}
+window.addEventListener("beforeunload", (event) => {
+  if (!desktop.available && hasAnyUnsavedChanges()) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 if ($("#add-tab")) $("#add-tab").addEventListener("click", createNewSessionTab);
 if ($("#new-tab-btn")) $("#new-tab-btn").addEventListener("click", createNewSessionTab);
 if ($("#new-tab-menu")) $("#new-tab-menu").addEventListener("click", createNewSessionTab);

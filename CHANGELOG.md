@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.8.2] - 2026-12-17
+
+### Added
+- **Unsaved merge tracking & save confirmation (`index.html`, `app.js`, `app.css`, `desktop/app.py`, `server.py`, `core/report/save.py`)**:
+  - Copying lines (`←` / `→`) or merging sides (`A → B`, `B → A`) marks the modified document with a bold amber `*` indicator across the result bar, pane/page headers, and session tab, and reveals an inline **Save** button.
+  - Closing a modified tab, starting a new comparison, or closing the desktop window opens an Adwaita **Unsaved changes** modal with **Modify file** (in-place save, writing valid OOXML `.docx` or UTF-8 text), **Save As…** (native OS save dialog in desktop mode), **Discard & Close**, and **Cancel** (`EN`/`TR` localized).
+- **Optional local Office PDF preview + geometry projection (`core/office_preview.py`, `core/layout.py`, `core/render.py`, `core/diff/engine.py`)**:
+  - When LibreOffice or Microsoft Word is already installed on the user's machine (never bundled), `.docx`/`.doc`/`.odt`/`.rtf` files render via a SHA-256 cached PDF preview with exact inverted-index word-box projection so diff rectangles align pixel-for-pixel with native Word tables and paragraphs.
+- **Topbar `View ▾` popover menu & UX quick wins**:
+  - Consolidated topbar display switches (*Differences only*, *Ignore layout shifts*, *Visual changes*, *Mark on page*, *Off / Show boxes / Show lines*, and box color/size) into a single Adwaita `View ▾` popover.
+  - Added one-click `A ↔ B` file swap, visible `Export ▾` menu (PDF, HTML, Word Track Changes `.docx`), standard Help (`?`) and Globe icons, and a circular, vertically aligned `+` new-tab button.
+
+### Fixed
+- **Built-in Office/Text A4 sheet pagination & rendering (`core/layout.py`, `core/render.py`)**: Replaced fixed `6 pt` character estimates and 50-character table cell truncation with shared Pillow font-metric wrapping (`wrap_text_pt`) and dynamic multi-line table row heights with fast-path measurement for large CSV/XLSX files.
+- **Desktop window close deadlock (`desktop/app.py`)**: Dispatched `window.events.closing` JS prompts and `force_close()` asynchronously off the WebView2 UI thread so the Unsaved Changes dialog never freezes the window.
+
 ## [0.8.1] - 2026-12-16
 
 ### Added
