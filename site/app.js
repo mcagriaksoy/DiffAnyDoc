@@ -77,7 +77,7 @@
       new_ai_p1:
         "Reviewing technical datasheets, supplier invoices, or long contracts? Local AI models inspect every changed line on your CPU and summarize what actually matters.",
       new_ai_p2:
-        "It separates harmless layout shifts from real wording or numeric edits, and explains individual rows inline without sending a single byte online.",
+        "Hover any changed row—even hex dumps, register tables, code, or legal clauses—to jump straight to its page box with ↗ Show on page or click ✨ Explain with AI for an instant offline explanation tailored to your field (Code, Datasheet, Legal, Marketing).",
       fmt_title: "Supported formats",
       fmt_lead: "Native parsers with zero external office suite dependencies.",
       th_format: "Format",
@@ -292,7 +292,7 @@
       new_ai_p1:
         "Teknik veri sayfalarını (datasheet), tedarikçi faturalarını veya uzun sözleşmeleri mi inceliyorsunuz? Yerel AI modelleri değişen her satırı CPU'nuzda inceleyip önemli farkları özetler.",
       new_ai_p2:
-        "Masum düzen kaymalarını gerçek metin veya tutar değişikliklerinden ayırır, tek bir bayt bile internete göndermeden satırları açıklar.",
+        "Değişen herhangi bir satırda — hex dökümleri, register tabloları, kod veya sözleşme maddeleri dahil — ↗ Sayfada göster ile doğrudan belgedeki yerine zıplayın veya ✨ AI ile açıkla ile alanınıza (Kodlama, Datasheet, Hukuk, Pazarlama) özel anında çevrimdışı açıklama alın.",
       fmt_title: "Desteklenen formatlar",
       fmt_lead: "Harici ofis paketi gerektirmeyen yerleşik ayrıştırıcılar.",
       th_format: "Format",

@@ -1025,6 +1025,23 @@ body.nb .dl-icon {
   font-size: 14px;
 }
 
+.inline-ai-preview {
+  margin: 14px 0 16px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow: hidden;
+}
+
+.inline-ai-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+
 .ai-models {
   display: flex;
   flex-direction: column;
