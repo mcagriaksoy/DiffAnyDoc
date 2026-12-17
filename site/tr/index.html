@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="../style.css?v=20261216nb3">
+  <link rel="stylesheet" href="../style.css?v=20261217b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -116,32 +116,6 @@
   <main>
     <section class="hero">
       <div class="container">
-        <svg class="hero-deco hero-deco-left" viewBox="0 0 200 760" preserveAspectRatio="xMaxYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Top-left inverted triangle -->
-          <polygon points="104,28 176,28 140,104" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-          <!-- Mid-left curved arrow sweeping down-right -->
-          <path d="M22 214 C 98 214, 122 276, 152 356" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M132 346 L154 359 L157 333" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-left upward S-arrow -->
-          <path d="M74 714 C 36 692, 34 612, 42 544 C 46 510, 44 480, 40 446" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M28 468 L40 443 L56 465" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-left large upright triangle -->
-          <polygon points="136,462 76,608 186,602" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-        </svg>
-
-        <svg class="hero-deco hero-deco-right" viewBox="0 0 200 760" preserveAspectRatio="xMinYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Top-right curved arrow sweeping left -->
-          <path d="M164 26 C 110 24, 68 38, 22 66" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M40 46 L20 67 L48 70" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Mid-right large tilted triangle -->
-          <polygon points="74,124 44,254 176,222" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-          <!-- Lower-right tall S-arrow sweeping down -->
-          <path d="M148 318 C 84 322, 74 374, 96 446 C 114 504, 126 558, 124 618" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M104 598 L124 621 L148 598" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-right small upright triangle -->
-          <polygon points="118,654 88,726 146,722" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-        </svg>
-
         <div class="hero-top">
           <div class="hero-head">
             <h1 data-i18n="hero_title">Farklı format, sıra veya ifadede olsa bile her şeyi karşılaştırın.</h1>
@@ -447,6 +421,10 @@
 
         <div class="faq-list">
           <details class="faq-item">
+            <summary data-i18n="faq0_q">İnternette onlarca diff aracı varken neden DiffAnyDoc kullanmalıyım?</summary>
+            <p data-i18n="faq0_a">Çevrimiçi araçların çoğu belgelerinizi uzak sunuculara yükler, taranmış PDF'lerde zorlanır ve yeri değişen paragrafları komple silindi/eklendi gösterir. DiffAnyDoc sıfır yüklemeyle %100 çevrimdışı çalışır; farklı formatları doğrudan karşılaştırır (ör. Word ile taranmış PDF), taşınan maddeleri numaralı kayma oklarıyla (#1, #2) bağlar, tarama kaymalarını X-Ray ile hizalar ve değişiklikleri yerel CPU üzerinde özetler.</p>
+          </details>
+          <details class="faq-item">
             <summary data-i18n="faq1_q">Belgelerim bilgisayarımdan dışarı çıkıyor mu?</summary>
             <p data-i18n="faq1_a">Hayır. Tüm ayrıştırma, RapidOCR tanıma, X-Ray piksel farkı ve yerel GGUF AI özetleri sıfır telemetri ile %100 çevrimdışı olarak kendi bilgisayarınızda çalışır.</p>
           </details>
@@ -521,6 +499,10 @@
               <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Hata bildirimi:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
               <li><span class="check-mark">→</span><span data-i18n="direct_ent">Kurum içi / internetsiz (air-gapped) ekip lisans talepleri doğrudan yanıtlanır.</span></li>
             </ul>
+            <div class="maker-note">
+              <strong data-i18n="maker_title">Mehmet Alksoy tarafından bağımsız olarak geliştirildi</strong>
+              <p style="margin: 4px 0 0;" data-i18n="maker_bio">NDA datasheet'leri, sözleşmeleri ve tabloları buluta yüklemeden güvenle karşılaştırmak için oluşturuldu.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -536,6 +518,15 @@
             <span>DiffAny<span class="brand-accent">Doc</span></span>
           </a>
           <p class="footer-desc" data-i18n="foot_desc">PDF, Word, Excel, tarama ve kod dosyaları için yerel öncelikli masaüstü ve CLI belge analizi, dahili OCR, X-Ray bindirmesi ve çevrimdışı AI özetleriyle.</p>
+          <a class="sister-badge" href="https://safepdf.de/" target="_blank" rel="noopener">
+            <span class="sister-badge-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="sister-badge-text">
+              <span class="sister-badge-title">SafePDF ↗</span>
+              <span class="sister-badge-sub" data-i18n="sister_safepdf">Çevrimdışı PDF dönüştürme, birleştirme &amp; sıkıştırma</span>
+            </span>
+          </a>
         </div>
 
         <div class="footer-col">
@@ -557,6 +548,7 @@
             <li><a href="../offline-ocr-diff.html">Offline OCR Diff</a></li>
             <li><a href="../moved-paragraphs-diff.html">Moved Paragraphs</a></li>
             <li><a href="../audit-proof-document-diff.html">Private AI &amp; Audit</a></li>
+            <li><a href="../never-upload-confidential-pdfs.html">Why Offline Matters</a></li>
           </ul>
         </div>
 
@@ -567,13 +559,14 @@
             <li><a href="../terms.html" data-i18n="foot_terms">Kullanım Koşulları</a></li>
             <li><a href="../eula.html" data-i18n="foot_eula">EULA</a></li>
             <li><a href="#contact" data-i18n="nav_contact">İletişim</a></li>
+            <li><a href="#" data-cookie-settings data-i18n="foot_cookies">Çerez Tercihleri</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
-        <span class="mono" data-app-version>v0.8.0</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <a class="mono" href="../changelog.html" data-app-version>v0.8.1</a>
       </div>
     </div>
   </footer>
@@ -585,6 +578,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="../app.js?v=20261215b" defer></script>
+  <script src="../app.js?v=20261217b" defer></script>
 </body>
 </html>

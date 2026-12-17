@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.6.0.schema.json
+
+PackageIdentifier: mcagriaksoy.DiffAnyDoc
+PackageVersion: 0.8.1
+InstallerType: inno
+Scope: user
+UpgradeBehavior: install
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v0.8.1/DiffAnyDoc-0.8.1-windows-x86_64-installer.exe
+    InstallerSha256: 915DCB1A99C033A7E3EC5F1485DC1D8CFA9FA69F9E40E4956FA4B7D8E093E5AE
+ManifestType: installer
+ManifestVersion: 1.6.0

@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=20261216nb3">
+  <link rel="stylesheet" href="style.css?v=20261217b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -116,32 +116,6 @@
   <main>
     <section class="hero">
       <div class="container">
-        <svg class="hero-deco hero-deco-left" viewBox="0 0 200 760" preserveAspectRatio="xMaxYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Top-left inverted triangle -->
-          <polygon points="104,28 176,28 140,104" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-          <!-- Mid-left curved arrow sweeping down-right -->
-          <path d="M22 214 C 98 214, 122 276, 152 356" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M132 346 L154 359 L157 333" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-left upward S-arrow -->
-          <path d="M74 714 C 36 692, 34 612, 42 544 C 46 510, 44 480, 40 446" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M28 468 L40 443 L56 465" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-left large upright triangle -->
-          <polygon points="136,462 76,608 186,602" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-        </svg>
-
-        <svg class="hero-deco hero-deco-right" viewBox="0 0 200 760" preserveAspectRatio="xMinYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- Top-right curved arrow sweeping left -->
-          <path d="M164 26 C 110 24, 68 38, 22 66" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M40 46 L20 67 L48 70" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Mid-right large tilted triangle -->
-          <polygon points="74,124 44,254 176,222" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-          <!-- Lower-right tall S-arrow sweeping down -->
-          <path d="M148 318 C 84 322, 74 374, 96 446 C 114 504, 126 558, 124 618" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
-          <path d="M104 598 L124 621 L148 598" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
-          <!-- Bottom-right small upright triangle -->
-          <polygon points="118,654 88,726 146,722" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" opacity="0.24"/>
-        </svg>
-
         <div class="hero-top">
           <div class="hero-head">
             <h1 data-i18n="hero_title">Compare anything, even in different formats, orders, or wording.</h1>
@@ -467,6 +441,10 @@
 
         <div class="faq-list">
           <details class="faq-item">
+            <summary data-i18n="faq0_q">Why should I use DiffAnyDoc when there are dozens of online diff tools?</summary>
+            <p data-i18n="faq0_a">Most online diff tools upload your files to remote servers, struggle with scanned PDFs, and mark moved paragraphs as giant deletions. DiffAnyDoc runs 100% offline with zero uploads, compares mixed formats directly (such as Word vs. scanned PDF), connects moved clauses with numbered shift arrows (#1, #2), aligns shifted scans in X-Ray Vision, and summarizes changes locally on your CPU.</p>
+          </details>
+          <details class="faq-item">
             <summary data-i18n="faq1_q">Do my documents ever leave my computer?</summary>
             <p data-i18n="faq1_a">No. All parsing, RapidOCR recognition, X-Ray pixel diffing, and local GGUF AI summaries run 100% offline on your own machine with zero telemetry.</p>
           </details>
@@ -545,6 +523,10 @@
               <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Bug reports:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
               <li><span class="check-mark">→</span><span data-i18n="direct_ent">On-premise / air-gapped team licensing inquiries are answered directly.</span></li>
             </ul>
+            <div class="maker-note">
+              <strong data-i18n="maker_title">Built independently by Mehmet Alksoy</strong>
+              <p style="margin: 4px 0 0;" data-i18n="maker_bio">Created to compare NDA datasheets, contracts, and spreadsheets reliably without ever uploading sensitive files to the cloud.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -559,9 +541,16 @@
             <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
             <span>DiffAny<span class="brand-accent">Doc</span></span>
           </a>
-          <p class="footer-desc" data-i18n="foot_desc">
-            Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.
-          </p>
+          <p class="footer-desc" data-i18n="foot_desc">Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.</p>
+          <a class="sister-badge" href="https://safepdf.de/" target="_blank" rel="noopener">
+            <span class="sister-badge-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="sister-badge-text">
+              <span class="sister-badge-title">SafePDF ↗</span>
+              <span class="sister-badge-sub" data-i18n="sister_safepdf">Offline PDF converter, merger &amp; compressor</span>
+            </span>
+          </a>
         </div>
 
         <div class="footer-col">
@@ -583,6 +572,7 @@
             <li><a href="offline-ocr-diff.html">Offline OCR Diff</a></li>
             <li><a href="moved-paragraphs-diff.html">Moved Paragraphs</a></li>
             <li><a href="audit-proof-document-diff.html">Private AI &amp; Audit</a></li>
+            <li><a href="never-upload-confidential-pdfs.html">Why Offline Matters</a></li>
           </ul>
         </div>
 
@@ -593,13 +583,14 @@
             <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
             <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
             <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="#" data-cookie-settings data-i18n="foot_cookies">Cookie Settings</a></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · diffanydoc.com</span>
-        <span class="mono" data-app-version>v0.8.0</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <a class="mono" href="changelog.html" data-app-version>v0.8.1</a>
       </div>
     </div>
   </footer>
@@ -611,6 +602,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="app.js?v=20261215b" defer></script>
+  <script src="app.js?v=20261217b" defer></script>
 </body>
 </html>

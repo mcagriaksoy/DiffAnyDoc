@@ -119,6 +119,52 @@ jobs:
             "$hash  $($_.Name)"
           } | Set-Content -Path dist\SHA256SUMS.txt -Encoding ascii
           Get-Content dist\SHA256SUMS.txt
+      - name: VirusTotal scan (Windows installer, optional)
+        continue-on-error: true
+        shell: pwsh
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+          RELEASE_VER: ${{ steps.version.outputs.version }}
+        run: |
+          if (-not $env:VIRUSTOTAL_API_KEY) {
+            Write-Host "No VIRUSTOTAL_API_KEY secret configured; skipping VirusTotal upload."
+            exit 0
+          }
+          $installer = Get-ChildItem dist\DiffAnyDoc-*-windows-*-installer.exe | Select-Object -First 1
+          if (-not $installer) { exit 0 }
+          $sha = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $headers = @{ "x-apikey" = $env:VIRUSTOTAL_API_KEY }
+          $vtUrl = "https://www.virustotal.com/gui/file/$sha"
+          $stats = $null
+          try {
+            $existing = Invoke-RestMethod -Uri "https://www.virustotal.com/api/v3/files/$sha" -Headers $headers -Method Get
+            $stats = $existing.data.attributes.last_analysis_stats
+            Write-Host "VirusTotal report already exists: $vtUrl"
+          } catch {
+            Write-Host "Uploading $($installer.Name) to VirusTotal (large-file upload)..."
+            $up = Invoke-RestMethod -Uri "https://www.virustotal.com/api/v3/files/upload_url" -Headers $headers -Method Get
+            $respRaw = & curl.exe -fsSL -X POST -H "x-apikey: $env:VIRUSTOTAL_API_KEY" -F "file=@$($installer.FullName)" $up.data
+            $resp = $respRaw | ConvertFrom-Json
+            $analysisId = $resp.data.id
+            Write-Host "VirusTotal analysis queued ($analysisId): $vtUrl"
+            for ($i = 0; $i -lt 6; $i++) {
+              Start-Sleep -Seconds 10
+              $check = Invoke-RestMethod -Uri "https://www.virustotal.com/api/v3/analyses/$analysisId" -Headers $headers -Method Get
+              if ($check.data.attributes.status -eq "completed") {
+                $stats = $check.data.attributes.stats
+                break
+              }
+            }
+          }
+          $summary = [ordered]@{
+            version = $env:RELEASE_VER
+            filename = $installer.Name
+            sha256 = $sha
+            url = $vtUrl
+            stats = $stats
+          }
+          $summary | ConvertTo-Json -Depth 4 | Set-Content -Path dist\VIRUSTOTAL.json -Encoding utf8
+          Get-Content dist\VIRUSTOTAL.json
       - name: Attest build provenance
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
@@ -134,6 +180,7 @@ jobs:
             dist/DiffAnyDoc-*-windows-*.exe
             dist/DiffAnyDoc-*-windows-*.zip
             dist/SHA256SUMS.txt
+            dist/VIRUSTOTAL.json
           if-no-files-found: error
 
   linux-release:
