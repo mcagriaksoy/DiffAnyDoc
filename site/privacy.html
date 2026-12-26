@@ -27,7 +27,7 @@
   <meta property="og:url" content="https://diffanydoc.com/privacy.html">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=20261226b">
+  <link rel="stylesheet" href="style.css?v=20261226d">
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -81,7 +81,7 @@
       <span data-i18n="foot_privacy">Privacy Policy</span>
     </nav>
     <h1 data-i18n="priv_page_t">Privacy Policy</h1>
-    <p class="legal-updated">Last updated: December 17, 2026</p>
+    <p class="legal-updated">Last updated: December 26, 2026</p>
 
     <h2>1. DiffAnyDoc Desktop &amp; CLI Application</h2>
     <p>
@@ -106,14 +106,19 @@
       <button type="button" class="btn btn-secondary" data-cookie-settings data-i18n="consent_manage">Change Cookie Settings</button>
     </p>
 
-    <h2>3. Contact Form &amp; Email Inquiries</h2>
+    <h2>3. Purchases &amp; Licensing (Gumroad)</h2>
     <p>
-      If you submit the contact form on this site, your name, email address, topic, and message are processed via our Cloudflare Worker endpoint (<code>contact.diffanydoc.com</code>) and stored in Cloudflare D1 solely to respond to your inquiry, provide support, or discuss commercial licensing. A hashed IP key may be used transiently for abuse/rate-limit protection. We do not sell or share contact information with third parties.
+      Pro licenses (Annual and Lifetime) are sold through <strong>Gumroad</strong> as our Merchant of Record. Billing details, payment methods, VAT/tax handling, and order receipts are processed directly by Gumroad under the Gumroad Privacy Policy; DiffAnyDoc never receives or stores your payment card details. License keys (<code>DADC-...</code>) are signed with Ed25519 and verified 100% offline inside the app with zero phone-home requests.
     </p>
 
-    <h2>4. Contact &amp; Your Rights (GDPR / KVKK)</h2>
+    <h2>4. Contact Form &amp; Email Inquiries</h2>
     <p>
-      You may withdraw analytics consent at any time using the button above, or request access to / deletion of any contact form message via <button type="button" class="email-reveal" data-email-reveal data-u="contact" data-d="diffanydoc" data-t="com" data-i18n="reveal_email">Click to reveal email</button>.
+      If you submit the contact form on this site, your name, email address, topic, and message are processed via our Cloudflare Worker endpoint (<code>diffanydoc-contact.organicmehmet.workers.dev</code>) and stored in Cloudflare D1 solely to respond to your inquiry, provide support, or discuss commercial licensing. A daily-salted hashed IP key is used transiently for rate-limit protection (max 3 messages per 15 minutes). We do not sell or share contact information with third parties.
+    </p>
+
+    <h2>5. Contact &amp; Your Rights (GDPR / KVKK)</h2>
+    <p>
+      Data controller: Mehmet Aksoy. You may withdraw analytics consent at any time using the button above, or request access to / deletion of any contact form message via <button type="button" class="email-reveal" data-email-reveal data-u="contact" data-d="diffanydoc" data-t="com" data-i18n="reveal_email">Click to reveal email</button>.
     </p>
   </main>
 
@@ -173,12 +178,12 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Aksoy</span>
         <a class="mono" href="changelog.html" data-app-version>v1.0.0</a>
       </div>
     </div>
   </footer>
 
-  <script src="app.js?v=20261226b" defer></script>
+  <script src="app.js?v=20261226d" defer></script>
 </body>
 </html>

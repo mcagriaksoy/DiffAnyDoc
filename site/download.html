@@ -27,7 +27,7 @@
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=20261226b">
+  <link rel="stylesheet" href="style.css?v=20261226d">
   <script type="application/ld+json">
   {
   "@context": "https://schema.org",
@@ -60,7 +60,7 @@
         <div class="nav-links">
           <a href="index.html#features" data-i18n="nav_features">Features</a>
           <a href="index.html#formats" data-i18n="nav_formats">Formats</a>
-          <a href="index.html#how-it-works" data-i18n="nav_how">How it works</a>
+          <a href="index.html#pricing" data-i18n="nav_pricing">Pricing</a>
           <a href="guides.html" data-i18n="nav_guides">Guides</a>
           <a href="download.html" data-i18n="nav_download">Download</a>
           <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
@@ -94,7 +94,7 @@
             </span>
             <h2>Windows</h2>
           </div>
-          <span class="status-live" data-i18n="dl_available">Available · v0.8.0</span>
+          <span class="status-live" data-i18n="dl_available">Available · v1.0.0</span>
         </div>
         <p data-i18n="dl_win_desc">
           Standalone installer (.exe) and portable archive (.zip) with embedded RapidOCR and Edge WebView2 shell.
@@ -103,12 +103,14 @@
           <a class="btn btn-primary" data-dl-asset="win-installer" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v1.0.0/DiffAnyDoc-1.0.0-windows-x86_64-installer.exe" download data-i18n="dl_win_btn">Download Installer (.exe)</a>
           <a class="btn btn-secondary" data-dl-asset="win-portable" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v1.0.0/DiffAnyDoc-1.0.0-windows-x86_64-portable.zip" download data-i18n="dl_win_zip">Portable (.zip)</a>
         </div>
+        <pre class="code-block"><code>certutil -hashfile DiffAnyDoc-1.0.0-windows-x86_64-installer.exe SHA256</code></pre>
         <p class="feature-meta">
+          Windows 10/11 (x86_64, WebView2) ·
           <a data-dl-asset="win-sha" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v1.0.0/SHA256SUMS.txt" target="_blank" rel="noopener">SHA256SUMS.txt</a>
           ·
-          <a data-dl-asset="win-vt" href="https://www.virustotal.com/gui/file/915dcb1a99c033a7e3ec5f1485dc1d8cfa9fa69f9e40e4956fa4b7d8e093e5ae" target="_blank" rel="noopener" data-i18n="dl_vt_link">VirusTotal Report ↗</a>
+          <a data-dl-asset="win-vt" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/latest" target="_blank" rel="noopener" data-i18n="dl_vt_link">Release Checksums &amp; Scan ↗</a>
           ·
-          <span data-i18n="dl_winget">winget package: submitting</span>
+          <span data-i18n="dl_winget">winget: mcagriaksoy.DiffAnyDoc</span>
         </p>
       </article>
 
@@ -123,13 +125,14 @@
           <span class="status-live" data-i18n="dl_available">Available · v1.0.0</span>
         </div>
         <p data-i18n="dl_lin_desc">
-          AppImage and .tar.gz bundles for x86_64 desktops (GNOME, Cinnamon, KDE). Or install system GTK bindings for source runs:
+          AppImage and .tar.gz bundles for x86_64 desktops (GNOME, Cinnamon, KDE). Make the AppImage executable before running:
         </p>
-        <pre class="code-block"><code>sudo apt install python3-gi gir1.2-webkit2-4.1 libgtk-3-0</code></pre>
+        <pre class="code-block"><code>chmod +x DiffAnyDoc-1.0.0-linux-x86_64.AppImage &amp;&amp; ./DiffAnyDoc-1.0.0-linux-x86_64.AppImage</code></pre>
         <div class="dl-actions">
           <a class="btn btn-primary" data-dl-asset="lin-appimage" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v1.0.0/DiffAnyDoc-1.0.0-linux-x86_64.AppImage" download data-i18n="dl_lin_btn">Download AppImage</a>
           <a class="btn btn-secondary" data-dl-asset="lin-tar" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases/download/v1.0.0/DiffAnyDoc-1.0.0-linux-x86_64.tar.gz" download data-i18n="dl_lin_tar">Archive (.tar.gz)</a>
         </div>
+        <p class="feature-meta">Source GTK deps: <code>sudo apt install python3-gi gir1.2-webkit2-4.1 libgtk-3-0 libfuse2</code></p>
       </article>
 
       <article class="dl-card">
@@ -143,12 +146,13 @@
           <span class="status-soon" data-i18n="dl_soon">Planned</span>
         </div>
         <p data-i18n="dl_mac_desc">
-          Universal .dmg / .app bundle for Apple Silicon and Intel Macs is on the roadmap. Currently you can run the CLI and local web UI via Python 3.10–3.12:
+          Universal .dmg / .app bundle for Apple Silicon and Intel Macs is on the roadmap. Currently, install from source below and start the local web UI:
         </p>
-        <pre class="code-block"><code>diffanydoc serve --port 8765</code></pre>
+        <pre class="code-block"><code># After completing the Python &amp; CLI setup →
+diffanydoc serve --port 8765</code></pre>
       </article>
 
-      <article class="dl-card">
+      <article class="dl-card" id="cli">
         <div class="dl-card-head">
           <div class="dl-title-wrap">
             <span class="dl-icon" aria-hidden="true">
@@ -171,12 +175,13 @@ diffanydoc desktop</code></pre>
     </div>
 
     <section class="section" style="margin-top: 36px; padding-bottom: 0;">
-      <h2 class="section-title" data-i18n="dl_verify_t">Release Verification &amp; Commercial Builds</h2>
+      <h2 class="section-title" data-i18n="dl_verify_t">Release Verification, SmartScreen &amp; License Activation</h2>
       <p class="section-lead" data-i18n="dl_verify_p">
-        All official binaries are published on GitHub Releases with SHA-256 checksums. For team or commercial licensing inquiries, reach out via the contact form.
+        All official binaries are published on GitHub Releases with SHA-256 checksums and build provenance attestations. If Windows SmartScreen displays a prompt on a newly released build, verify the SHA-256 hash above before clicking <em>More info → Run anyway</em>. To activate a Pro license key (<code>DADC-...</code>), open <strong>Settings → License</strong> inside the app — verification is 100% offline.
       </p>
       <div class="dl-actions">
         <a class="btn btn-secondary" href="https://github.com/mcagriaksoy/DiffAnyDoc/releases" target="_blank" rel="noopener" data-i18n="dl_all_rel">All Releases &amp; Checksums</a>
+        <a class="btn btn-secondary" href="index.html#pricing" data-i18n="nav_pricing">Pricing</a>
         <a class="btn btn-secondary" href="index.html#contact" data-i18n="nav_contact">Contact</a>
       </div>
     </section>
@@ -238,12 +243,12 @@ diffanydoc desktop</code></pre>
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Aksoy</span>
         <a class="mono" href="changelog.html" data-app-version>v1.0.0</a>
       </div>
     </div>
   </footer>
 
-  <script src="app.js?v=20261226b" defer></script>
+  <script src="app.js?v=20261226d" defer></script>
 </body>
 </html>

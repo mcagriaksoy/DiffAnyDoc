@@ -257,20 +257,22 @@ jobs:
           echo "tag=v$v" >> "$GITHUB_OUTPUT"
       - name: Install build tools
         run: python -m pip install --upgrade build twine
-      - name: Build sdist and wheel
-        run: python -m build
+      - name: Build Free edition sdist and wheel (Pro modules stripped)
+        run: python tools/build_pypi_free.py
       - name: Check package metadata
-        run: twine check dist/*
+        run: twine check dist/pypi-free/*
       - name: Upload PyPI artifacts
         uses: actions/upload-artifact@v4
         with:
           name: DiffAnyDoc-pypi-dist
-          path: dist/*
+          path: dist/pypi-free/*
           if-no-files-found: error
       - name: Publish to PyPI
         if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_pypi)
         continue-on-error: true
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/pypi-free/
 
   macos-release:
     name: macOS Release (.dmg)

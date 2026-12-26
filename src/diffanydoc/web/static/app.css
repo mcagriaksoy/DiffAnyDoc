@@ -1530,8 +1530,8 @@ body.boxes-off #box-color-wrap {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
-  width: 58px;
+  gap: 3px;
+  width: 68px;
   padding: 2px 8px 2px 0;
   border-right: 1px solid var(--border-color);
   color: var(--dim-label-color);
