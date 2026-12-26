@@ -444,5 +444,6 @@
   "settings.license.removed": "Lisans kaldırıldı.",
   "settings.license.lifetime": "Ömür boyu",
   "settings.license.validUntil": "{date} tarihine kadar geçerli",
-  "settings.license.proRequired": "Bu bir Pro özelliğidir. Lisans anahtarınızı Ayarlar → Lisans bölümünden etkinleştirin."
+  "settings.license.proRequired": "Bu bir Pro özelliğidir. Lisans anahtarınızı Ayarlar → Lisans bölümünden etkinleştirin.",
+  "settings.license.buy": "Pro Lisans Al"
 }

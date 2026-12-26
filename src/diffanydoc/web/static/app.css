@@ -2896,6 +2896,19 @@ kbd {
   margin-bottom: 6px;
 }
 
+.pro-badge.pro-inline {
+  margin-bottom: 0;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  line-height: 15px;
+  vertical-align: middle;
+}
+
+.menu-item-pro {
+  justify-content: space-between;
+}
+
 .pref-group.pro-locked .pref-card {
   opacity: 0.55;
 }

@@ -444,5 +444,6 @@
   "settings.license.removed": "License removed.",
   "settings.license.lifetime": "Lifetime",
   "settings.license.validUntil": "Valid until {date}",
-  "settings.license.proRequired": "This is a Pro feature. Activate your license key in Settings → License."
+  "settings.license.proRequired": "This is a Pro feature. Activate your license key in Settings → License.",
+  "settings.license.buy": "Get Pro License"
 }

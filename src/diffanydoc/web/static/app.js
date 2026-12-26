@@ -6875,6 +6875,12 @@ function renderLicenseStatus(info) {
   }
   const aiBadge = $("#settings-ai-pro-badge");
   if (aiBadge) aiBadge.hidden = active;
+  for (const badge of $$("[data-pro-badge]")) {
+    badge.hidden = active;
+  }
+  for (const node of $$("[data-pro-hide]")) {
+    node.hidden = active;
+  }
 }
 
 async function loadLicenseStatus() {
@@ -6930,6 +6936,9 @@ $("#settings-language-select")?.addEventListener("change", async (event) => {
   const code = event.target.value;
   safeStorageSet(LANG_KEY, code);
   await loadLanguage(code);
+});
+$("#settings-license-buy")?.addEventListener("click", (event) => {
+  openExternal(event, $("#settings-license-buy").getAttribute("href"));
 });
 $("#settings-license-activate")?.addEventListener("click", activateLicense);
 $("#settings-license-remove")?.addEventListener("click", removeLicense);

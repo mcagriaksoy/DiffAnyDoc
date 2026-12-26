@@ -49,7 +49,7 @@
       </button>
       <div class="menu" id="more-menu" role="menu" hidden>
         <a class="menu-item" id="export" target="_blank" rel="noopener" data-result-only data-i18n="action.report" hidden>HTML report</a>
-        <a class="menu-item" id="export-pdf" target="_blank" rel="noopener" data-result-only data-i18n="action.reportPdf" hidden>PDF report</a>
+        <a class="menu-item menu-item-pro" id="export-pdf" target="_blank" rel="noopener" data-result-only hidden><span data-i18n="action.reportPdf">PDF report</span><span class="pro-badge pro-inline" data-pro-badge>Pro</span></a>
         <button class="menu-item" id="restart" type="button" data-result-only data-i18n="app.newComparison" hidden>New comparison</button>
         <button class="menu-item" id="new-tab-menu" type="button" data-result-only data-i18n="action.newTab" hidden>New comparison in new tab</button>
         <div class="menu-sep" id="more-sep" data-result-only hidden></div>
@@ -197,8 +197,8 @@
           <div class="tabs" id="view-tabs" role="tablist" hidden>
             <button class="tab active" data-mode="pages" role="tab" id="tab-pages" data-i18n="tab.pages">Pages &amp; Diff</button>
             <button class="tab" data-mode="text" role="tab" id="tab-text" data-i18n="tab.text">Text</button>
-            <button class="tab" data-mode="xray" role="tab" id="tab-xray" data-i18n="tab.xray">X-Ray</button>
-            <button class="tab" data-mode="ai" role="tab" id="tab-ai" data-i18n="tab.ai">✨ AI</button>
+            <button class="tab" data-mode="xray" role="tab" id="tab-xray"><span data-i18n="tab.xray">X-Ray</span><span class="pro-badge pro-inline" data-pro-badge>Pro</span></button>
+            <button class="tab" data-mode="ai" role="tab" id="tab-ai"><span data-i18n="tab.ai">✨ AI</span><span class="pro-badge pro-inline" data-pro-badge>Pro</span></button>
             <button class="tab" data-mode="folder" role="tab" id="tab-folder" data-i18n="folder.title" hidden>Folder</button>
           </div>
           <div class="diff-nav" id="top-diff-nav" hidden>
@@ -345,9 +345,9 @@
                 <span data-i18n="action.export">Export</span>
               </button>
               <div class="menu" id="export-menu" role="menu" hidden>
-                <a class="menu-item" id="export-bar-pdf" target="_blank" rel="noopener" role="menuitem" data-i18n="action.reportPdf">PDF report</a>
+                <a class="menu-item menu-item-pro" id="export-bar-pdf" target="_blank" rel="noopener" role="menuitem"><span data-i18n="action.reportPdf">PDF report</span><span class="pro-badge pro-inline" data-pro-badge>Pro</span></a>
                 <a class="menu-item" id="export-bar-html" target="_blank" rel="noopener" role="menuitem" data-i18n="action.report">HTML report</a>
-                <a class="menu-item" id="export-bar-docx" download role="menuitem" data-i18n="action.reportDocx">Word Track Changes (.docx)</a>
+                <a class="menu-item menu-item-pro" id="export-bar-docx" download role="menuitem"><span data-i18n="action.reportDocx">Word Track Changes (.docx)</span><span class="pro-badge pro-inline" data-pro-badge>Pro</span></a>
               </div>
             </div>
           </div>
@@ -733,6 +733,7 @@
             </span>
           </div>
           <div class="pref-row-actions">
+            <a class="flat" id="settings-license-buy" href="https://diffanydoc.com/#pricing" target="_blank" rel="noopener" data-pro-hide data-i18n="settings.license.buy">Get Pro License</a>
             <button class="flat" id="settings-license-remove" type="button" data-i18n="settings.license.remove" hidden>Remove</button>
           </div>
         </div>
