@@ -167,8 +167,19 @@
       err404_t: "Page not found",
       err404_p: "The page you requested does not exist or has moved.",
       err404_home: "Back to Home",
-      guides_title: "Guides & Common Questions",
-      guides_lead: "Real document comparison problems and how DiffAnyDoc handles them without cloud uploads or lossy conversion.",
+      guides_title: "Guides & Real-World Use Cases",
+      guides_lead: "Real engineering, legal, and procurement workflows—and how DiffAnyDoc solves them locally without cloud uploads or lossy conversion.",
+      guides_uc_heading: "Real-World Use Cases",
+      guides_faq_heading: "Technical Deep Dives & Common Questions",
+      uc1_t: "Instantly spotting datasheet revision changes (Rev A vs. Rev B)",
+      uc1_p: "Catch silent voltage, dropout, pinout, and thermal derating edits across 200-page component PDFs in seconds before PCB tape-out.",
+      uc1_page_t: "Instantly spotting datasheet revision changes before PCB tape-out",
+      uc2_t: "Verifying contracts right before signing (Word draft vs. returned PDF)",
+      uc2_p: "Compare your approved .docx directly against the counterparty's \"clean\" signature PDF to expose altered caps, payment terms, or deleted carve-outs.",
+      uc2_page_t: "Final contract verification before signing: Word draft vs. returned PDF",
+      uc3_t: "Auditing supplier BOMs & quotes against PDF invoices (.xlsx vs. .pdf)",
+      uc3_p: "Match Excel purchase orders against supplier PDF invoices cell by cell to catch silent unit-price creep, MOQ bumps, and unapproved surcharges.",
+      uc3_page_t: "Auditing supplier quotes, BOM spreadsheets & PDF invoices before payment",
       g1_t: "Why do plain diff tools break when a paragraph moves?",
       g1_p: "Standard line-by-line tools mark moved clauses as deleted and re-added. See how numbered arrows (#1, #2) track moved content cleanly.",
       g2_t: "How can I compare a PDF against a Word (.docx) file?",
@@ -213,11 +224,14 @@
       guide_xray_t: "Checking scanned PDFs with X-Ray overlay",
       guide_ocr_t: "Comparing scanned contracts offline with built-in OCR",
       cta_get_app: "Get DiffAnyDoc",
+      reveal_email: "Click to reveal email",
       form_sending: "Sending...",
       form_sent: "Message sent. Thank you!",
       form_mailto: "Opening your email client...",
+      form_fast: "Please wait a few seconds before submitting.",
+      form_spam: "Please remove excessive links from your message.",
       form_rate: "Too many messages sent recently. Please try again in a few minutes.",
-      form_err: "Could not send message. Please email contact@diffanydoc.com.",
+      form_err: "Could not send message. Please try again or reveal our direct email.",
       close: "Close",
       footer_note: "Local-first document comparison · diffanydoc.com",
     },
@@ -388,8 +402,19 @@
       err404_t: "Sayfa bulunamadı",
       err404_p: "Aradığınız sayfa mevcut değil veya taşınmış.",
       err404_home: "Ana Sayfaya Dön",
-      guides_title: "Rehberler ve Sıkça Sorulan Sorunlar",
-      guides_lead: "Gerçek belge karşılaştırma problemleri ve DiffAnyDoc'un buluta yüklemeden sunduğu çözümler.",
+      guides_title: "Rehberler ve Gerçek İş Senaryoları",
+      guides_lead: "Mühendislik, hukuk ve satınalma ekiplerinin gerçek belge karşılaştırma senaryoları ve DiffAnyDoc'un buluta yüklemeden sunduğu çözümler.",
+      guides_uc_heading: "Gerçek İş Senaryoları",
+      guides_faq_heading: "Teknik Rehberler ve Sıkça Sorulan Sorunlar",
+      uc1_t: "Datasheet versiyon farklarını anında görüntüleme (Rev A vs. Rev B)",
+      uc1_p: "200 sayfalık donanım datasheet PDF'lerinde sessizce değişen voltaj, dropout, pinout ve sıcaklık (derating) limitlerini PCB üretime gitmeden saniyeler içinde yakalayın.",
+      uc1_page_t: "PCB üretime gitmeden önce datasheet revizyon farklarını anında yakalama",
+      uc2_t: "İmzaya gitmeden önce sözleşme son kontrolü (Word taslağı vs. gelen PDF)",
+      uc2_p: "Onayladığınız .docx taslağını karşı taraftan \"imzaya hazır\" diye gelen PDF ile doğrudan kıyaslayarak değişen vade, tazminat limiti veya silinen maddeleri görün.",
+      uc2_page_t: "İmza öncesi son sözleşme kontrolü: Onaylı Word taslağı vs. gelen PDF",
+      uc3_t: "Tedarikçi teklifi / BOM tablosu ile PDF fatura denetimi (.xlsx vs. .pdf)",
+      uc3_p: "Excel satınalma siparişlerini (.xlsx) tedarikçi PDF faturalarıyla hücre hücre eşleştirip gizli birim fiyat artışlarını, adet farklarını ve ek ücretleri yakalayın.",
+      uc3_page_t: "Ödeme öncesi tedarikçi teklifi, BOM tablosu ve PDF fatura fiyat denetimi",
       g1_t: "Düz diff araçları taşınan paragraflarda neden bozulur?",
       g1_p: "Klasik satır bazlı araçlar yeri değişen maddeleri silindi ve yeniden eklendi gösterir. Numaralı okların (#1, #2) bunu nasıl çözdüğünü görün.",
       g2_t: "PDF ile Word (.docx) dosyasını dönüştürmeden nasıl karşılaştırırım?",
@@ -434,11 +459,14 @@
       guide_xray_t: "Taranmış PDF'leri X-Ray bindirmesiyle inceleme",
       guide_ocr_t: "Dahili OCR ile taranmış sözleşmeleri çevrimdışı karşılaştırma",
       cta_get_app: "DiffAnyDoc'u İndir",
+      reveal_email: "E-postayı göster",
       form_sending: "Gönderiliyor...",
       form_sent: "Mesajınız iletildi. Teşekkürler!",
       form_mailto: "E-posta istemciniz açılıyor...",
+      form_fast: "Lütfen göndermeden önce birkaç saniye bekleyin.",
+      form_spam: "Lütfen mesajınızdaki fazla bağlantıları kaldırın.",
       form_rate: "Kısa sürede çok fazla mesaj gönderildi. Lütfen birkaç dakika sonra tekrar deneyin.",
-      form_err: "Gönderilemedi. Lütfen contact@diffanydoc.com adresine yazın.",
+      form_err: "Gönderilemedi. Lütfen tekrar deneyin veya doğrudan e-posta butonunu kullanın.",
       close: "Kapat",
       footer_note: "Yerel öncelikli belge karşılaştırma · diffanydoc.com",
     },
@@ -646,21 +674,85 @@
     if (e.target === dialog) dialog.close();
   });
 
-  // Contact form with local math captcha + honeypot (uses data-endpoint if configured, otherwise mailto fallback)
+  // Click-to-reveal email buttons (keeps plain email out of HTML & JS source)
+  document.querySelectorAll("[data-email-reveal]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const u = btn.getAttribute("data-u") || "";
+      const d = btn.getAttribute("data-d") || "";
+      const t = btn.getAttribute("data-t") || "";
+      if (!u || !d || !t) return;
+      const addr = [u, [d, t].join(".")].join(String.fromCharCode(64));
+
+      const wrap = document.createElement("span");
+      wrap.className = "revealed-mail";
+
+      const link = document.createElement("a");
+      link.href = `mailto:${addr}`;
+      link.textContent = addr;
+
+      const copyMailBtn = document.createElement("button");
+      copyMailBtn.type = "button";
+      copyMailBtn.className = "copy-btn";
+      copyMailBtn.textContent = I18N[lang].copy;
+      copyMailBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(addr);
+          copyMailBtn.textContent = I18N[lang].copied;
+          setTimeout(() => {
+            copyMailBtn.textContent = I18N[lang].copy;
+          }, 1400);
+        } catch {
+          /* ignore clipboard restriction */
+        }
+      });
+
+      wrap.appendChild(link);
+      wrap.appendChild(copyMailBtn);
+      btn.replaceWith(wrap);
+    });
+  });
+
+  // Contact form with server-signed HMAC math challenge + 3s time-trap + honeypot
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
   const captchaQ = document.getElementById("captcha-question");
   const captchaInput = document.getElementById("c-captcha");
   const captchaRefresh = document.getElementById("captcha-refresh");
   let captchaExpected = null;
+  let captchaToken = "";
+  let challengeIssuedAt = Date.now();
 
-  function generateCaptcha() {
+  async function generateCaptcha() {
     if (!captchaQ) return;
+    if (captchaInput) captchaInput.value = "";
+    const endpoint = contactForm?.getAttribute("data-endpoint")?.trim();
+    if (endpoint) {
+      try {
+        captchaQ.textContent = "…";
+        const res = await fetch(`${endpoint.replace(/\/$/, "")}/challenge`, {
+          method: "GET",
+          headers: { Accept: "application/json" },
+        });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload.ok && payload.question && payload.token) {
+            captchaQ.textContent = payload.question;
+            captchaToken = payload.token;
+            captchaExpected = null;
+            challengeIssuedAt = Date.now();
+            return;
+          }
+        }
+      } catch {
+        /* fallback to local question if offline */
+      }
+    }
     const a = 2 + Math.floor(Math.random() * 8);
     const b = 1 + Math.floor(Math.random() * 9);
     captchaExpected = a + b;
+    captchaToken = "";
+    challengeIssuedAt = Date.now();
     captchaQ.textContent = `${a} + ${b} = ?`;
-    if (captchaInput) captchaInput.value = "";
   }
 
   function setFormStatus(msg, kind) {
@@ -671,7 +763,9 @@
     else if (kind === "ok") formStatus.classList.add("is-ok");
   }
 
-  generateCaptcha();
+  if (contactForm) {
+    generateCaptcha();
+  }
   captchaRefresh?.addEventListener("click", () => {
     generateCaptcha();
     setFormStatus("", null);
@@ -684,8 +778,14 @@
     // Honeypot check
     if (String(data.get("_hp") || "").trim() !== "") return;
 
-    // Captcha validation
-    if (captchaInput && captchaExpected !== null) {
+    // 3-second client time-trap (also enforced cryptographically on Worker)
+    if (Date.now() - challengeIssuedAt < 3000) {
+      setFormStatus(I18N[lang].form_fast, "error");
+      return;
+    }
+
+    // Local fallback captcha check when no server token is active
+    if (captchaInput && captchaExpected !== null && !captchaToken) {
       const userAnswer = parseInt(captchaInput.value.trim(), 10);
       if (Number.isNaN(userAnswer) || userAnswer !== captchaExpected) {
         setFormStatus(I18N[lang].captcha_err, "error");
@@ -701,16 +801,17 @@
       const body = encodeURIComponent(
         `Name: ${data.get("name")}\nEmail: ${data.get("email")}\n\n${data.get("message")}`
       );
+      const fallbackAddr = ["contact", ["diffanydoc", "com"].join(".")].join(String.fromCharCode(64));
       setFormStatus(I18N[lang].form_mailto, "ok");
       generateCaptcha();
-      window.location.href = `mailto:contact@diffanydoc.com?subject=${subject}&body=${body}`;
+      window.location.href = `mailto:${fallbackAddr}?subject=${subject}&body=${body}`;
       return;
     }
     const submitBtn = contactForm.querySelector('button[type="submit"]');
     try {
       if (submitBtn) submitBtn.disabled = true;
       setFormStatus(I18N[lang].form_sending, null);
-      data.delete("captcha");
+      if (captchaToken) data.set("captcha_token", captchaToken);
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { Accept: "application/json" },
@@ -720,9 +821,31 @@
         setFormStatus(I18N[lang].form_rate, "error");
         return;
       }
-      if (!res.ok) throw new Error("request failed");
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        if (errBody.code === "TOO_FAST") {
+          setFormStatus(I18N[lang].form_fast, "error");
+          return;
+        }
+        if (errBody.code === "SPAM_CONTENT") {
+          setFormStatus(I18N[lang].form_spam, "error");
+          return;
+        }
+        if (
+          errBody.code === "WRONG_ANSWER_OR_SIGNATURE" ||
+          errBody.code === "INVALID_ANSWER" ||
+          errBody.code === "EXPIRED" ||
+          errBody.code === "MISSING_CHALLENGE"
+        ) {
+          setFormStatus(I18N[lang].captcha_err, "error");
+          await generateCaptcha();
+          captchaInput?.focus();
+          return;
+        }
+        throw new Error("request failed");
+      }
       contactForm.reset();
-      generateCaptcha();
+      await generateCaptcha();
       setFormStatus(I18N[lang].form_sent, "ok");
     } catch {
       setFormStatus(I18N[lang].form_err, "error");

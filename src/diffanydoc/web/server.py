@@ -716,7 +716,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/compare/{comparison_id}/save/{side}")
     def save_merged(comparison_id: str, side: str, body: dict[str, Any]) -> dict[str, Any]:
-        from ..core.report.save import write_merged_document
+        from ..core.report.save import can_save_inplace, write_merged_document
 
         comparison = _get(comparison_id)
         if side not in ("left", "right"):
@@ -732,6 +732,14 @@ def create_app() -> FastAPI:
             raise HTTPException(
                 status_code=400,
                 detail="Original file path is not writable directly; use Save As instead.",
+            )
+        if not can_save_inplace(target):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"In-place save is not supported for {target.suffix.lower() or 'this'} files "
+                    "to prevent data corruption. Use Save As (.txt) instead."
+                ),
             )
         content = str(body.get("content") or "")
         edits = body.get("edits") if isinstance(body.get("edits"), list) else None
@@ -1013,8 +1021,10 @@ def _run_compare(
     comp_dir = existing_dir or directory or Path(tempfile.gettempdir())
     sys_tmp = Path(tempfile.gettempdir()).resolve()
 
+    from ..core.report.save import can_save_inplace
+
     def _is_writable_path(p: Path | None) -> bool:
-        if p is None or not p.is_file():
+        if p is None or not p.is_file() or not can_save_inplace(p):
             return False
         try:
             c_dir = comp_dir.resolve()

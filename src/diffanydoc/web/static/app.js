@@ -1633,9 +1633,28 @@ function updateDirtyIndicators() {
   renderSessionTabs();
 }
 
+const WRITABLE_INPLACE_EXTS = [
+  ".docx", ".txt", ".md", ".markdown", ".csv", ".tsv", ".json", ".jsonl",
+  ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+  ".html", ".htm", ".css", ".scss", ".less", ".xml", ".svg",
+  ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".env",
+  ".log", ".sql", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd",
+  ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".java", ".kt",
+  ".rb", ".php", ".pl", ".lua", ".r", ".swift", ".cs", ".tex", ".rst",
+];
+
+function _fileExtLower(name) {
+  const s = String(name || "");
+  const dot = s.lastIndexOf(".");
+  return dot > 0 ? s.slice(dot).toLowerCase() : "";
+}
+
 function canOverwriteSide(side) {
-  if (desktop.available && desktop.paths && desktop.paths[side]) return true;
   const data = state.comparison;
+  const name = (data && data[side] && data[side].name) || (desktop.paths && desktop.paths[side]) || "";
+  if (!WRITABLE_INPLACE_EXTS.includes(_fileExtLower(name))) return false;
+  if (data && data[side] && data[side].writable === false) return false;
+  if (desktop.available && desktop.paths && desktop.paths[side]) return true;
   if (data && data.id && data[side] && data[side].writable === true) return true;
   return false;
 }
@@ -1656,9 +1675,8 @@ function defaultSaveNameForSide(side) {
   const sourceName = (data && data[side] && data[side].name) || `${side}.txt`;
   const dot = sourceName.lastIndexOf(".");
   const stem = dot > 0 ? sourceName.slice(0, dot) : sourceName;
-  const ext = dot > 0 ? sourceName.slice(dot).toLowerCase() : ".txt";
-  const writableExts = [".docx", ".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml"];
-  return `${stem}-merged${writableExts.includes(ext) ? ext : ".txt"}`;
+  const ext = _fileExtLower(sourceName) || ".txt";
+  return `${stem}-merged${WRITABLE_INPLACE_EXTS.includes(ext) ? ext : ".txt"}`;
 }
 
 async function saveDirtySide(side, mode = "saveAs") {
@@ -2814,6 +2832,11 @@ function renderPages() {
   }
 
   if (state.mode === "xray") {
+    if (!(state.license && state.license.is_pro)) {
+      container.append(buildXrayProCard());
+      renderUnifiedPanels();
+      return;
+    }
     container.append(
       el("div", { class: "visual-bar" }, [
         el("span", { class: "visual-dot", "aria-hidden": "true" }),
@@ -5459,7 +5482,7 @@ for (const id of ["#export", "#export-pdf", "#export-bar-html", "#export-bar-pdf
   if (link) {
     link.addEventListener("click", (event) => {
       closeMenus();
-      if ((id === "#export-pdf" || id === "#export-bar-pdf") && !requireProUI()) {
+      if ((id === "#export-pdf" || id === "#export-bar-pdf") && !requireProUI("pdf")) {
         event.preventDefault();
         return;
       }
@@ -5470,7 +5493,7 @@ for (const id of ["#export", "#export-pdf", "#export-bar-html", "#export-bar-pdf
 if ($("#export-bar-docx")) {
   $("#export-bar-docx").addEventListener("click", (event) => {
     closeMenus();
-    if (!requireProUI()) event.preventDefault();
+    if (!requireProUI("docx")) event.preventDefault();
   });
 }
 
@@ -6481,6 +6504,10 @@ function jumpToAiItemPage(item) {
 async function renderAiView() {
   const container = $("#ai-view");
   if (!container) return;
+  if (!(state.license && state.license.is_pro)) {
+    container.replaceChildren(buildProFeatureCard("ai"));
+    return;
+  }
   if (!state.aiStatus) {
     await loadAiStatus();
   }
@@ -6834,14 +6861,109 @@ $("#settings-ai-preset")?.addEventListener("change", (e) => {
 /* ---------- Offline Ed25519 License Management ---------- */
 state.license = { active: false, is_pro: false, tier: "free" };
 
-function requireProUI() {
+const PRO_FEATURE_META = {
+  xray: { prefix: "xray.pro", preview: "/static/help/Screenshot_xrayView.png" },
+  ai: { prefix: "ai.pro", preview: null },
+  pdf: { prefix: "pdf.pro", preview: "/static/help/Screenshot_PDFReport.png" },
+  docx: { prefix: "docx.pro", preview: null },
+};
+
+function openLicenseInput() {
+  const proDlg = $("#pro-feature-dialog");
+  if (proDlg && proDlg.open) proDlg.close();
+  const dlg = $("#settings-dialog");
+  if (dlg && typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+  const input = $("#settings-license-input");
+  if (input) {
+    input.scrollIntoView({ block: "center" });
+    input.focus();
+  }
+}
+
+function buildProFeatureCard(feature = "xray", { inDialog = false } = {}) {
+  const meta = PRO_FEATURE_META[feature] || PRO_FEATURE_META.xray;
+  const p = meta.prefix;
+  const activateBtn = el("button", {
+    class: "suggested",
+    type: "button",
+    text: i18n.t("xray.pro.activate"),
+  });
+  activateBtn.addEventListener("click", openLicenseInput);
+  const buyLink = el("a", {
+    class: "flat",
+    href: "https://diffanydoc.com/#pricing",
+    target: "_blank",
+    rel: "noopener",
+    text: i18n.t("xray.pro.buy"),
+  });
+  const body = el("div", { class: "xray-pro-body" }, [
+    el("span", { class: "pro-badge", text: "PRO" }),
+    el("h3", { class: "xray-pro-title", text: i18n.t(`${p}.title`) }),
+    el("p", { class: "xray-pro-desc", text: i18n.t(`${p}.desc`) }),
+    el("ul", { class: "xray-pro-list" }, [
+      el("li", { text: i18n.t(`${p}.feat1`) }),
+      el("li", { text: i18n.t(`${p}.feat2`) }),
+      el("li", { text: i18n.t(`${p}.feat3`) }),
+    ]),
+    el("div", { class: "xray-pro-actions" }, [activateBtn, buyLink]),
+  ]);
+  const children = [body];
+  if (meta.preview) {
+    children.push(
+      el("figure", { class: "xray-pro-preview" }, [
+        el("img", {
+          src: meta.preview,
+          alt: i18n.t(`${p}.sampleCaption`),
+          loading: "lazy",
+        }),
+        el("figcaption", { text: i18n.t(`${p}.sampleCaption`) }),
+      ])
+    );
+  }
+  const classes = ["xray-pro-card"];
+  if (!meta.preview) classes.push("xray-pro-card--single");
+  if (inDialog) classes.push("xray-pro-card--dialog");
+  return el("div", { class: classes.join(" ") }, children);
+}
+
+function showProFeatureDialog(feature = "pdf") {
+  let dlg = $("#pro-feature-dialog");
+  if (!dlg) {
+    dlg = el("dialog", { id: "pro-feature-dialog", class: "pro-feature-dialog" });
+    dlg.addEventListener("click", (event) => {
+      if (event.target === dlg) dlg.close();
+    });
+    document.body.appendChild(dlg);
+  }
+  const closeBtn = el("button", {
+    class: "flat icon pro-feature-close",
+    type: "button",
+    "aria-label": i18n.t("action.close"),
+    title: i18n.t("action.close"),
+    text: "×",
+  });
+  closeBtn.addEventListener("click", () => dlg.close());
+  dlg.replaceChildren(closeBtn, buildProFeatureCard(feature, { inDialog: true }));
+  if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+}
+
+function requireProUI(feature = "pdf") {
   if (state.license && state.license.is_pro) return true;
-  showToast(i18n.t("settings.license.proRequired"), true);
-  openSettings();
+  if (PRO_FEATURE_META[feature]) {
+    showProFeatureDialog(feature);
+  } else {
+    showToast(i18n.t("settings.license.proRequired"), true);
+    openLicenseInput();
+  }
   return false;
 }
 
+function buildXrayProCard() {
+  return buildProFeatureCard("xray");
+}
+
 function renderLicenseStatus(info) {
+  const wasPro = Boolean(state.license && state.license.is_pro);
   state.license = info || { active: false, is_pro: false, tier: "free" };
   const pill = $("#settings-license-pill");
   const meta = $("#settings-license-meta");
@@ -6880,6 +7002,12 @@ function renderLicenseStatus(info) {
   }
   for (const node of $$("[data-pro-hide]")) {
     node.hidden = active;
+  }
+  if (wasPro !== active && state.mode === "xray" && state.result) {
+    renderPages();
+  }
+  if (wasPro !== active && state.mode === "ai") {
+    renderAiView();
   }
 }
 

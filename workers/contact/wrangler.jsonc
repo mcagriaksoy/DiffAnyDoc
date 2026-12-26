@@ -19,6 +19,8 @@
   "vars": {
     "FROM_EMAIL": "contact@diffanydoc.com",
     "TO_EMAIL": "organicmehmet@gmail.com"
+    // Secret binding configured on Cloudflare (never commit value):
+    // npx wrangler secret put CHALLENGE_SECRET
   },
   "d1_databases": [
     {

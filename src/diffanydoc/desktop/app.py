@@ -438,7 +438,7 @@ def run_desktop(
     api = DesktopApi(paths, startup_slots=slots)
     url = f"{server.url}/?lang={language}" if language else server.url
     window = webview.create_window(
-        f"DiffAnyDoc {__version__}",
+        t("app.windowTitle", resolve_language(language)),
         html=splash_html(language),
         width=width,
         height=height,

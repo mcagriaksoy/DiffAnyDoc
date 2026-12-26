@@ -852,6 +852,42 @@ dialog.img-dialog img {
   pointer-events: none;
 }
 
+.email-reveal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--subtle-bg);
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: baseline;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.email-reveal:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent);
+}
+
+.revealed-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.revealed-mail a {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 /* Legal Document Pages */
 .legal-doc {
   max-width: 760px;
