@@ -18,9 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added macOS release build target alongside Windows (Installer + Portable) and Linux (AppImage + `.tar.gz`).
 - **Website Pricing & Gumroad Launch (`site/`)**:
   - Added simplified **Free (`$0`)**, **Pro Annual (`$29/year`)**, and **Pro Lifetime (`$49 one-time`)** pricing section for personal and business use, wired to Gumroad.
+  - Added 3 real-world use-case guides (`datasheet-revision-diff.html`, `pre-signature-contract-check.html`, `bom-invoice-price-audit.html`), hardened the Cloudflare Contact Worker (HMAC math challenge + 3 s time-trap + spam link filter), and replaced plain email links with click-to-reveal buttons.
+- **ONNX Semantic Paragraph Matching & Format-Preserving DOCX Save**:
+  - Integrated offline ONNX semantic paragraph matching (pairs rewritten clauses like *"7 days"* ↔ *"1 week"*), updated `llamafile` to `0.10.7`, and added format-preserving `.docx` patching when saving merges.
 
 ### Fixed
-- **Large `.docx` hang at 92% (`core/diff/engine.py`)**: Skipped LibreOffice preview & PDF geometry projection for large `.docx` files (`> 4 MB` or `> 400` blocks), falling back immediately to fast built-in pagination.
+- **Large `.docx` hang at 92% & word-level highlights (`core/diff/engine.py`, `core/layout.py`, `app.css`)**: Skipped LibreOffice preview & PDF geometry projection for large `.docx` files (`> 4 MB` or `> 400` blocks) while keeping word-level highlights, aligned preview layout, and enlarged merge arrows (`→` / `←`).
 - **Memory & resource leaks (`web/server.py`, `core/render.py`, `core/report/pdf.py`)**: Purged `_XRAY_CACHE` entries on comparison eviction/replacement, explicitly closed `pypdfium2` page handles, guarded `_IMAGES`/`_PNGS` cache access with `_LOCK`, and bounded `_FONT_CACHE` with `lru_cache(maxsize=32)`.
 - **Missing `re` import (`web/server.py`)**: Fixed `NameError` in `export_merged`.
 

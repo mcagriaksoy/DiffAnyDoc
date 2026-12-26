@@ -21,7 +21,7 @@ DiffAnyDoc parses each format into a unified Document -> Page -> Block intermedi
 - [Supplier BOM & Invoice Price Audit](https://diffanydoc.com/bom-invoice-price-audit.html): Comparing Excel (.xlsx) purchase orders and BOMs directly against supplier PDF invoices
 - [Why Offline Matters](https://diffanydoc.com/never-upload-confidential-pdfs.html): Security risks of uploading NDAs, datasheets, and contracts to online diff sites
 - [Download](https://diffanydoc.com/download.html): Windows (.exe/.zip), Linux (AppImage/.tar.gz), macOS roadmap, and Python/CLI setup
-- [Changelog](https://diffanydoc.com/changelog.html): Release history (latest: v0.7.3)
+- [Changelog](https://diffanydoc.com/changelog.html): Release history (latest: v1.0.0)
 - [Compare PDF and Word Offline](https://diffanydoc.com/compare-pdf-word.html): Cross-format comparison guide
 - [X-Ray PDF Visual Diff](https://diffanydoc.com/xray-pdf-diff.html): Scanned PDF pixel overlay guide
 - [Offline OCR Comparison](https://diffanydoc.com/offline-ocr-diff.html): Embedded RapidOCR & local AI guide

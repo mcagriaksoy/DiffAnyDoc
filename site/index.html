@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="style.css?v=20261226b">
+  <link rel="stylesheet" href="style.css?v=20261226d">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -40,18 +40,33 @@
     "name": "DiffAnyDoc",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows, Linux, Python",
-    "softwareVersion": "0.8.0",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
+    "softwareVersion": "1.0.0",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro Annual",
+        "price": "29",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro Lifetime",
+        "price": "49",
+        "priceCurrency": "USD"
+      }
+    ],
     "url": "https://diffanydoc.com/",
     "downloadUrl": "https://github.com/mcagriaksoy/DiffAnyDoc/releases",
     "description": "Local-first desktop and CLI tool to compare PDF, DOCX, XLSX, images, and source code side by side with X-Ray visual diff and embedded RapidOCR.",
     "author": {
       "@type": "Person",
-      "name": "Mehmet Cagri Aksoy"
+      "name": "Mehmet Aksoy"
     }
   }
   </script>
@@ -99,7 +114,7 @@
         <div class="nav-links">
           <a href="#features" data-i18n="nav_features">Features</a>
           <a href="#formats" data-i18n="nav_formats">Formats</a>
-          <a href="#how-it-works" data-i18n="nav_how">How it works</a>
+          <a href="#pricing" data-i18n="nav_pricing">Pricing</a>
           <a href="guides.html" data-i18n="nav_guides">Guides</a>
           <a href="download.html" data-i18n="nav_download">Download</a>
           <a href="#contact" data-i18n="nav_contact">Contact</a>
@@ -511,7 +526,7 @@
             <a class="btn btn-primary" href="https://diffanydoc.gumroad.com/l/lifetime" target="_blank" rel="noopener">Get Lifetime</a>
           </article>
         </div>
-        <p class="pricing-note">Offline Ed25519 license keys are delivered by email via Gumroad and verified locally with zero phone-home. Need volume keys or invoicing for a team? <a href="#contact">Contact us</a>.</p>
+        <p class="pricing-note">Offline Ed25519 license keys are delivered by email via Gumroad and verified locally with zero phone-home. To activate, open <strong>Settings → License</strong> inside the app and paste your <code>DADC-...</code> key. Need volume keys or invoicing for a team? <a href="#contact">Contact us</a>.</p>
       </div>
     </section>
 
@@ -605,7 +620,7 @@
               <li><span class="check-mark">→</span><span data-i18n="direct_ent">On-premise / air-gapped team licensing inquiries are answered directly.</span></li>
             </ul>
             <div class="maker-note">
-              <strong data-i18n="maker_title">Built independently by Mehmet Alksoy</strong>
+              <strong data-i18n="maker_title">Built independently by Mehmet Aksoy</strong>
               <p style="margin: 4px 0 0;" data-i18n="maker_bio">Created to compare NDA datasheets, contracts, and spreadsheets reliably without ever uploading sensitive files to the cloud.</p>
             </div>
           </div>
@@ -670,7 +685,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Aksoy</span>
         <a class="mono" href="changelog.html" data-app-version>v1.0.0</a>
       </div>
     </div>
@@ -683,6 +698,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="app.js?v=20261226b" defer></script>
+  <script src="app.js?v=20261226d" defer></script>
 </body>
 </html>

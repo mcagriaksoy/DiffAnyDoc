@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="../style.css?v=20261226b">
+  <link rel="stylesheet" href="../style.css?v=20261226d">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -40,18 +40,33 @@
     "name": "DiffAnyDoc",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Windows, Linux, Python",
-    "softwareVersion": "0.8.0",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
+    "softwareVersion": "1.0.0",
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Free",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro Annual",
+        "price": "29",
+        "priceCurrency": "USD"
+      },
+      {
+        "@type": "Offer",
+        "name": "Pro Lifetime",
+        "price": "49",
+        "priceCurrency": "USD"
+      }
+    ],
     "url": "https://diffanydoc.com/",
     "downloadUrl": "https://github.com/mcagriaksoy/DiffAnyDoc/releases",
     "description": "Local-first desktop and CLI tool to compare PDF, DOCX, XLSX, images, and source code side by side with X-Ray visual diff and embedded RapidOCR.",
     "author": {
       "@type": "Person",
-      "name": "Mehmet Cagri Aksoy"
+      "name": "Mehmet Aksoy"
     }
   }
   </script>
@@ -99,7 +114,7 @@
         <div class="nav-links">
           <a href="#features" data-i18n="nav_features">Özellikler</a>
           <a href="#formats" data-i18n="nav_formats">Formatlar</a>
-          <a href="#how-it-works" data-i18n="nav_how">Nasıl Çalışır</a>
+          <a href="#pricing" data-i18n="nav_pricing">Fiyatlar</a>
           <a href="../guides.html" data-i18n="nav_guides">Rehberler</a>
           <a href="../download.html" data-i18n="nav_download">İndir</a>
           <a href="#contact" data-i18n="nav_contact">İletişim</a>
@@ -489,7 +504,7 @@
             <a class="btn btn-primary" href="https://diffanydoc.gumroad.com/l/lifetime" target="_blank" rel="noopener">Ömür Boyu Al</a>
           </article>
         </div>
-        <p class="pricing-note">Offline Ed25519 lisans anahtarları Gumroad üzerinden e-posta ile teslim edilir ve sıfır ağ trafiğiyle yerelde doğrulanır. Ekip için toplu lisans veya fatura mı gerekiyor? <a href="#contact">Bize yazın</a>.</p>
+        <p class="pricing-note">Offline Ed25519 lisans anahtarları Gumroad üzerinden e-posta ile teslim edilir ve sıfır ağ trafiğiyle yerelde doğrulanır. Etkinleştirmek için uygulama içinde <strong>Ayarlar → Lisans</strong> bölümüne <code>DADC-...</code> anahtarınızı yapıştırın. Ekip için toplu lisans veya fatura mı gerekiyor? <a href="#contact">Bize yazın</a>.</p>
       </div>
     </section>
 
@@ -579,7 +594,7 @@
               <li><span class="check-mark">→</span><span data-i18n="direct_ent">Kurum içi / internetsiz (air-gapped) ekip lisans talepleri doğrudan yanıtlanır.</span></li>
             </ul>
             <div class="maker-note">
-              <strong data-i18n="maker_title">Mehmet Alksoy tarafından bağımsız olarak geliştirildi</strong>
+              <strong data-i18n="maker_title">Mehmet Aksoy tarafından bağımsız olarak geliştirildi</strong>
               <p style="margin: 4px 0 0;" data-i18n="maker_bio">NDA datasheet'leri, sözleşmeleri ve tabloları buluta yüklemeden güvenle karşılaştırmak için oluşturuldu.</p>
             </div>
           </div>
@@ -644,7 +659,7 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Aksoy</span>
         <a class="mono" href="../changelog.html" data-app-version>v1.0.0</a>
       </div>
     </div>
@@ -657,6 +672,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="../app.js?v=20261226b" defer></script>
+  <script src="../app.js?v=20261226d" defer></script>
 </body>
 </html>
