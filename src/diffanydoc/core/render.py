@@ -98,11 +98,14 @@ def _render_pdf_page(pdf_path: Path, index: int, dpi: int) -> Image.Image:
     if index < 0 or index >= len(document):
         raise IndexError(f"page {index} does not exist")
     page = document[index]
-    bitmap = page.render(scale=max(dpi, 24) / 72)
     try:
-        return bitmap.to_pil().convert("RGB")
+        bitmap = page.render(scale=max(dpi, 24) / 72)
+        try:
+            return bitmap.to_pil().convert("RGB")
+        finally:
+            bitmap.close()
     finally:
-        bitmap.close()
+        page.close()
 
 
 def render_sheet_page(path: str | Path, index: int, dpi: int = 96) -> Image.Image:
@@ -289,11 +292,6 @@ def render_page(path: str | Path, index: int, dpi: int = 96) -> Image.Image:
     """Render one PDF page or image frame to an RGB image. Cached, bounded, thread-safe."""
     target = Path(path)
     key = _key(target, index, dpi)
-    cached = _IMAGES.get(key)
-    if cached is not None:
-        _IMAGES.move_to_end(key)
-        return cached
-
     with _LOCK:
         cached = _IMAGES.get(key)
         if cached is not None:
@@ -350,19 +348,21 @@ def render_page(path: str | Path, index: int, dpi: int = 96) -> Image.Image:
 def render_page_png(path: str | Path, index: int, dpi: int = 96) -> bytes:
     """PNG bytes for the page viewer."""
     key = _key(Path(path), index, dpi)
-    cached = _PNGS.get(key)
-    if cached is not None:
-        _PNGS.move_to_end(key)
-        return cached
+    with _LOCK:
+        cached = _PNGS.get(key)
+        if cached is not None:
+            _PNGS.move_to_end(key)
+            return cached
 
     buffer = io.BytesIO()
     render_page(path, index, dpi).save(buffer, format="PNG", compress_level=1)
     data = buffer.getvalue()
 
-    _PNGS[key] = data
-    _PNGS.move_to_end(key)
-    while len(_PNGS) > _MAX_PNGS:
-        _PNGS.popitem(last=False)
+    with _LOCK:
+        _PNGS[key] = data
+        _PNGS.move_to_end(key)
+        while len(_PNGS) > _MAX_PNGS:
+            _PNGS.popitem(last=False)
     return data
 
 

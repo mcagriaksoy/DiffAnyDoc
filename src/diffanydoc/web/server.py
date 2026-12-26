@@ -1029,7 +1029,7 @@ def _run_compare(
     if isinstance(payload.get("right"), dict):
         payload["right"]["writable"] = _is_writable_path(right_path)
 
-    comp_id = existing_id or (uuid.uuid4().hex if directory else uuid.uuid4().hex)
+    comp_id = existing_id or uuid.uuid4().hex
     comparison = Comparison(
         id=comp_id,
         directory=comp_dir,
@@ -1045,34 +1045,21 @@ def _run_compare(
     return comparison
 
 
-def _rects(result: DiffResult) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """Per-page rectangles of changed lines, for the PDF overlay."""
-    rects: dict[str, dict[str, list[dict[str, Any]]]] = {"left": {}, "right": {}}
-    for row in result.rows:
-        if row.kind == "equal":
-            continue
-        for side in ("left", "right"):
-            line = row.left if side == "left" else row.right
-            if line is None or line.bbox is None:
-                continue
-            rects[side].setdefault(str(line.page), []).append(
-                {
-                    "x0": line.bbox[0],
-                    "top": line.bbox[1],
-                    "x1": line.bbox[2],
-                    "bottom": line.bbox[3],
-                    "kind": row.kind,
-                    "text": line.text,
-                }
-            )
-    return rects
+def _purge_xray_cache(comparison_id: str) -> None:
+    """Drop cached X-Ray PNG bytes belonging to a comparison."""
+    stale = [key for key in _XRAY_CACHE if key[0] == comparison_id]
+    for key in stale:
+        _XRAY_CACHE.pop(key, None)
 
 
 def _remember(comparison: Comparison) -> None:
+    if comparison.id in _COMPARISONS:
+        _purge_xray_cache(comparison.id)
     _COMPARISONS[comparison.id] = comparison
     _COMPARISONS.move_to_end(comparison.id)
     while len(_COMPARISONS) > MAX_COMPARISONS:
         _, expired = _COMPARISONS.popitem(last=False)
+        _purge_xray_cache(expired.id)
         if expired.directory.name.startswith("diffanydoc-"):
             shutil.rmtree(expired.directory, ignore_errors=True)
 
