@@ -316,6 +316,12 @@ def compare(
     has_real_geometry = (
         left_doc.kind in ("pdf", "image") and right_doc.kind in ("pdf", "image")
     )
+    has_projected_geometry = has_real_geometry or (
+        left_doc.kind in ("doc", "docx", "odt", "rtf")
+        and right_doc.kind in ("doc", "docx", "odt", "rtf")
+        and any(l.spans for l in left_lines)
+        and any(l.spans for l in right_lines)
+    )
     if has_real_geometry:
         left_lines, right_lines = _reconcile_split_lines(
             left_lines,
@@ -326,7 +332,7 @@ def compare(
 
     rows = _build_rows(left_lines, right_lines, options)
     _mark_moved_rows(rows)
-    if is_text_only or has_real_geometry:
+    if is_text_only or has_projected_geometry:
         rows = _collapse_moved_to_equal(
             rows,
             pair_fuzzy=has_real_geometry and not is_text_only,
@@ -1023,7 +1029,7 @@ def _collapse_moved_to_equal(
     return out
 
 
-_SHIFT_THRESHOLD_PT = 10.0
+_SHIFT_THRESHOLD_PT = 28.0
 
 
 def _format_shift_label(dx: float, dy: float, *, reordered: bool = False) -> str:
