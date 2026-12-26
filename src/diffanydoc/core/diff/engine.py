@@ -263,14 +263,23 @@ def compare(
     from ..layout import paginate_document, project_document_to_pdf_geometry
     from ..office_preview import OFFICE_PREVIEW_SUFFIXES, office_preview_pdf, reject_office_preview
 
+    _OFFICE_PREVIEW_MAX_BYTES = 4 * 1024 * 1024
+    _OFFICE_PREVIEW_MAX_BLOCKS = 400
+
     def _layout_doc(doc: Document) -> Document:
         if doc.path and doc.path.suffix.lower() in OFFICE_PREVIEW_SUFFIXES and doc.path.is_file():
-            preview_pdf = office_preview_pdf(doc.path)
-            if preview_pdf is not None:
-                projected = project_document_to_pdf_geometry(doc, preview_pdf)
-                if projected is not None:
-                    return projected
-                reject_office_preview(doc.path)
+            block_count = sum(len(p.blocks) for p in doc.pages)
+            try:
+                file_size = doc.path.stat().st_size
+            except OSError:
+                file_size = 0
+            if file_size <= _OFFICE_PREVIEW_MAX_BYTES and block_count <= _OFFICE_PREVIEW_MAX_BLOCKS:
+                preview_pdf = office_preview_pdf(doc.path)
+                if preview_pdf is not None:
+                    projected = project_document_to_pdf_geometry(doc, preview_pdf)
+                    if projected is not None:
+                        return projected
+                    reject_office_preview(doc.path)
         return paginate_document(doc)
 
     left_doc = _layout_doc(left_doc)

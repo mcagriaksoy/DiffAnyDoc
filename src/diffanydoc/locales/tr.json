@@ -430,5 +430,19 @@
   "history.open": "Tekrar karşılaştır",
   "history.similarity": "%{pct} benzer",
   "history.missing": "Bu dosyalardan biri artık mevcut değil.",
-  "history.uploadOnly": "Tarayıcıda sürükle-bırak ile açıldı; karşılaştırmak için dosyaları yeniden seçin."
+  "history.uploadOnly": "Tarayıcıda sürükle-bırak ile açıldı; karşılaştırmak için dosyaları yeniden seçin.",
+  "settings.license.title": "Lisans",
+  "settings.license.desc": "DiffAnyDoc Pro veya Team lisans anahtarınızı tamamen çevrimdışı etkinleştirin. Giriş veya internet bağlantısı gerekmez.",
+  "settings.license.statusLabel": "Lisans durumu",
+  "settings.license.free": "Ücretsiz plan",
+  "settings.license.keyLabel": "Lisans anahtarı (DADC-...)",
+  "settings.license.activate": "Etkinleştir",
+  "settings.license.remove": "Kaldır",
+  "settings.license.empty": "Lütfen bir lisans anahtarı girin.",
+  "settings.license.activated": "Lisans çevrimdışı olarak etkinleştirildi.",
+  "settings.license.invalid": "Geçersiz lisans anahtarı.",
+  "settings.license.removed": "Lisans kaldırıldı.",
+  "settings.license.lifetime": "Ömür boyu",
+  "settings.license.validUntil": "{date} tarihine kadar geçerli",
+  "settings.license.proRequired": "Bu bir Pro özelliğidir. Lisans anahtarınızı Ayarlar → Lisans bölümünden etkinleştirin."
 }

@@ -430,5 +430,19 @@
   "history.open": "Compare again",
   "history.similarity": "{pct}% similar",
   "history.missing": "One of these files is no longer available.",
-  "history.uploadOnly": "Opened by drag-and-drop in the browser; pick the files again to compare."
+  "history.uploadOnly": "Opened by drag-and-drop in the browser; pick the files again to compare.",
+  "settings.license.title": "License",
+  "settings.license.desc": "Activate a DiffAnyDoc Pro or Team license key completely offline. No login or internet connection is required.",
+  "settings.license.statusLabel": "License status",
+  "settings.license.free": "Free plan",
+  "settings.license.keyLabel": "License key (DADC-...)",
+  "settings.license.activate": "Activate",
+  "settings.license.remove": "Remove",
+  "settings.license.empty": "Please enter a license key.",
+  "settings.license.activated": "License activated offline.",
+  "settings.license.invalid": "Invalid license key.",
+  "settings.license.removed": "License removed.",
+  "settings.license.lifetime": "Lifetime",
+  "settings.license.validUntil": "Valid until {date}",
+  "settings.license.proRequired": "This is a Pro feature. Activate your license key in Settings → License."
 }

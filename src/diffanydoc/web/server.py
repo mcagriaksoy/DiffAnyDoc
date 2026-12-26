@@ -6,6 +6,7 @@ frontend later without touching the engine.
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 import tempfile
@@ -167,6 +168,9 @@ def create_app() -> FastAPI:
     @app.post("/api/ai/config")
     def ai_config_endpoint(body: dict[str, Any]) -> dict[str, Any]:
         from ..core.ai import get_status, load_config, save_config, stop_server
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         cfg = load_config()
         if "preset" in body:
@@ -195,6 +199,9 @@ def create_app() -> FastAPI:
     @app.post("/api/ai/download")
     def ai_download_endpoint(body: dict[str, Any]) -> dict[str, Any]:
         from ..core.ai import AiError, cancel_download, get_status, start_download
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         action = str(body.get("action") or "start")
         if action == "cancel":
@@ -395,6 +402,28 @@ def create_app() -> FastAPI:
 
         return {"entries": history.remove(entry_id)}
 
+    @app.get("/api/license/status")
+    def license_status() -> dict[str, Any]:
+        from ..licensing import get_license_status
+
+        return get_license_status()
+
+    @app.post("/api/license/activate")
+    def license_activate(body: dict[str, Any]) -> JSONResponse:
+        from ..licensing import get_license_manager
+
+        raw = str(body.get("key") or body.get("path") or "").strip()
+        ok, msg, info = get_license_manager().activate(raw)
+        if not ok:
+            return JSONResponse({"ok": False, "message": msg, "status": info}, status_code=400)
+        return JSONResponse({"ok": True, "message": msg, "status": info})
+
+    @app.delete("/api/license")
+    def license_deactivate() -> dict[str, Any]:
+        from ..licensing import get_license_manager
+
+        return {"ok": True, "status": get_license_manager().deactivate()}
+
     @app.get("/api/system/theme")
     def system_theme() -> dict[str, Any]:
         return {"accent": accent_color(), "platform": sys.platform}
@@ -513,6 +542,9 @@ def create_app() -> FastAPI:
     def compare_directories_csv_endpoint(body: dict[str, Any]) -> Response:
         import csv
         import io
+        from ..licensing import require_pro
+
+        require_pro("folder_csv")
 
         left = str(body.get("left", "")).strip()
         right = str(body.get("right", "")).strip()
@@ -601,6 +633,9 @@ def create_app() -> FastAPI:
     @app.post("/api/compare/{comparison_id}/ai")
     def analyze_with_ai(comparison_id: str, body: dict[str, Any] | None = None) -> JSONResponse:
         from ..core.ai import AiError, analyze_comparison
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         comparison = _get(comparison_id)
         lang = str((body or {}).get("language") or (body or {}).get("lang") or "tr")
@@ -616,6 +651,9 @@ def create_app() -> FastAPI:
         comparison_id: str, body: dict[str, Any]
     ) -> JSONResponse:
         from ..core.ai import AiError, explain_row_with_ai
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         comparison = _get(comparison_id)
         row_index = int(body.get("row_index", -1))
@@ -636,6 +674,9 @@ def create_app() -> FastAPI:
         lang: str | None = None,
         diff_only: bool = False,
     ) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("pdf_report")
         comparison = _get(comparison_id)
         pdf_bytes = render_pdf(comparison.result, language=lang, diff_only=diff_only)
         filename = f"diffanydoc-report-{comparison_id[:8]}.pdf"
@@ -756,6 +797,9 @@ def create_app() -> FastAPI:
     def get_xray_page(
         comparison_id: str, left_index: int, right_index: int, dpi: int = 110
     ) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("xray")
         comparison = _get(comparison_id)
         if not (is_renderable_path(comparison.left) and is_renderable_path(comparison.right)):
             raise HTTPException(
@@ -802,6 +846,9 @@ def create_app() -> FastAPI:
 
     @app.get("/api/compare/{comparison_id}/export-redline")
     def export_redline_docx(comparison_id: str) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("docx_redline")
         comparison = _get(comparison_id)
         payload = render_redline_docx(comparison.result)
         return Response(
@@ -812,6 +859,9 @@ def create_app() -> FastAPI:
 
     @app.post("/api/compare-three-way")
     def compare_three_way_endpoint(body: dict[str, Any]) -> JSONResponse:
+        from ..licensing import require_pro
+
+        require_pro("three_way")
         base_path = Path(str(body.get("base", ""))).expanduser()
         left_path = Path(str(body.get("left", ""))).expanduser()
         right_path = Path(str(body.get("right", ""))).expanduser()
@@ -831,6 +881,15 @@ def create_app() -> FastAPI:
     @app.exception_handler(OcrError)
     async def _ocr_error(_request: Any, exc: OcrError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    from ..licensing import ProRequiredError
+
+    @app.exception_handler(ProRequiredError)
+    async def _pro_required_error(_request: Any, exc: ProRequiredError) -> JSONResponse:
+        return JSONResponse(
+            {"detail": str(exc), "code": "pro_required", "feature": exc.feature},
+            status_code=402,
+        )
 
     @app.exception_handler(AdapterError)
     async def _adapter_error(_request: Any, exc: AdapterError) -> JSONResponse:

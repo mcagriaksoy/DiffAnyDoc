@@ -175,7 +175,7 @@ def test_export_merged_side_endpoint(tmp_path: Path) -> None:
     assert "satır 2 sağ" in exp_right.text
 
 
-def test_xray_page_endpoint_returns_composite_png(tmp_path: Path) -> None:
+def test_xray_page_endpoint_returns_composite_png(tmp_path: Path, pro_license: str) -> None:
     left = write_pdf(tmp_path / "x-l.pdf", [["Invoice", "Total: 1000 EUR"]])
     right = write_pdf(tmp_path / "x-r.pdf", [["Invoice", "Total: 1250 EUR"]])
 

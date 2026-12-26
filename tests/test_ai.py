@@ -104,7 +104,7 @@ def test_build_comparison_digest_and_analyze_with_mock_llm(
     assert analysis.items[1].category == "layout"
 
 
-def test_ai_web_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_ai_web_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, pro_license: str) -> None:
     monkeypatch.setenv("DIFFANYDOC_AI_DIR", str(tmp_path / "ai_web"))
     client = TestClient(create_app())
 

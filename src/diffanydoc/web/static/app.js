@@ -178,6 +178,8 @@ function renderLanguageMenu() {
   const menu = $("#lang-menu");
   const current = $("#lang-current");
   if (current) current.textContent = i18n.lang.toUpperCase();
+  const langSelect = $("#settings-language-select");
+  if (langSelect) langSelect.value = i18n.lang;
   const button = $("#lang-button");
   if (button) {
     button.setAttribute(
@@ -479,6 +481,7 @@ function setupDialogs() {
 
 function openSettings() {
   closeMenus();
+  loadLicenseStatus();
   loadIntegrationStatus();
   loadAiStatus();
   if ($("#settings-dialog")) $("#settings-dialog").showModal();
@@ -5456,12 +5459,19 @@ for (const id of ["#export", "#export-pdf", "#export-bar-html", "#export-bar-pdf
   if (link) {
     link.addEventListener("click", (event) => {
       closeMenus();
+      if ((id === "#export-pdf" || id === "#export-bar-pdf") && !requireProUI()) {
+        event.preventDefault();
+        return;
+      }
       openExternal(event, link.getAttribute("href"));
     });
   }
 }
 if ($("#export-bar-docx")) {
-  $("#export-bar-docx").addEventListener("click", () => closeMenus());
+  $("#export-bar-docx").addEventListener("click", (event) => {
+    closeMenus();
+    if (!requireProUI()) event.preventDefault();
+  });
 }
 
 function swapSides({ rerun = false } = {}) {
@@ -5981,6 +5991,7 @@ async function init() {
   await loadLanguage(preferredLanguage());
   await loadOcrStatus();
   await loadHistory();
+  await loadLicenseStatus();
   await loadIntegrationStatus();
   await restoreFromUrl();
   if (window.pywebview && window.pywebview.api) initDesktop();
@@ -6820,6 +6831,108 @@ $("#settings-ai-preset")?.addEventListener("change", (e) => {
   if (wrap) wrap.hidden = e.target.value !== "custom";
   if (state.aiStatus) syncSettingsAiUI(state.aiStatus);
 });
+/* ---------- Offline Ed25519 License Management ---------- */
+state.license = { active: false, is_pro: false, tier: "free" };
+
+function requireProUI() {
+  if (state.license && state.license.is_pro) return true;
+  showToast(i18n.t("settings.license.proRequired"), true);
+  openSettings();
+  return false;
+}
+
+function renderLicenseStatus(info) {
+  state.license = info || { active: false, is_pro: false, tier: "free" };
+  const pill = $("#settings-license-pill");
+  const meta = $("#settings-license-meta");
+  const removeBtn = $("#settings-license-remove");
+  if (!pill) return;
+  const active = Boolean(info && info.active);
+  pill.className = `pref-status-pill ${active ? "installed" : "not-installed"}`;
+  pill.textContent = active
+    ? (info.tier_label || "Pro")
+    : i18n.t("settings.license.free");
+  if (meta) {
+    const parts = [];
+    if (active && info.org_name) parts.push(info.org_name);
+    if (active && info.is_b2b && info.seats) parts.push(`${info.seats} seats`);
+    if (active) {
+      parts.push(
+        info.expires_at
+          ? i18n.t("settings.license.validUntil", { date: info.expires_at })
+          : i18n.t("settings.license.lifetime")
+      );
+    }
+    meta.textContent = parts.length ? ` · ${parts.join(" · ")}` : "";
+  }
+  if (removeBtn) removeBtn.hidden = !active;
+  const aiGroup = $("#settings-ai-group");
+  if (aiGroup) {
+    aiGroup.classList.toggle("pro-locked", !active);
+    for (const ctrl of aiGroup.querySelectorAll("input, select, button")) {
+      ctrl.disabled = !active;
+    }
+  }
+  const aiBadge = $("#settings-ai-pro-badge");
+  if (aiBadge) aiBadge.hidden = active;
+}
+
+async function loadLicenseStatus() {
+  try {
+    const resp = await fetch("/api/license/status");
+    if (!resp.ok) return;
+    renderLicenseStatus(await resp.json());
+  } catch (_) {}
+}
+
+async function activateLicense() {
+  const input = $("#settings-license-input");
+  const msgEl = $("#settings-license-message");
+  const key = input ? input.value.trim() : "";
+  if (!key) {
+    if (msgEl) msgEl.textContent = i18n.t("settings.license.empty");
+    return;
+  }
+  try {
+    const resp = await fetch("/api/license/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    const data = await resp.json();
+    if (data && data.status) renderLicenseStatus(data.status);
+    if (resp.ok && data.ok) {
+      if (input) input.value = "";
+      if (msgEl) msgEl.textContent = i18n.t("settings.license.activated");
+      showToast(i18n.t("settings.license.activated"));
+    } else {
+      const errMsg = (data && data.message) || i18n.t("settings.license.invalid");
+      if (msgEl) msgEl.textContent = errMsg;
+      showToast(errMsg, true);
+    }
+  } catch (err) {
+    if (msgEl) msgEl.textContent = err.message || i18n.t("error.generic");
+  }
+}
+
+async function removeLicense() {
+  const msgEl = $("#settings-license-message");
+  try {
+    const resp = await fetch("/api/license", { method: "DELETE" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.status) renderLicenseStatus(data.status);
+    if (msgEl) msgEl.textContent = i18n.t("settings.license.removed");
+  } catch (_) {}
+}
+
+$("#settings-language-select")?.addEventListener("change", async (event) => {
+  const code = event.target.value;
+  safeStorageSet(LANG_KEY, code);
+  await loadLanguage(code);
+});
+$("#settings-license-activate")?.addEventListener("click", activateLicense);
+$("#settings-license-remove")?.addEventListener("click", removeLicense);
 $("#settings-ai-save")?.addEventListener("click", () => saveAiConfigFromUI());
 $("#settings-ai-download")?.addEventListener("click", () => {
   const preset = $("#settings-ai-preset") ? $("#settings-ai-preset").value : "qwen-0.5b-q2";

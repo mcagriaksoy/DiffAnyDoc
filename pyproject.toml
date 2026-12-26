@@ -25,6 +25,7 @@ dependencies = [
     "pypdfium2>=4",       # Apache-2.0/BSD-3 - PDF rendering
     "Pillow>=10",         # MIT-CMU - image handling
     "rapidocr-onnxruntime>=1.3",  # Apache-2.0 - embedded ONNX OCR engine
+    "cryptography>=41",   # Apache-2.0 OR BSD-3-Clause - offline Ed25519 license verification
 ]
 
 [project.urls]

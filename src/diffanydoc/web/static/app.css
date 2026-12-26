@@ -2784,6 +2784,128 @@ kbd {
   flex-shrink: 0;
 }
 
+.session-tabbar.topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 4px var(--space-2) 0;
+  background: var(--window-bg-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.session-tabbar.topbar .session-tabs {
+  flex: 1 1 auto;
+  align-self: flex-end;
+}
+
+.tabbar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.result-view-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  flex: 0 1 auto;
+  order: 1;
+}
+
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--space-2);
+  padding: 5px var(--space-2);
+  padding-right: 18px;
+}
+
+.result-head .head-end {
+  display: contents;
+}
+
+.result-head .result-tools {
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.result-head .change-nav {
+  order: 2;
+}
+
+.result-head .files {
+  display: none;
+}
+
+.result-head .stats {
+  order: 3;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Keep controls compact so row 1 fits cleanly on 1160px+ windows */
+.result-head .tabs .tab {
+  padding: 0 9px;
+  font-size: 13px;
+}
+
+.result-head .result-tools .flat span {
+  font-size: 13px;
+}
+
+.result-head .zoom span {
+  min-width: 34px;
+}
+
+.pref-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+  color: var(--accent-color);
+  margin-bottom: 6px;
+}
+
+.pref-group.pro-locked .pref-card {
+  opacity: 0.55;
+}
+
+.pref-group.pro-locked .pref-card input,
+.pref-group.pro-locked .pref-card select,
+.pref-group.pro-locked .pref-card button {
+  cursor: not-allowed;
+}
+
 /* ---------- Overview Diff Minimap (TASK-14) ---------- */
 .diff-minimap {
   position: fixed;
