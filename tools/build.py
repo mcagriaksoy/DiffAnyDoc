@@ -38,8 +38,13 @@ SUFFIX = {
     "installer": "-installer.exe",
     "tar": ".tar.gz",
     "appimage": ".AppImage",
+    "dmg": ".dmg",
 }
-TARGETS = {"windows": ("portable", "zip", "installer"), "linux": ("tar", "appimage")}
+TARGETS = {
+    "windows": ("portable", "zip", "installer"),
+    "linux": ("tar", "appimage"),
+    "macos": ("dmg",),
+}
 # kind -> (program, install hint); only kinds that need an external tool.
 TOOLS = {
     "installer": ("ISCC", "install Inno Setup 6 (https://jrsoftware.org/isdl.php)"),
@@ -249,12 +254,71 @@ def appimage() -> Path:
     return target
 
 
+def macos_dmg() -> Path:
+    """Wrap the onedir PyInstaller output into a .app bundle and create a .dmg via hdiutil."""
+    staging = BUILD / "dmg_staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    app_bundle = staging / "DiffAnyDoc.app"
+    macos_dir = app_bundle / "Contents" / "MacOS"
+    res_dir = app_bundle / "Contents" / "Resources"
+    macos_dir.mkdir(parents=True, exist_ok=True)
+    res_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copytree(APP, macos_dir, dirs_exist_ok=True)
+    if (STATIC / "icon.png").is_file():
+        shutil.copy2(STATIC / "icon.png", res_dir / "icon.png")
+
+    plist = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+        '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0"><dict>\n'
+        "  <key>CFBundleName</key><string>DiffAnyDoc</string>\n"
+        "  <key>CFBundleDisplayName</key><string>DiffAnyDoc</string>\n"
+        "  <key>CFBundleIdentifier</key><string>com.diffanydoc.desktop</string>\n"
+        f"  <key>CFBundleVersion</key><string>{__version__}</string>\n"
+        f"  <key>CFBundleShortVersionString</key><string>{__version__}</string>\n"
+        "  <key>CFBundleExecutable</key><string>DiffAnyDoc</string>\n"
+        "  <key>CFBundlePackageType</key><string>APPL</string>\n"
+        "  <key>NSHighResolutionCapable</key><true/>\n"
+        "</dict></plist>\n"
+    )
+    (app_bundle / "Contents" / "Info.plist").write_text(plist, encoding="utf-8")
+
+    apps_link = staging / "Applications"
+    try:
+        os.symlink("/Applications", apps_link)
+    except OSError:
+        pass
+
+    target = artifact("dmg")
+    if target.exists():
+        target.unlink()
+    subprocess.run(
+        [
+            "hdiutil",
+            "create",
+            "-volname",
+            f"DiffAnyDoc {__version__}",
+            "-srcfolder",
+            str(staging),
+            "-ov",
+            "-format",
+            "UDZO",
+            str(target),
+        ],
+        check=True,
+    )
+    return target
+
+
 BUILDERS = {
     "portable": portable_exe,
     "zip": archive_zip,
     "installer": installer,
     "tar": archive_tar,
     "appimage": appimage,
+    "dmg": macos_dmg,
 }
 
 
