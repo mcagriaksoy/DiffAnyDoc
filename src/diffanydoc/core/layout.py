@@ -471,7 +471,7 @@ def paginate_document(
     for p in doc.pages:
         all_blocks.extend(p.blocks)
 
-    build_word_spans = len(all_blocks) <= 600
+    build_word_spans = len(all_blocks) <= 2000
     pages: list[Page] = []
     current_page_idx = 0
     current_blocks: list[Block] = []

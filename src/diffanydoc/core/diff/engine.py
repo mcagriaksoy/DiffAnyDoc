@@ -280,6 +280,10 @@ def compare(
                     if projected is not None:
                         return projected
                     reject_office_preview(doc.path)
+            else:
+                # Keep render_page() on the exact same built-in A4 layout as
+                # paginate_document() so diff boxes never drift from the image.
+                reject_office_preview(doc.path)
         return paginate_document(doc)
 
     left_doc = _layout_doc(left_doc)
@@ -706,7 +710,11 @@ def _refine_replacement(
     i = j = 0
     while i < len(left) and j < len(right):
         a, b = left[i], right[j]
-        if exact_moved_keys:
+        sim = line_similarity(a, b)
+        # Never split near-identical in-place edits into fake delete+insert just
+        # because one side's text also repeats elsewhere in the document.
+        in_place_edit = sim >= 0.80 or (len(left) == len(right) and sim >= 0.55)
+        if exact_moved_keys and not in_place_edit:
             ka = a.norm.strip().casefold()
             kb = b.norm.strip().casefold()
             if ka != kb:
@@ -724,7 +732,6 @@ def _refine_replacement(
                     i += 1
                     j += 1
                     continue
-        sim = line_similarity(a, b)
         if sim >= threshold or (len(left) == len(right) and sim >= 0.2):
             rows.append(_replace_row(a, b, tolerance=tolerance))
             i += 1
