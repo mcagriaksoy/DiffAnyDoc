@@ -32,7 +32,7 @@
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="https://diffanydoc.com/llms.txt">
   <link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
   <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
-  <link rel="stylesheet" href="../style.css?v=20261217b">
+  <link rel="stylesheet" href="../style.css?v=20261226b">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -240,6 +240,38 @@
               <div class="split-meta" data-i18n="f4_meta">Çoklu sekme oturumları + Track Changes .docx dışa aktarma</div>
             </div>
           </article>
+
+          <article class="split-row">
+            <div class="split-media semantic-demo-wrap">
+              <div class="semantic-demo" aria-label="Anlamsal Paragraf Eşleştirme örneği">
+                <div class="sem-demo-head">
+                  <span class="sem-demo-tag">ONNX · 100 DİL · %100 ÇEVRİMDIŞI</span>
+                  <span class="sem-demo-pill">≈ %92 Anlamsal eşleşme</span>
+                </div>
+                <div class="sem-demo-cols">
+                  <div class="sem-demo-box">
+                    <div class="sem-demo-side">A — Sozlesme_v1.docx</div>
+                    <p>“Ödeme fatura tarihinden itibaren <strong>30 takvim günü</strong> içinde yapılır.”</p>
+                  </div>
+                  <div class="sem-demo-arrow" aria-hidden="true">⇄</div>
+                  <div class="sem-demo-box">
+                    <div class="sem-demo-side">B — Sozlesme_v2.docx</div>
+                    <p>“Fatura bedelinin vadesi <strong>bir aydır</strong> ve havale ile ödenir.”</p>
+                  </div>
+                </div>
+                <div class="sem-demo-foot">
+                  <span>Klasik diff: yanıltıcı Silme + Ekleme</span>
+                  <span>→ DiffAnyDoc: tek yeniden yazılmış madde olarak eşler</span>
+                </div>
+              </div>
+            </div>
+            <div class="split-body">
+              <span class="split-kicker" data-i18n="f5_badge">ONNX · 100 Dil</span>
+              <h3 data-i18n="f5_title">Anlamsal Paragraf Eşleştirme</h3>
+              <p data-i18n="f5_desc">Bir sözleşme maddesi, şirket politikası veya teknik şartname tamamen farklı kelimelerle yeniden yazıldığında klasik fark araçları bunu ilgisiz bir Silme + Ekleme gibi gösterir. DiffAnyDoc, yerel ONNX motoru (multilingual-e5-small) ile anlamca aynı paragrafları otomatik eşleştirir.</p>
+              <div class="split-meta" data-i18n="f5_meta">Kullanım alanları: Sözleşme &amp; hukuk incelemesi · Uyum denetimleri · Şartname revizyonları (TR/EN + 100 dil)</div>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -417,6 +449,50 @@
       </div>
     </section>
 
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <h2 class="section-title">Sade, çevrimdışı odaklı fiyatlandırma</h2>
+        <p class="section-lead">Günlük karşılaştırmalar için süresiz ücretsiz. Pro raporlama, X-Ray, redline ve yerel AI için tek seferlik ödeme.</p>
+        <div class="pricing-grid">
+          <article class="pricing-card">
+            <h3>Free</h3>
+            <p class="pricing-price">$0 <span>süresiz</span></p>
+            <ul class="pricing-list">
+              <li>PDF, DOCX, XLSX, CSV, TXT ve kod karşılaştırma</li>
+              <li>Birleşik Sayfa &amp; Farklar + satır satır Metin</li>
+              <li>HTML rapor ve temel OCR</li>
+              <li>%100 çevrimdışı, hesap gerekmez</li>
+            </ul>
+            <a class="btn btn-ghost" href="../download.html">Ücretsiz İndir</a>
+          </article>
+          <article class="pricing-card">
+            <h3>Pro Yıllık</h3>
+            <p class="pricing-price">$29 <span>/ yıl · bireysel ve ticari</span></p>
+            <ul class="pricing-list">
+              <li>Free sürümdeki her şey</li>
+              <li>X-Ray bindirme ve sınırsız OCR</li>
+              <li>PDF denetim raporu ve DOCX Track Changes</li>
+              <li>3-Yollu diff, Klasör CSV ve yerel AI</li>
+            </ul>
+            <a class="btn btn-ghost" href="https://diffanydoc.gumroad.com/l/year" target="_blank" rel="noopener">Yıllık Seç</a>
+          </article>
+          <article class="pricing-card pricing-featured">
+            <span class="pricing-tag">En Avantajlı</span>
+            <h3>Pro Ömür Boyu</h3>
+            <p class="pricing-price">$49 <span>tek seferlik · bireysel ve ticari</span></p>
+            <ul class="pricing-list">
+              <li>Pro Yıllık’taki her şey</li>
+              <li>Tek ödeme, ömür boyu kullanım</li>
+              <li>Offline Ed25519 anahtar (sıfır ağ trafiği)</li>
+              <li>Tüm v1.x güncellemeleri dahil</li>
+            </ul>
+            <a class="btn btn-primary" href="https://diffanydoc.gumroad.com/l/lifetime" target="_blank" rel="noopener">Ömür Boyu Al</a>
+          </article>
+        </div>
+        <p class="pricing-note">Offline Ed25519 lisans anahtarları Gumroad üzerinden e-posta ile teslim edilir ve sıfır ağ trafiğiyle yerelde doğrulanır. Ekip için toplu lisans veya fatura mı gerekiyor? <a href="#contact">Bize yazın</a>.</p>
+      </div>
+    </section>
+
     <section id="faq" class="section">
       <div class="container">
         <h2 class="section-title" data-i18n="faq_title">Sıkça sorulan sorular</h2>
@@ -498,7 +574,7 @@
             <h3 data-i18n="direct_t">Doğrudan Kanallar</h3>
             <p data-i18n="direct_p">E-posta veya GitHub üzerinden ulaşmayı tercih ederseniz:</p>
             <ul class="check-list">
-              <li><span class="check-mark">→</span><span><strong data-i18n="direct_mail">E-posta:</strong> <a href="mailto:contact@diffanydoc.com">contact@diffanydoc.com</a></span></li>
+              <li><span class="check-mark">→</span><span><strong data-i18n="direct_mail">E-posta:</strong> <button type="button" class="email-reveal" data-email-reveal data-u="contact" data-d="diffanydoc" data-t="com" data-i18n="reveal_email">E-postayı göster</button></span></li>
               <li><span class="check-mark">→</span><span><strong data-i18n="direct_bugs">Hata bildirimi:</strong> <a href="https://github.com/mcagriaksoy/DiffAnyDoc/issues" target="_blank" rel="noopener">GitHub Issues</a></span></li>
               <li><span class="check-mark">→</span><span data-i18n="direct_ent">Kurum içi / internetsiz (air-gapped) ekip lisans talepleri doğrudan yanıtlanır.</span></li>
             </ul>
@@ -546,11 +622,11 @@
         <div class="footer-col">
           <h4 data-i18n="foot_guides">Rehberler</h4>
           <ul>
+            <li><a href="../datasheet-revision-diff.html">Datasheet Revision Diff</a></li>
+            <li><a href="../pre-signature-contract-check.html">Pre-Signature Contract Check</a></li>
+            <li><a href="../bom-invoice-price-audit.html">BOM &amp; Invoice Price Audit</a></li>
             <li><a href="../compare-pdf-word.html">PDF vs Word (.docx)</a></li>
             <li><a href="../xray-pdf-diff.html">X-Ray PDF Diff</a></li>
-            <li><a href="../offline-ocr-diff.html">Offline OCR Diff</a></li>
-            <li><a href="../moved-paragraphs-diff.html">Moved Paragraphs</a></li>
-            <li><a href="../audit-proof-document-diff.html">Private AI &amp; Audit</a></li>
             <li><a href="../never-upload-confidential-pdfs.html">Why Offline Matters</a></li>
           </ul>
         </div>
@@ -569,7 +645,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
-        <a class="mono" href="../changelog.html" data-app-version>v0.8.1</a>
+        <a class="mono" href="../changelog.html" data-app-version>v1.0.0</a>
       </div>
     </div>
   </footer>
@@ -581,6 +657,6 @@
     <img id="dialog-img" src="" alt="">
   </dialog>
 
-  <script src="../app.js?v=20261217b" defer></script>
+  <script src="../app.js?v=20261226b" defer></script>
 </body>
 </html>

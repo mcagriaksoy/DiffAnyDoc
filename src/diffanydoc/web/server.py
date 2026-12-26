@@ -6,6 +6,7 @@ frontend later without touching the engine.
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 import tempfile
@@ -167,6 +168,9 @@ def create_app() -> FastAPI:
     @app.post("/api/ai/config")
     def ai_config_endpoint(body: dict[str, Any]) -> dict[str, Any]:
         from ..core.ai import get_status, load_config, save_config, stop_server
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         cfg = load_config()
         if "preset" in body:
@@ -195,6 +199,9 @@ def create_app() -> FastAPI:
     @app.post("/api/ai/download")
     def ai_download_endpoint(body: dict[str, Any]) -> dict[str, Any]:
         from ..core.ai import AiError, cancel_download, get_status, start_download
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         action = str(body.get("action") or "start")
         if action == "cancel":
@@ -205,6 +212,44 @@ def create_app() -> FastAPI:
             start_download(preset=preset)
             return get_status()
         except AiError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/semantic/status")
+    def semantic_status_endpoint() -> dict[str, Any]:
+        from ..core.semantic import get_semantic_status
+
+        return get_semantic_status()
+
+    @app.post("/api/semantic/config")
+    def semantic_config_endpoint(body: dict[str, Any]) -> dict[str, Any]:
+        from ..core.semantic import get_semantic_status, save_semantic_config
+
+        model_id = str(body.get("model_id") or "").strip() or None
+        enabled = bool(body["enabled"]) if "enabled" in body else None
+        try:
+            save_semantic_config(model_id=model_id, enabled=enabled)
+            return get_semantic_status()
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/semantic/download")
+    def semantic_download_endpoint(body: dict[str, Any] | None = None) -> dict[str, Any]:
+        from ..core.semantic import (
+            cancel_semantic_download,
+            get_semantic_status,
+            start_semantic_download,
+        )
+
+        payload = body or {}
+        action = str(payload.get("action") or "start")
+        if action == "cancel":
+            cancel_semantic_download()
+            return get_semantic_status()
+        model_id = str(payload.get("model_id") or "").strip() or None
+        try:
+            start_semantic_download(model_id=model_id)
+            return get_semantic_status()
+        except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/integrate/status")
@@ -298,6 +343,7 @@ def create_app() -> FastAPI:
         numeric_tolerance: float | None = Form(None),
         ignore_headers_footers: bool = Form(False),
         compare_mode: str = Form("strict"),
+        semantic_match: bool = Form(True),
     ) -> JSONResponse:
         directory = Path(tempfile.mkdtemp(prefix="diffanydoc-pre-"))
         try:
@@ -356,6 +402,28 @@ def create_app() -> FastAPI:
 
         return {"entries": history.remove(entry_id)}
 
+    @app.get("/api/license/status")
+    def license_status() -> dict[str, Any]:
+        from ..licensing import get_license_status
+
+        return get_license_status()
+
+    @app.post("/api/license/activate")
+    def license_activate(body: dict[str, Any]) -> JSONResponse:
+        from ..licensing import get_license_manager
+
+        raw = str(body.get("key") or body.get("path") or "").strip()
+        ok, msg, info = get_license_manager().activate(raw)
+        if not ok:
+            return JSONResponse({"ok": False, "message": msg, "status": info}, status_code=400)
+        return JSONResponse({"ok": True, "message": msg, "status": info})
+
+    @app.delete("/api/license")
+    def license_deactivate() -> dict[str, Any]:
+        from ..licensing import get_license_manager
+
+        return {"ok": True, "status": get_license_manager().deactivate()}
+
     @app.get("/api/system/theme")
     def system_theme() -> dict[str, Any]:
         return {"accent": accent_color(), "platform": sys.platform}
@@ -389,6 +457,7 @@ def create_app() -> FastAPI:
         numeric_tolerance: float | None = Form(None),
         ignore_headers_footers: bool = Form(False),
         compare_mode: str = Form("strict"),
+        semantic_match: bool = Form(True),
     ) -> JSONResponse:
         directory = Path(tempfile.mkdtemp(prefix="diffanydoc-"))
         try:
@@ -421,6 +490,7 @@ def create_app() -> FastAPI:
                 numeric_tolerance,
                 ignore_headers_footers,
                 compare_mode,
+                semantic_match=semantic_match,
             )
         except Exception:
             shutil.rmtree(directory, ignore_errors=True)
@@ -448,6 +518,7 @@ def create_app() -> FastAPI:
             float(body["numeric_tolerance"]) if body.get("numeric_tolerance") is not None else None,
             bool(body.get("ignore_headers_footers", False)),
             str(body.get("compare_mode", "strict")),
+            semantic_match=bool(body.get("semantic_match", True)),
         )
         return JSONResponse(_summary(comparison))
 
@@ -471,6 +542,9 @@ def create_app() -> FastAPI:
     def compare_directories_csv_endpoint(body: dict[str, Any]) -> Response:
         import csv
         import io
+        from ..licensing import require_pro
+
+        require_pro("folder_csv")
 
         left = str(body.get("left", "")).strip()
         right = str(body.get("right", "")).strip()
@@ -550,6 +624,7 @@ def create_app() -> FastAPI:
             numeric_tolerance,
             bool(body.get("ignore_headers_footers", prev_opts.get("ignore_headers_footers", False))),
             str(body.get("compare_mode", prev_opts.get("compare_mode", "strict"))),
+            semantic_match=bool(body.get("semantic_match", prev_opts.get("semantic_match", True))),
             existing_id=existing.id,
             existing_dir=existing.directory,
         )
@@ -558,6 +633,9 @@ def create_app() -> FastAPI:
     @app.post("/api/compare/{comparison_id}/ai")
     def analyze_with_ai(comparison_id: str, body: dict[str, Any] | None = None) -> JSONResponse:
         from ..core.ai import AiError, analyze_comparison
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         comparison = _get(comparison_id)
         lang = str((body or {}).get("language") or (body or {}).get("lang") or "tr")
@@ -573,6 +651,9 @@ def create_app() -> FastAPI:
         comparison_id: str, body: dict[str, Any]
     ) -> JSONResponse:
         from ..core.ai import AiError, explain_row_with_ai
+        from ..licensing import require_pro
+
+        require_pro("local_ai")
 
         comparison = _get(comparison_id)
         row_index = int(body.get("row_index", -1))
@@ -593,6 +674,9 @@ def create_app() -> FastAPI:
         lang: str | None = None,
         diff_only: bool = False,
     ) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("pdf_report")
         comparison = _get(comparison_id)
         pdf_bytes = render_pdf(comparison.result, language=lang, diff_only=diff_only)
         filename = f"diffanydoc-report-{comparison_id[:8]}.pdf"
@@ -618,7 +702,7 @@ def create_app() -> FastAPI:
             comparison.payload.get(side, {}).get("name")
             or f"merged-{side}.txt"
         )
-        stem = Path(source_name).stem or f"merged-{side}"
+        stem = re.sub(r'["\\\r\n]', "_", Path(source_name).stem or f"merged-{side}")
         suffix = Path(source_name).suffix.lower()
         ext = suffix if suffix in (".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml") else ".txt"
         filename = f"{stem}-merged{ext}"
@@ -632,7 +716,7 @@ def create_app() -> FastAPI:
 
     @app.post("/api/compare/{comparison_id}/save/{side}")
     def save_merged(comparison_id: str, side: str, body: dict[str, Any]) -> dict[str, Any]:
-        from ..core.report.save import write_merged_document
+        from ..core.report.save import can_save_inplace, write_merged_document
 
         comparison = _get(comparison_id)
         if side not in ("left", "right"):
@@ -648,6 +732,14 @@ def create_app() -> FastAPI:
             raise HTTPException(
                 status_code=400,
                 detail="Original file path is not writable directly; use Save As instead.",
+            )
+        if not can_save_inplace(target):
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"In-place save is not supported for {target.suffix.lower() or 'this'} files "
+                    "to prevent data corruption. Use Save As (.txt) instead."
+                ),
             )
         content = str(body.get("content") or "")
         edits = body.get("edits") if isinstance(body.get("edits"), list) else None
@@ -666,7 +758,7 @@ def create_app() -> FastAPI:
             comparison.payload.get(side, {}).get("name")
             or (source.name if source else f"merged-{side}.txt")
         )
-        stem = Path(source_name).stem or f"merged-{side}"
+        stem = re.sub(r'["\\\r\n]', "_", Path(source_name).stem or f"merged-{side}")
         suffix = Path(source_name).suffix.lower()
         content = str(body.get("content") or "")
         edits = body.get("edits") if isinstance(body.get("edits"), list) else None
@@ -713,6 +805,9 @@ def create_app() -> FastAPI:
     def get_xray_page(
         comparison_id: str, left_index: int, right_index: int, dpi: int = 110
     ) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("xray")
         comparison = _get(comparison_id)
         if not (is_renderable_path(comparison.left) and is_renderable_path(comparison.right)):
             raise HTTPException(
@@ -759,6 +854,9 @@ def create_app() -> FastAPI:
 
     @app.get("/api/compare/{comparison_id}/export-redline")
     def export_redline_docx(comparison_id: str) -> Response:
+        from ..licensing import require_pro
+
+        require_pro("docx_redline")
         comparison = _get(comparison_id)
         payload = render_redline_docx(comparison.result)
         return Response(
@@ -769,6 +867,9 @@ def create_app() -> FastAPI:
 
     @app.post("/api/compare-three-way")
     def compare_three_way_endpoint(body: dict[str, Any]) -> JSONResponse:
+        from ..licensing import require_pro
+
+        require_pro("three_way")
         base_path = Path(str(body.get("base", ""))).expanduser()
         left_path = Path(str(body.get("left", ""))).expanduser()
         right_path = Path(str(body.get("right", ""))).expanduser()
@@ -788,6 +889,15 @@ def create_app() -> FastAPI:
     @app.exception_handler(OcrError)
     async def _ocr_error(_request: Any, exc: OcrError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=400)
+
+    from ..licensing import ProRequiredError
+
+    @app.exception_handler(ProRequiredError)
+    async def _pro_required_error(_request: Any, exc: ProRequiredError) -> JSONResponse:
+        return JSONResponse(
+            {"detail": str(exc), "code": "pro_required", "feature": exc.feature},
+            status_code=402,
+        )
 
     @app.exception_handler(AdapterError)
     async def _adapter_error(_request: Any, exc: AdapterError) -> JSONResponse:
@@ -846,6 +956,7 @@ def _run_compare(
     numeric_tolerance: float | None = None,
     ignore_headers_footers: bool = False,
     compare_mode: str = "strict",
+    semantic_match: bool = False,
     existing_id: str | None = None,
     existing_dir: Path | None = None,
 ) -> Comparison:
@@ -862,6 +973,7 @@ def _run_compare(
         numeric_tolerance=numeric_tolerance,
         ignore_headers_footers=ignore_headers_footers,
         compare_mode=compare_mode,
+        semantic_match=semantic_match,
     )
     try:
         result = compare(left_path, right_path, options)
@@ -878,6 +990,7 @@ def _run_compare(
             numeric_tolerance=numeric_tolerance,
             ignore_headers_footers=ignore_headers_footers,
             compare_mode=compare_mode,
+            semantic_match=semantic_match,
         )
         result = compare(left_path, right_path, options)
 
@@ -892,12 +1005,26 @@ def _run_compare(
         "right": is_renderable_path(right_path) if right_path else True,
     }
     payload["rects"] = change_rects(result)
+    from ..core.semantic import is_semantic_available
+
+    sem_matches = sum(
+        1
+        for r in result.rows
+        if (r.right and r.right.style and r.right.style.get("semantic_match"))
+        or (r.left and r.left.style and r.left.style.get("semantic_match"))
+    )
+    payload["semantic"] = {
+        "active": bool(semantic_match and is_semantic_available()),
+        "matches": sem_matches,
+    }
 
     comp_dir = existing_dir or directory or Path(tempfile.gettempdir())
     sys_tmp = Path(tempfile.gettempdir()).resolve()
 
+    from ..core.report.save import can_save_inplace
+
     def _is_writable_path(p: Path | None) -> bool:
-        if p is None or not p.is_file():
+        if p is None or not p.is_file() or not can_save_inplace(p):
             return False
         try:
             c_dir = comp_dir.resolve()
@@ -912,7 +1039,7 @@ def _run_compare(
     if isinstance(payload.get("right"), dict):
         payload["right"]["writable"] = _is_writable_path(right_path)
 
-    comp_id = existing_id or (uuid.uuid4().hex if directory else uuid.uuid4().hex)
+    comp_id = existing_id or uuid.uuid4().hex
     comparison = Comparison(
         id=comp_id,
         directory=comp_dir,
@@ -928,34 +1055,21 @@ def _run_compare(
     return comparison
 
 
-def _rects(result: DiffResult) -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """Per-page rectangles of changed lines, for the PDF overlay."""
-    rects: dict[str, dict[str, list[dict[str, Any]]]] = {"left": {}, "right": {}}
-    for row in result.rows:
-        if row.kind == "equal":
-            continue
-        for side in ("left", "right"):
-            line = row.left if side == "left" else row.right
-            if line is None or line.bbox is None:
-                continue
-            rects[side].setdefault(str(line.page), []).append(
-                {
-                    "x0": line.bbox[0],
-                    "top": line.bbox[1],
-                    "x1": line.bbox[2],
-                    "bottom": line.bbox[3],
-                    "kind": row.kind,
-                    "text": line.text,
-                }
-            )
-    return rects
+def _purge_xray_cache(comparison_id: str) -> None:
+    """Drop cached X-Ray PNG bytes belonging to a comparison."""
+    stale = [key for key in _XRAY_CACHE if key[0] == comparison_id]
+    for key in stale:
+        _XRAY_CACHE.pop(key, None)
 
 
 def _remember(comparison: Comparison) -> None:
+    if comparison.id in _COMPARISONS:
+        _purge_xray_cache(comparison.id)
     _COMPARISONS[comparison.id] = comparison
     _COMPARISONS.move_to_end(comparison.id)
     while len(_COMPARISONS) > MAX_COMPARISONS:
         _, expired = _COMPARISONS.popitem(last=False)
+        _purge_xray_cache(expired.id)
         if expired.directory.name.startswith("diffanydoc-"):
             shutil.rmtree(expired.directory, ignore_errors=True)
 

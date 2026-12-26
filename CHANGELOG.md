@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] - 2026-12-26
+
+### Added
+- **Offline Ed25519 Licensing & Free/Pro Tiers (`licensing.py`, `web/server.py`, `index.html`, `app.js`, `app.css`)**:
+  - 100% offline signed `DADC-...` license verification with zero network calls, silent activation paths, Settings → License card, and inline `Pro` badges for Pro features (PDF Audit Report, Word Track Changes `.docx`, X-Ray Overlay, 3-Way Diff, Folder CSV Export, and Local AI).
+- **Unified Browser-Style Header & Language Switcher (`index.html`, `app.js`, `app.css`)**:
+  - Compact two-row browser-style tab/toolbar layout with inline comparison stats, and moved the UI language selector into Settings.
+- **macOS `.app` / `.dmg` Packaging Target (`tools/build.py`, `.github/workflows/release.yml`)**:
+  - Added macOS release build target alongside Windows (Installer + Portable) and Linux (AppImage + `.tar.gz`).
+- **Website Pricing & Gumroad Launch (`site/`)**:
+  - Added simplified **Free (`$0`)**, **Pro Annual (`$29/year`)**, and **Pro Lifetime (`$49 one-time`)** pricing section for personal and business use, wired to Gumroad.
+
+### Fixed
+- **Large `.docx` hang at 92% (`core/diff/engine.py`)**: Skipped LibreOffice preview & PDF geometry projection for large `.docx` files (`> 4 MB` or `> 400` blocks), falling back immediately to fast built-in pagination.
+- **Memory & resource leaks (`web/server.py`, `core/render.py`, `core/report/pdf.py`)**: Purged `_XRAY_CACHE` entries on comparison eviction/replacement, explicitly closed `pypdfium2` page handles, guarded `_IMAGES`/`_PNGS` cache access with `_LOCK`, and bounded `_FONT_CACHE` with `lru_cache(maxsize=32)`.
+- **Missing `re` import (`web/server.py`)**: Fixed `NameError` in `export_merged`.
+
 ## [0.8.2] - 2026-12-17
 
 ### Added

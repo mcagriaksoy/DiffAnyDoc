@@ -72,7 +72,7 @@ def test_metadata_and_hidden_chars_endpoint(client: TestClient, tmp_path: Path) 
     assert direct["hidden_characters"]["right_total"] == 1
 
 
-def test_docx_redline_export(client: TestClient, tmp_path: Path) -> None:
+def test_docx_redline_export(client: TestClient, tmp_path: Path, pro_license: str) -> None:
     a = tmp_path / "v1.txt"
     b = tmp_path / "v2.txt"
     a.write_text("Line one\nPay 30 days\n", encoding="utf-8")
@@ -100,7 +100,7 @@ def test_docx_redline_export(client: TestClient, tmp_path: Path) -> None:
     )
 
 
-def test_three_way_compare_and_endpoint(client: TestClient, tmp_path: Path) -> None:
+def test_three_way_compare_and_endpoint(client: TestClient, tmp_path: Path, pro_license: str) -> None:
     base = tmp_path / "base.txt"
     left = tmp_path / "left.txt"
     right = tmp_path / "right.txt"
@@ -122,7 +122,7 @@ def test_three_way_compare_and_endpoint(client: TestClient, tmp_path: Path) -> N
     assert resp.json()["stats"]["conflicts"] == 1
 
 
-def test_detailed_folder_csv_summary(client: TestClient, tmp_path: Path) -> None:
+def test_detailed_folder_csv_summary(client: TestClient, tmp_path: Path, pro_license: str) -> None:
     d1 = tmp_path / "dir_a"
     d2 = tmp_path / "dir_b"
     d1.mkdir()

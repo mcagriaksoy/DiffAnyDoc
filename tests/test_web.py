@@ -175,7 +175,7 @@ def test_export_merged_side_endpoint(tmp_path: Path) -> None:
     assert "satır 2 sağ" in exp_right.text
 
 
-def test_xray_page_endpoint_returns_composite_png(tmp_path: Path) -> None:
+def test_xray_page_endpoint_returns_composite_png(tmp_path: Path, pro_license: str) -> None:
     left = write_pdf(tmp_path / "x-l.pdf", [["Invoice", "Total: 1000 EUR"]])
     right = write_pdf(tmp_path / "x-r.pdf", [["Invoice", "Total: 1250 EUR"]])
 
@@ -347,3 +347,37 @@ def test_tr_seo_layer_and_sitemap() -> None:
     assert "application/xml" in sitemap.headers["content-type"]
     assert "/tr" in sitemap.text
     assert 'hreflang="tr"' in sitemap.text
+
+
+def test_refuse_inplace_save_on_pdf_prevents_corruption(tmp_path: Path) -> None:
+    import pytest
+    from diffanydoc.core.report.save import can_save_inplace, write_merged_document
+
+    left_pdf = write_pdf(tmp_path / "a.pdf", [["Line one"]])
+    right_pdf = write_pdf(tmp_path / "b.pdf", [["Line two"]])
+    orig_bytes = left_pdf.read_bytes()
+
+    assert can_save_inplace(left_pdf) is False
+    assert can_save_inplace(tmp_path / "note.txt") is True
+    assert can_save_inplace(tmp_path / "doc.docx") is True
+
+    with pytest.raises(ValueError, match="binary/unsupported"):
+        write_merged_document(left_pdf, "overwritten plain text")
+    assert left_pdf.read_bytes() == orig_bytes
+
+    client = _client()
+    resp = client.post(
+        "/api/compare-paths",
+        json={"left": str(left_pdf), "right": str(right_pdf), "visual": False, "ocr": False},
+    )
+    assert resp.status_code == 200
+    payload = resp.json()
+    assert payload["left"]["writable"] is False
+    assert payload["right"]["writable"] is False
+
+    save_resp = client.post(
+        f"/api/compare/{payload['id']}/save/left",
+        json={"content": "corrupted?"},
+    )
+    assert save_resp.status_code == 400
+    assert left_pdf.read_bytes() == orig_bytes

@@ -810,6 +810,131 @@ body.boxes-off #box-color-wrap {
   line-height: 1.45;
 }
 
+.semantic-match-pill {
+  background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+  color: var(--accent-color);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 32%, transparent);
+  font-weight: 600;
+}
+
+.semantic-stat-hit {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+.semantic-flag-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 16px;
+  flex: none;
+}
+
+.semantic-flag-icon svg {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  display: block;
+}
+
+.pref-row.is-disabled {
+  opacity: 0.48;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ai-summary-lead {
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.ai-summary-list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-color);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ai-summary-list li::marker {
+  color: var(--accent-color);
+  font-weight: 600;
+}
+
+/* ---------- Start screen What's New banner (GNOME HIG AdwBanner) ---------- */
+.whats-new-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--accent-color) 32%, var(--border-color));
+  background: color-mix(in srgb, var(--accent-color) 7%, var(--view-bg-color));
+}
+
+.whats-new-banner[hidden] {
+  display: none;
+}
+
+.whats-new-badge {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-bg-color);
+  color: var(--accent-fg-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.whats-new-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.whats-new-copy strong {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.whats-new-copy span {
+  color: var(--dim-label-color);
+}
+
+.whats-new-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.whats-new-try {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--accent-color) 40%, var(--border-color));
+  color: var(--accent-color);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.whats-new-close {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
 .unsaved-error {
   margin: 0 0 12px;
   padding: 8px 12px;
@@ -1424,23 +1549,29 @@ body.boxes-off #box-color-wrap {
 
 .gutter-copy {
   flex: none;
-  width: 18px;
-  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--dim-label-color);
-  font-size: 14px;
+  color: var(--text-color);
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  opacity: 0.7;
+  opacity: 0.85;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
 }
 
 .gutter-copy:hover,
 .gutter-copy:focus-visible {
   background: var(--hover-tint);
-  color: var(--text-color);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
   opacity: 1;
 }
 
@@ -2604,7 +2735,12 @@ kbd {
   gap: 0;
 }
 
-.pref-row > .switch > span {
+.pref-row .switch {
+  gap: 0;
+  padding: 0;
+}
+
+.pref-row .switch > span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -2652,6 +2788,141 @@ kbd {
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
+}
+
+.session-tabbar.topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 4px var(--space-2) 0;
+  background: var(--window-bg-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.session-tabbar.topbar .session-tabs {
+  flex: 1 1 auto;
+  align-self: flex-end;
+}
+
+.tabbar-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  padding-bottom: 4px;
+}
+
+.result-view-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  flex: 0 1 auto;
+  order: 1;
+}
+
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px var(--space-2);
+  padding: 5px var(--space-2);
+  padding-right: 18px;
+}
+
+.result-head .head-end {
+  display: contents;
+}
+
+.result-head .result-tools {
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.result-head .change-nav {
+  order: 2;
+}
+
+.result-head .files {
+  display: none;
+}
+
+.result-head .stats {
+  order: 3;
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-top: 0;
+  border-top: 0;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Keep controls compact so row 1 fits cleanly on 1160px+ windows */
+.result-head .tabs .tab {
+  padding: 0 9px;
+  font-size: 13px;
+}
+
+.result-head .result-tools .flat span {
+  font-size: 13px;
+}
+
+.result-head .zoom span {
+  min-width: 34px;
+}
+
+.pref-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pro-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent-color) 15%, transparent);
+  color: var(--accent-color);
+  margin-bottom: 6px;
+}
+
+.pro-badge.pro-inline {
+  margin-bottom: 0;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 9.5px;
+  line-height: 15px;
+  vertical-align: middle;
+}
+
+.menu-item-pro {
+  justify-content: space-between;
+}
+
+.pref-group.pro-locked .pref-card {
+  opacity: 0.55;
+}
+
+.pref-group.pro-locked .pref-card input,
+.pref-group.pro-locked .pref-card select,
+.pref-group.pro-locked .pref-card button {
+  cursor: not-allowed;
 }
 
 /* ---------- Overview Diff Minimap (TASK-14) ---------- */
@@ -3890,23 +4161,24 @@ body.diffs-hidden .diff-sidebar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 26px;
-  height: 22px;
-  padding: 0 6px;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 7px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
   background: var(--window-bg-color);
-  color: var(--dim-label-color);
+  color: var(--text-color);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 15px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 120ms ease-out;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
 .diff-merge-btn:hover {
   background: var(--hover-tint);
-  color: var(--text-color);
+  color: var(--accent-color);
   border-color: var(--accent-color);
 }
 
@@ -4120,4 +4392,123 @@ body.diffs-hidden .diff-sidebar {
   text-align: center;
   font-size: var(--font-size-caption);
   color: var(--dim-label-color);
+}
+
+/* X-Ray Pro preview card (shown instead of blank 402 pages on Free plan) */
+.xray-pro-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 420px);
+  gap: 24px;
+  align-items: center;
+  max-width: 960px;
+  margin: 28px auto;
+  padding: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--view-bg-color);
+}
+
+.xray-pro-title {
+  margin: 4px 0 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.xray-pro-desc {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--dim-label-color);
+}
+
+.xray-pro-list {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-color);
+}
+
+.xray-pro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.xray-pro-actions a.flat {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.xray-pro-preview {
+  margin: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 8px);
+  overflow: hidden;
+  background: var(--window-bg-color);
+}
+
+.xray-pro-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.xray-pro-preview figcaption {
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--dim-label-color);
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+@media (max-width: 780px) {
+  .xray-pro-card {
+    grid-template-columns: 1fr;
+    margin: 16px;
+    padding: 20px;
+  }
+}
+
+.xray-pro-card--single {
+  grid-template-columns: 1fr;
+  max-width: 600px;
+}
+
+.xray-pro-card--dialog {
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pro-feature-dialog {
+  position: relative;
+  width: min(92vw, 900px);
+  max-width: 900px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--view-bg-color);
+  color: var(--text-color);
+}
+
+.pro-feature-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.pro-feature-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  border-radius: 999px;
 }

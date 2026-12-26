@@ -66,7 +66,7 @@ def test_artifact_names_and_targets_per_platform() -> None:
     build = _build()
     names = {
         build.artifact_name("1.2.3", plat, "x86_64", kind)
-        for plat in ("windows", "linux")
+        for plat in ("windows", "linux", "macos")
         for kind in build.targets(plat)
     }
     assert names == {
@@ -75,9 +75,10 @@ def test_artifact_names_and_targets_per_platform() -> None:
         "DiffAnyDoc-1.2.3-windows-x86_64-installer.exe",
         "DiffAnyDoc-1.2.3-linux-x86_64.AppImage",
         "DiffAnyDoc-1.2.3-linux-x86_64.tar.gz",
+        "DiffAnyDoc-1.2.3-macos-x86_64.dmg",
     }
     with pytest.raises(SystemExit):
-        build.targets("macos")
+        build.targets("solaris")
 
 
 def test_missing_build_tool_fails_with_hint(monkeypatch: pytest.MonkeyPatch) -> None:

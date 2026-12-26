@@ -311,23 +311,32 @@ def save_config(config: AiConfig, ai_dir: Path | None = None) -> AiConfig:
 
 def llamafile_binary_path(ai_dir: Path | None = None) -> Path:
     root = ai_dir or default_ai_dir()
-    name = "llamafile.exe" if sys.platform == "win32" else "llamafile"
-    return root / "bin" / name
+    # Versioned filename avoids Windows WinError 5 locks when upgrading from an older binary.
+    name = f"llamafile-{LLAMAFILE_VERSION}.exe" if sys.platform == "win32" else f"llamafile-{LLAMAFILE_VERSION}"
+    versioned = root / "bin" / name
+    if versioned.is_file():
+        return versioned
+    legacy = root / "bin" / ("llamafile.exe" if sys.platform == "win32" else "llamafile")
+    if legacy.is_file() and _is_llamafile_version_marker(root):
+        return legacy
+    return versioned
 
 
 def _llamafile_version_path(ai_dir: Path | None = None) -> Path:
-    return llamafile_binary_path(ai_dir).parent / "llamafile.version"
+    return (ai_dir or default_ai_dir()) / "bin" / "llamafile.version"
 
 
-def _is_llamafile_current(ai_dir: Path | None = None) -> bool:
-    bin_dest = llamafile_binary_path(ai_dir)
-    if not (bin_dest.is_file() and bin_dest.stat().st_size > 1024 * 100):
-        return False
+def _is_llamafile_version_marker(ai_dir: Path | None = None) -> bool:
     ver_file = _llamafile_version_path(ai_dir)
     try:
         return ver_file.read_text(encoding="utf-8").strip() == LLAMAFILE_VERSION
     except OSError:
         return False
+
+
+def _is_llamafile_current(ai_dir: Path | None = None) -> bool:
+    bin_dest = llamafile_binary_path(ai_dir)
+    return bin_dest.is_file() and bin_dest.stat().st_size > 1024 * 100 and _is_llamafile_version_marker(ai_dir)
 
 
 def model_file_path(preset: str, ai_dir: Path | None = None) -> Path | None:
@@ -413,7 +422,14 @@ def _download_file(url: str, dest: Path, stage_name: str, base_done: int, grand_
                     if total > 0:
                         _DOWNLOAD_STATE["total_bytes"] = total
                         _DOWNLOAD_STATE["percent"] = round(min(99.9, (done * 100.0) / total), 1)
-    os.replace(tmp_file, dest)
+    for attempt in range(5):
+        try:
+            os.replace(tmp_file, dest)
+            break
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.35 * (attempt + 1))
     return done
 
 
@@ -615,7 +631,6 @@ def ensure_server_running(
         cmd = [
             *cmd_prefix,
             "--server",
-            "--nobrowser",
             "--host",
             "127.0.0.1",
             "--port",
@@ -844,7 +859,9 @@ def _chat_completion(
     payload = {
         "model": model_name,
         "messages": messages,
-        "temperature": 0.1,
+        "temperature": 0.15,
+        "repeat_penalty": 1.18,
+        "frequency_penalty": 0.35,
         "max_tokens": max_tokens,
         "stream": False,
     }
@@ -951,39 +968,59 @@ def analyze_comparison(
         "}"
     )
 
-    llm_digest = [
-        {
-            "id": d["id"],
-            "page": d["page"],
-            "type": d["type"],
-            "left": d["left"],
-            "right": d["right"],
-            **(
-                {"movement": d["shift_tr" if is_tr else "shift_en"]}
-                if d.get("moved_on_page")
-                else {}
-            ),
-        }
-        for d in digest
-    ]
-    user_payload = {
-        "document_a": Path(result.left_path).name,
-        "document_b": Path(result.right_path).name,
-        "similarity_pct": round(result.stats.similarity * 100, 1),
-        "differences": llm_digest,
-    }
+    # Format differences as concise human-readable lines rather than raw JSON keys
+    # ("left"/"right"/"type") so compact 0.1B-0.6B models focus on actual content
+    # instead of echoing schema field names.
+    diff_lines_for_llm: list[str] = []
+    for d in digest:
+        dtype = d.get("type")
+        pnum = d.get("page", 1)
+        lt = str(d.get("left") or "").strip()[:160]
+        rt = str(d.get("right") or "").strip()[:160]
+        if dtype == "position_shift_only":
+            mv = d.get("shift_tr" if is_tr else "shift_en") or "moved"
+            diff_lines_for_llm.append(f"#{d['id']} (p.{pnum}) MOVED ({mv}): \"{rt or lt}\"")
+        elif dtype == "added":
+            diff_lines_for_llm.append(f"#{d['id']} (p.{pnum}) ADDED in B: \"{rt}\"")
+        elif dtype == "removed":
+            diff_lines_for_llm.append(f"#{d['id']} (p.{pnum}) REMOVED from A: \"{lt}\"")
+        else:
+            diff_lines_for_llm.append(f"#{d['id']} (p.{pnum}) CHANGED: \"{lt}\" -> \"{rt}\"")
+
+    user_text = (
+        f"Document A: {Path(result.left_path).name}\n"
+        f"Document B: {Path(result.right_path).name}\n"
+        f"Text similarity: {round(result.stats.similarity * 100, 1)}%\n\n"
+        "Differences:\n" + "\n".join(diff_lines_for_llm)
+    )
     messages = [
         {"role": "system", "content": system_prompt},
-        {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+        {"role": "user", "content": user_text},
     ]
 
     raw_reply = _chat_completion(
         base_url,
         cfg.custom_model or model_label,
         messages,
-        max_tokens=min(cfg.max_tokens, 512),
+        max_tokens=min(cfg.max_tokens, 700),
         timeout=cfg.timeout,
     )
+
+    def _clean_plain_summary(text: str, max_chars: int = 700) -> str:
+        cleaned = re.sub(r"<think>.*?</think>", "", str(text or ""), flags=re.DOTALL).strip()
+        cleaned = _strip_technical_jargon(cleaned)
+        # Strip raw Markdown bold/heading markers so plain text never shows "**Tex"
+        cleaned = re.sub(r"\*\*(.*?)\*\*", r"\1", cleaned)
+        cleaned = re.sub(r"(?m)^\s*#{1,4}\s*", "", cleaned)
+        cleaned = cleaned.replace("**", "").strip()
+        if len(cleaned) > max_chars:
+            cleaned = cleaned[:max_chars]
+        # Never end mid-word or mid-sentence: trim to the last complete sentence boundary.
+        if cleaned and cleaned[-1] not in ".!?":
+            last_end = max(cleaned.rfind("."), cleaned.rfind("!"), cleaned.rfind("?"))
+            if last_end >= 24:
+                cleaned = cleaned[: last_end + 1].strip()
+        return cleaned
 
     by_id = {int(d["id"]): d for d in digest}
     parsed = _extract_json_object(raw_reply)
@@ -991,7 +1028,7 @@ def analyze_comparison(
     seen_fids: set[int] = set()
 
     if parsed:
-        summary = _strip_technical_jargon(str(parsed.get("summary") or "").strip())
+        summary = _clean_plain_summary(str(parsed.get("summary") or ""))
         verdict = str(parsed.get("verdict") or "minor_changes").strip()
         if verdict not in ("identical_meaning", "layout_only", "minor_changes", "major_changes"):
             verdict = "minor_changes"
@@ -1021,7 +1058,7 @@ def analyze_comparison(
                     )
                 )
     else:
-        summary = _strip_technical_jargon(raw_reply[:600])
+        summary = _clean_plain_summary(raw_reply)
         all_shifts = all(d.get("type") == "position_shift_only" for d in digest)
         verdict = "layout_only" if all_shifts else "minor_changes"
 
@@ -1120,9 +1157,34 @@ def analyze_comparison(
             )
         )
 
-    if not summary:
-        content_cnt = sum(1 for f in findings if f.category != "layout")
+    def _is_degenerate_summary(text: str) -> bool:
+        if not text or len(text) < 12:
+            return True
+        low = text.casefold()
+        # Reject hallucinated JSON-schema echoing or prompt-placeholder text.
+        junk_phrases = (
+            "modified left page",
+            "modified right page",
+            "2-3 sentence clear summary",
+            "1-2 sentence plain explanation",
+            "short user-friendly title",
+        )
+        if any(p in low for p in junk_phrases):
+            return True
+        # Reject repetition loops (e.g. same sentence repeated 3+ times).
+        parts = [
+            re.sub(r"^\d+\.\s*", "", p).strip().casefold()
+            for p in re.split(r"(?:\n+|(?<=[.!?])\s+|\s+(?=\d+\.\s+))", text)
+            if len(p.strip()) >= 12
+        ]
+        if len(parts) >= 4 and len(set(parts)) <= max(2, len(parts) // 2):
+            return True
+        return False
+
+    if not summary or _is_degenerate_summary(summary):
+        content_items = [f for f in findings if f.category != "layout"]
         layout_cnt = sum(1 for f in findings if f.category == "layout")
+        content_cnt = len(content_items)
         if content_cnt == 0 and layout_cnt > 0:
             summary = (
                 f"İki belgedeki metinler eşleşmektedir; incelenen {layout_cnt} noktada yalnızca sayfa düzeni ve konum değişikliği tespit edildi."
@@ -1130,11 +1192,21 @@ def analyze_comparison(
                 else f"The text across both documents matches; all {layout_cnt} highlighted items are layout or position changes only."
             )
         else:
-            summary = (
-                f"Öne çıkan farklar incelendi: {content_cnt} içerik/ifade değişikliği ve {layout_cnt} konum değişikliği aşağıda özetlenmiştir."
+            bullets: list[str] = []
+            for f in content_items[:4]:
+                snippet = f.title or (f.right_text or f.left_text)[:60]
+                if snippet:
+                    bullets.append(f"- {snippet}")
+            header = (
+                f"{content_cnt} içerik/ifade değişikliği"
+                + (f" ve {layout_cnt} konum değişikliği" if layout_cnt else "")
+                + " tespit edildi:"
                 if is_tr
-                else f"Key differences analyzed: {content_cnt} content/wording updates and {layout_cnt} layout movements are summarized below."
+                else f"{content_cnt} content/wording change(s)"
+                + (f" and {layout_cnt} layout shift(s)" if layout_cnt else "")
+                + " detected:"
             )
+            summary = header + ("\n" + "\n".join(bullets) if bullets else "")
 
     elapsed_ms = int((time.monotonic() - started) * 1000)
     analysis_res = AiAnalysisResult(

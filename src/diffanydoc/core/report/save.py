@@ -272,6 +272,26 @@ def _build_docx_bytes(content: str) -> bytes:
     return buf.getvalue()
 
 
+#: File extensions that can safely be overwritten in-place as UTF-8 text.
+SAFE_INPLACE_TEXT_SUFFIXES = frozenset({
+    ".txt", ".md", ".markdown", ".csv", ".tsv", ".json", ".jsonl",
+    ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+    ".html", ".htm", ".css", ".scss", ".less", ".xml", ".svg",
+    ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".env",
+    ".log", ".sql", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd",
+    ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".java", ".kt",
+    ".rb", ".php", ".pl", ".lua", ".r", ".swift", ".cs", ".tex", ".rst",
+})
+
+
+def can_save_inplace(path: str | Path | None) -> bool:
+    """Return True only for formats that DiffAnyDoc can rewrite without corruption."""
+    if path is None:
+        return False
+    suffix = Path(path).suffix.lower()
+    return suffix == ".docx" or suffix in SAFE_INPLACE_TEXT_SUFFIXES
+
+
 def write_merged_document(
     target: str | Path,
     content: str,
@@ -283,11 +303,18 @@ def write_merged_document(
 
     When saving a ``.docx`` with an original ``source_path`` and ``edits``,
     patches the original OOXML archive in-place so all styles, tables, images,
-    headers, and footers are preserved intact.
+    headers, and footers are preserved intact. Refuses to overwrite binary
+    formats (such as ``.pdf``, ``.xlsx``, ``.doc``, images) with plain text.
     """
     dest = Path(target)
+    suffix = dest.suffix.lower()
+    if suffix != ".docx" and suffix not in SAFE_INPLACE_TEXT_SUFFIXES:
+        raise ValueError(
+            f"Cannot overwrite binary/unsupported format ({suffix or 'unknown'}) "
+            "in-place as text. Use Save As (.txt) instead."
+        )
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.suffix.lower() == ".docx":
+    if suffix == ".docx":
         src = Path(source_path) if source_path else None
         if src is not None and src.is_file() and src.suffix.lower() == ".docx" and edits:
             data = patch_docx_bytes(src, edits)

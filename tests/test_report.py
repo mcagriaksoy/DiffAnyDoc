@@ -77,7 +77,7 @@ def test_write_pdf_report(tmp_path: Path) -> None:
     assert out_pdf.read_bytes().startswith(b"%PDF-")
 
 
-def test_web_api_pdf_report_endpoint(tmp_path: Path) -> None:
+def test_web_api_pdf_report_endpoint(tmp_path: Path, pro_license: str) -> None:
     f1 = tmp_path / "api_l.txt"
     f2 = tmp_path / "api_r.txt"
     f1.write_text("Item 1: 100 USD\n", encoding="utf-8")

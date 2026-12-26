@@ -56,6 +56,8 @@ class DiffOptions:
     numeric_tolerance: float | None = None
     #: Skip repeating headers, footers, and page numbers in top/bottom 7% bands.
     ignore_headers_footers: bool = False
+    #: Pair semantically equivalent rewritten paragraphs using local ONNX embeddings.
+    semantic_match: bool = False
 
 
 def file_sha256(path: str | Path) -> str:
@@ -261,14 +263,23 @@ def compare(
     from ..layout import paginate_document, project_document_to_pdf_geometry
     from ..office_preview import OFFICE_PREVIEW_SUFFIXES, office_preview_pdf, reject_office_preview
 
+    _OFFICE_PREVIEW_MAX_BYTES = 4 * 1024 * 1024
+    _OFFICE_PREVIEW_MAX_BLOCKS = 400
+
     def _layout_doc(doc: Document) -> Document:
         if doc.path and doc.path.suffix.lower() in OFFICE_PREVIEW_SUFFIXES and doc.path.is_file():
-            preview_pdf = office_preview_pdf(doc.path)
-            if preview_pdf is not None:
-                projected = project_document_to_pdf_geometry(doc, preview_pdf)
-                if projected is not None:
-                    return projected
-                reject_office_preview(doc.path)
+            block_count = sum(len(p.blocks) for p in doc.pages)
+            try:
+                file_size = doc.path.stat().st_size
+            except OSError:
+                file_size = 0
+            if file_size <= _OFFICE_PREVIEW_MAX_BYTES and block_count <= _OFFICE_PREVIEW_MAX_BLOCKS:
+                preview_pdf = office_preview_pdf(doc.path)
+                if preview_pdf is not None:
+                    projected = project_document_to_pdf_geometry(doc, preview_pdf)
+                    if projected is not None:
+                        return projected
+                    reject_office_preview(doc.path)
         return paginate_document(doc)
 
     left_doc = _layout_doc(left_doc)
@@ -317,6 +328,10 @@ def compare(
             pair_fuzzy=has_real_geometry and not is_text_only,
             tolerance=options.numeric_tolerance,
         )
+    if options.semantic_match:
+        from ..semantic import pair_semantic_rows
+
+        rows = pair_semantic_rows(rows)
     page_map = align_pages(left_doc, right_doc)
     _detect_position_shifts(
         rows,

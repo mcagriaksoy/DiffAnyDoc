@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditing Supplier Quotes, BOMs &amp; PDF Invoices (.xlsx vs .pdf) | DiffAnyDoc</title>
+  <meta name="description" content="Compare Excel (.xlsx / .csv) Purchase Orders and Bills of Materials directly against supplier PDF invoices offline to catch unit price creep and unapproved fees.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#3584e4">
+  <meta property="og:site_name" content="DiffAnyDoc">
+  <link rel="canonical" href="https://diffanydoc.com/bom-invoice-price-audit.html">
+  <meta property="og:title" content="Auditing Supplier Quotes, BOMs &amp; PDF Invoices (.xlsx vs .pdf) | DiffAnyDoc">
+  <meta property="og:description" content="Compare your approved Excel BOM or PO directly against a supplier PDF invoice to catch silent price creep, MOQ bumps, and extra fees.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://diffanydoc.com/bom-invoice-price-audit.html">
+  <meta property="og:image" content="https://diffanydoc.com/assets/guide-bom-invoice.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Auditing Supplier Quotes, BOMs &amp; PDF Invoices (.xlsx vs .pdf) | DiffAnyDoc">
+  <meta name="twitter:description" content="Compare your approved Excel BOM or PO directly against a supplier PDF invoice to catch silent price creep, MOQ bumps, and extra fees.">
+  <meta name="twitter:image" content="https://diffanydoc.com/assets/guide-bom-invoice.png">
+  <meta name="author" content="DiffAnyDoc">
+  <meta name="application-name" content="DiffAnyDoc">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="tr_TR">
+  <meta property="og:image:alt" content="DiffAnyDoc comparing an Excel BOM purchase order against a supplier PDF invoice">
+  <meta name="twitter:image:alt" content="DiffAnyDoc comparing an Excel BOM purchase order against a supplier PDF invoice">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <script>try{var t=localStorage.getItem("dad_theme");if(t){document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}}catch(e){}</script>
+  <link rel="stylesheet" href="style.css?v=20261226b">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://diffanydoc.com/"},
+      {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://diffanydoc.com/guides.html"},
+      {"@type": "ListItem", "position": 3, "name": "BOM & Invoice Price Audit", "item": "https://diffanydoc.com/bom-invoice-price-audit.html"}
+    ]
+  }
+  </script>
+</head>
+<body class="nb">
+  <header class="header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="28" height="28">
+        <span>DiffAny<span class="brand-accent">Doc</span></span>
+      </a>
+      <nav class="nav">
+        <div class="nav-links">
+          <a href="index.html#features" data-i18n="nav_features">Features</a>
+          <a href="index.html#formats" data-i18n="nav_formats">Formats</a>
+          <a href="index.html#how-it-works" data-i18n="nav_how">How it works</a>
+          <a href="guides.html" data-i18n="nav_guides">Guides</a>
+          <a href="download.html" data-i18n="nav_download">Download</a>
+          <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+          <a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <div class="controls">
+          <button id="lang-toggle" class="icon-btn" type="button" aria-label="Switch language">TR</button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme">☾</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal-doc">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="guides.html" data-i18n="nav_guides">Guides</a>
+      <span aria-hidden="true">/</span>
+      <span>BOM &amp; Invoice Price Audit</span>
+    </nav>
+    <h1 data-i18n="uc3_page_t">Auditing supplier quotes, BOM spreadsheets &amp; PDF invoices before payment</h1>
+    <p class="legal-updated">Use Case · Supply Chain, Manufacturing &amp; Finance</p>
+
+    <p>
+      Your engineering or procurement team maintains approved Bills of Materials (BOMs) and Purchase Orders in Excel (<code>.xlsx</code>) or ERP CSV exports—while distributors and contract manufacturers send back quotes and commercial invoices as multi-page <code>.pdf</code> files (or scanned paper invoices). Manually ticking 150 part numbers line by line is slow and lets subtle overcharges slip past accounts payable.
+    </p>
+
+    <h2>Discrepancies caught automatically across <code>.xlsx</code> and <code>.pdf</code></h2>
+    <ul>
+      <li><strong>Silent unit-price creep:</strong> Instantly spot an MCU billed at <code>4.65 EUR</code> instead of the contracted <code>4.20 EUR</code> across a 500-unit batch (<code>+225.00 EUR</code> variance on a single line).</li>
+      <li><strong>MOQ &amp; quantity bumps:</strong> Catch passive component quantities rounded up from <code>4,000</code> to <code>4,500</code> units or substituted manufacturer part suffixes.</li>
+      <li><strong>Unapproved surcharges:</strong> Flag extra rows appended at the bottom of a PDF invoice—such as <em>"Expedited ESD Packaging Fee — 185.00 EUR"</em>—that never existed on your approved PO.</li>
+    </ul>
+
+    <div class="feature-media" style="margin: 20px 0;">
+      <img src="assets/guide-bom-invoice.png" alt="DiffAnyDoc comparing an Excel BOM purchase order directly against a supplier PDF invoice" width="1280" height="620" class="zoomable">
+    </div>
+
+    <h2>How procurement &amp; finance teams run the audit</h2>
+    <ol>
+      <li><strong>Compare <code>.xlsx</code> / <code>.csv</code> directly against <code>.pdf</code>:</strong> DiffAnyDoc expands merged Excel cells and extracts ruled PDF invoice tables into a shared cell-aware model—no copy-pasting into temporary spreadsheets.</li>
+      <li><strong>Filter out 1-cent rounding noise:</strong> Set <strong>Numeric tolerance</strong> (for example <code>0.01</code>) in Advanced Options or via <code>diffanydoc diff po.xlsx invoice.pdf --tolerance 0.01</code> so harmless tax rounding is ignored while real price hikes stand out.</li>
+      <li><strong>Works on scanned packing slips &amp; paper invoices:</strong> Embedded RapidOCR reads scanned PDFs automatically offline without sending confidential unit pricing to external servers.</li>
+    </ol>
+
+    <p style="margin-top: 24px;"><a class="btn btn-primary" href="download.html" data-i18n="cta_get_app">Get DiffAnyDoc</a></p>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="footer-brand" href="index.html">
+            <img src="assets/icon.svg" alt="DiffAnyDoc icon" width="20" height="20">
+            <span>DiffAny<span class="brand-accent">Doc</span></span>
+          </a>
+          <p class="footer-desc" data-i18n="foot_desc">Local-first desktop &amp; CLI document intelligence for PDF, Word, Excel, scans, and code, with built-in OCR, X-Ray overlays, and offline AI summaries.</p>
+          <a class="sister-badge" href="https://safepdf.de/" target="_blank" rel="noopener">
+            <span class="sister-badge-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <span class="sister-badge-text">
+              <span class="sister-badge-title">SafePDF ↗</span>
+              <span class="sister-badge-sub" data-i18n="sister_safepdf">Offline PDF converter, merger &amp; compressor</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_product">Product</h4>
+          <ul>
+            <li><a href="index.html#features" data-i18n="nav_features">Features</a></li>
+            <li><a href="index.html#formats" data-i18n="nav_formats">Formats</a></li>
+            <li><a href="download.html" data-i18n="nav_download">Download</a></li>
+            <li><a href="changelog.html" data-i18n="foot_changelog">Changelog</a></li>
+            <li><a href="https://github.com/mcagriaksoy/DiffAnyDoc" target="_blank" rel="noopener">GitHub</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_guides">Guides</h4>
+          <ul>
+            <li><a href="datasheet-revision-diff.html">Datasheet Revision Diff</a></li>
+            <li><a href="pre-signature-contract-check.html">Pre-Signature Contract Check</a></li>
+            <li><a href="bom-invoice-price-audit.html">BOM &amp; Invoice Price Audit</a></li>
+            <li><a href="compare-pdf-word.html">PDF vs Word (.docx)</a></li>
+            <li><a href="xray-pdf-diff.html">X-Ray PDF Diff</a></li>
+            <li><a href="never-upload-confidential-pdfs.html">Why Offline Matters</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="foot_legal">Legal &amp; Support</h4>
+          <ul>
+            <li><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="foot_terms">Terms of Service</a></li>
+            <li><a href="eula.html" data-i18n="foot_eula">EULA</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+            <li><a href="#" data-cookie-settings data-i18n="foot_cookies">Cookie Settings</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 DiffAnyDoc · Built independently by Mehmet Alksoy</span>
+        <a class="mono" href="changelog.html" data-app-version>v1.0.0</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="img-dialog" class="img-dialog">
+    <div class="dialog-bar">
+      <button id="dialog-close" class="icon-btn" type="button" data-i18n="close">Close</button>
+    </div>
+    <img id="dialog-img" src="" alt="">
+  </dialog>
+
+  <script src="app.js?v=20261226b" defer></script>
+</body>
+</html>

@@ -438,7 +438,7 @@ def run_desktop(
     api = DesktopApi(paths, startup_slots=slots)
     url = f"{server.url}/?lang={language}" if language else server.url
     window = webview.create_window(
-        f"DiffAnyDoc {__version__}",
+        t("app.windowTitle", resolve_language(language)),
         html=splash_html(language),
         width=width,
         height=height,
@@ -467,6 +467,12 @@ def run_desktop(
     try:
         webview.start(load_app, debug=debug, icon=window_icon())
     finally:
+        try:
+            from ..core.ai import stop_server as stop_ai_server
+
+            stop_ai_server()
+        except Exception:
+            pass
         session.stop()
         server.stop()
     return 2 if failed.is_set() else 0

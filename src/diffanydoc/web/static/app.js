@@ -178,6 +178,8 @@ function renderLanguageMenu() {
   const menu = $("#lang-menu");
   const current = $("#lang-current");
   if (current) current.textContent = i18n.lang.toUpperCase();
+  const langSelect = $("#settings-language-select");
+  if (langSelect) langSelect.value = i18n.lang;
   const button = $("#lang-button");
   if (button) {
     button.setAttribute(
@@ -479,6 +481,7 @@ function setupDialogs() {
 
 function openSettings() {
   closeMenus();
+  loadLicenseStatus();
   loadIntegrationStatus();
   loadAiStatus();
   if ($("#settings-dialog")) $("#settings-dialog").showModal();
@@ -917,6 +920,13 @@ async function comparisonRequest(useExistingId = false) {
   const compareFormatting = Boolean(formatCheckbox && formatCheckbox.checked);
   const headersCheckbox = $("#opt-headers");
   const ignoreHeadersFooters = Boolean(headersCheckbox && headersCheckbox.checked);
+  const semanticCheckbox = $("#opt-semantic");
+  const semanticPref = $("#pref-semantic");
+  const semanticMatch = Boolean(
+    (_semanticStatus && typeof _semanticStatus.enabled === "boolean")
+      ? _semanticStatus.enabled
+      : ((semanticCheckbox && semanticCheckbox.checked) || (semanticPref && semanticPref.checked))
+  );
   const modeSelect = $("#opt-compare-mode");
   const textOnlyToggle = $("#opt-text-only-mode");
   const compareMode = (textOnlyToggle && textOnlyToggle.checked)
@@ -949,6 +959,7 @@ async function comparisonRequest(useExistingId = false) {
         numeric_tolerance: numericTolerance,
         ignore_headers_footers: ignoreHeadersFooters,
         compare_mode: compareMode,
+        semantic_match: semanticMatch,
       }),
     });
     if (resp.ok || !isReady()) return resp;
@@ -975,6 +986,7 @@ async function comparisonRequest(useExistingId = false) {
         numeric_tolerance: numericTolerance,
         ignore_headers_footers: ignoreHeadersFooters,
         compare_mode: compareMode,
+        semantic_match: semanticMatch,
       }),
     });
   }
@@ -1005,6 +1017,7 @@ async function comparisonRequest(useExistingId = false) {
   }
   form.append("ignore_headers_footers", String(ignoreHeadersFooters));
   form.append("compare_mode", compareMode);
+  form.append("semantic_match", String(semanticMatch));
   return postFormWithProgress("/api/compare", form, (fraction) => {
     const pct = Math.round(fraction * 35);
     setCompareProgress(pct, "progress.uploading");
@@ -1620,9 +1633,28 @@ function updateDirtyIndicators() {
   renderSessionTabs();
 }
 
+const WRITABLE_INPLACE_EXTS = [
+  ".docx", ".txt", ".md", ".markdown", ".csv", ".tsv", ".json", ".jsonl",
+  ".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs",
+  ".html", ".htm", ".css", ".scss", ".less", ".xml", ".svg",
+  ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf", ".env",
+  ".log", ".sql", ".sh", ".bash", ".zsh", ".ps1", ".bat", ".cmd",
+  ".c", ".h", ".cpp", ".hpp", ".cc", ".rs", ".go", ".java", ".kt",
+  ".rb", ".php", ".pl", ".lua", ".r", ".swift", ".cs", ".tex", ".rst",
+];
+
+function _fileExtLower(name) {
+  const s = String(name || "");
+  const dot = s.lastIndexOf(".");
+  return dot > 0 ? s.slice(dot).toLowerCase() : "";
+}
+
 function canOverwriteSide(side) {
-  if (desktop.available && desktop.paths && desktop.paths[side]) return true;
   const data = state.comparison;
+  const name = (data && data[side] && data[side].name) || (desktop.paths && desktop.paths[side]) || "";
+  if (!WRITABLE_INPLACE_EXTS.includes(_fileExtLower(name))) return false;
+  if (data && data[side] && data[side].writable === false) return false;
+  if (desktop.available && desktop.paths && desktop.paths[side]) return true;
   if (data && data.id && data[side] && data[side].writable === true) return true;
   return false;
 }
@@ -1643,9 +1675,8 @@ function defaultSaveNameForSide(side) {
   const sourceName = (data && data[side] && data[side].name) || `${side}.txt`;
   const dot = sourceName.lastIndexOf(".");
   const stem = dot > 0 ? sourceName.slice(0, dot) : sourceName;
-  const ext = dot > 0 ? sourceName.slice(dot).toLowerCase() : ".txt";
-  const writableExts = [".docx", ".txt", ".md", ".csv", ".tsv", ".json", ".py", ".js", ".html", ".css", ".xml", ".yaml", ".yml"];
-  return `${stem}-merged${writableExts.includes(ext) ? ext : ".txt"}`;
+  const ext = _fileExtLower(sourceName) || ".txt";
+  return `${stem}-merged${WRITABLE_INPLACE_EXTS.includes(ext) ? ext : ".txt"}`;
 }
 
 async function saveDirtySide(side, mode = "saveAs") {
@@ -2197,6 +2228,24 @@ function renderStats(stats) {
       ])
     );
   }
+  const semInfo = state.comparison && state.comparison.semantic;
+  if (semInfo && semInfo.active) {
+    const cnt = Number(semInfo.matches || 0);
+    nodes.push(
+      el(
+        "span",
+        {
+          class: `stat${cnt > 0 ? " semantic-stat-hit" : ""}`,
+          title: i18n.t("semantic.statusReady"),
+        },
+        [
+          cnt > 0
+            ? `✨ ${i18n.t("semantic.statsMatches", { n: cnt })}`
+            : `✨ ${i18n.t("semantic.statsActive")}`,
+        ]
+      )
+    );
+  }
   if (state.comparison && state.comparison.byte_identical) {
     nodes.push(
       el("span", { class: "stat" }, [
@@ -2532,6 +2581,17 @@ function buildCell(
       })
     );
   }
+  if (line.style && line.style.semantic_match && side === "right") {
+    const sm = line.style.semantic_match;
+    const pct = sm.pct || Math.round((sm.score || 0.8) * 100);
+    text.append(
+      el("span", {
+        class: "page-tag semantic-match-pill",
+        title: i18n.t("semantic.badgeHint", { pct }),
+        text: `✨ ${i18n.t("semantic.badge", { pct })}`,
+      })
+    );
+  }
   if (side === "right" || (side === "left" && !state.comparison.rows[rowIndex]?.right)) {
     const aiItem = findAiItemForRow(rowIndex, effectiveNum);
     if (aiItem) {
@@ -2772,6 +2832,11 @@ function renderPages() {
   }
 
   if (state.mode === "xray") {
+    if (!(state.license && state.license.is_pro)) {
+      container.append(buildXrayProCard());
+      renderUnifiedPanels();
+      return;
+    }
     container.append(
       el("div", { class: "visual-bar" }, [
         el("span", { class: "visual-dot", "aria-hidden": "true" }),
@@ -3974,6 +4039,21 @@ function renderDiffSidebar(entriesByPair, totalChanges) {
         );
       }
       kindChildren.push(el("span", { text: kindLabel }));
+      const semMeta =
+        entry.type === "row" && entry.row
+          ? (entry.row.right && entry.row.right.style && entry.row.right.style.semantic_match) ||
+            (entry.row.left && entry.row.left.style && entry.row.left.style.semantic_match)
+          : null;
+      if (semMeta) {
+        const pct = semMeta.pct || Math.round((semMeta.score || 0.8) * 100);
+        kindChildren.push(
+          el("span", {
+            class: "page-tag semantic-match-pill",
+            title: i18n.t("semantic.badgeHint", { pct }),
+            text: `✨ ${i18n.t("semantic.badge", { pct })}`,
+          })
+        );
+      }
 
       const actions = el("div", { class: "diff-card-actions" });
       if (entry.type === "row" && entry.kind !== "shifted") {
@@ -5242,8 +5322,14 @@ function updateAiNudge() {
 }
 
 function wireAiNudge() {
-  $("#ai-nudge-open")?.addEventListener("click", () => {
+  $("#ai-nudge-open")?.addEventListener("click", async () => {
     setMode("ai");
+    if (state.comparison && !state.comparison.ai_analysis && !state.aiRunning) {
+      const status = state.aiStatus || (await loadAiStatus());
+      if (status && status.available) {
+        runAiAnalysis();
+      }
+    }
   });
   $("#ai-nudge-close")?.addEventListener("click", () => {
     state.aiNudgeDismissed = true;
@@ -5396,12 +5482,19 @@ for (const id of ["#export", "#export-pdf", "#export-bar-html", "#export-bar-pdf
   if (link) {
     link.addEventListener("click", (event) => {
       closeMenus();
+      if ((id === "#export-pdf" || id === "#export-bar-pdf") && !requireProUI("pdf")) {
+        event.preventDefault();
+        return;
+      }
       openExternal(event, link.getAttribute("href"));
     });
   }
 }
 if ($("#export-bar-docx")) {
-  $("#export-bar-docx").addEventListener("click", () => closeMenus());
+  $("#export-bar-docx").addEventListener("click", (event) => {
+    closeMenus();
+    if (!requireProUI("docx")) event.preventDefault();
+  });
 }
 
 function swapSides({ rerun = false } = {}) {
@@ -5921,6 +6014,7 @@ async function init() {
   await loadLanguage(preferredLanguage());
   await loadOcrStatus();
   await loadHistory();
+  await loadLicenseStatus();
   await loadIntegrationStatus();
   await restoreFromUrl();
   if (window.pywebview && window.pywebview.api) initDesktop();
@@ -6022,7 +6116,195 @@ function syncSettingsAiUI(status) {
     dlBtn.hidden = activePreset === "custom" || Boolean(pInfo && pInfo.installed && status.llamafile_installed);
     dlBtn.textContent = i18n.t("ai.downloadBtn", { size: sizeMb });
   }
+  refreshSemanticStatus();
 }
+
+const SEMANTIC_PREF_KEY = "diffanydoc:semantic-match";
+let _semanticPollTimer = null;
+let _semanticStatus = null;
+
+const SEMANTIC_FLAG_SVGS = {
+  multi:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+  en:
+    '<svg viewBox="0 0 60 36"><rect width="60" height="36" fill="#012169"/><path d="M0 0L60 36M60 0L0 36" stroke="#fff" stroke-width="6"/><path d="M0 0L60 36M60 0L0 36" stroke="#C8102E" stroke-width="3"/><path d="M30 0v36M0 18h60" stroke="#fff" stroke-width="10"/><path d="M30 0v36M0 18h60" stroke="#C8102E" stroke-width="6"/></svg>',
+  tr:
+    '<svg viewBox="0 0 60 40"><rect width="60" height="40" fill="#E30A17"/><circle cx="24" cy="20" r="10" fill="#fff"/><circle cx="26.8" cy="20" r="8" fill="#E30A17"/><polygon points="34,20 39.2,21.7 36,17.2 36,22.8 39.2,18.3" fill="#fff"/></svg>',
+};
+
+function updateSemanticFlagIcon(modelId) {
+  const host = $("#settings-semantic-flag");
+  if (!host) return;
+  const kind =
+    modelId === "bilge-embedding-1b"
+      ? "tr"
+      : modelId === "all-minilm-l6-v2" || modelId === "bge-small-en-v1.5"
+        ? "en"
+        : "multi";
+  host.innerHTML = SEMANTIC_FLAG_SVGS[kind];
+}
+
+function syncSemanticUI(st) {
+  if (!st) return;
+  _semanticStatus = st;
+  const txt = $("#settings-semantic-status-text");
+  const dlBtn = $("#settings-semantic-download");
+  const modelSel = $("#settings-semantic-model");
+  const prefSw = $("#pref-semantic");
+  const optSw = $("#opt-semantic");
+  const isEnabled = typeof st.enabled === "boolean" ? st.enabled : Boolean(st.available);
+
+  if (modelSel && document.activeElement !== modelSel && st.model_id) {
+    modelSel.value = st.model_id;
+  }
+  updateSemanticFlagIcon((modelSel && modelSel.value) || st.model_id || "multilingual-e5-small");
+  if (prefSw && document.activeElement !== prefSw) prefSw.checked = isEnabled;
+  if (optSw && document.activeElement !== optSw) optSw.checked = isEnabled;
+  setSemanticModelRowEnabled(isEnabled);
+
+  const sizeMb = st.size_mb || 129;
+  if (txt) {
+    if (st.download && st.download.active) {
+      txt.textContent = i18n.t("semantic.downloading", { pct: Math.round(st.download.percent || 0) });
+    } else if (!st.runtime_installed) {
+      txt.textContent = i18n.t("semantic.runtimeMissing");
+    } else if (st.available) {
+      txt.textContent = i18n.t("semantic.statusReadyModel", { model: st.model_name || st.model_id });
+    } else if (st.gated) {
+      txt.textContent = i18n.t("semantic.gatedHint", { dir: st.model_dir || "" });
+    } else {
+      txt.textContent = i18n.t("semantic.statusMissingSize", { size: sizeMb, license: st.license || "MIT" });
+    }
+  }
+  if (dlBtn) {
+    dlBtn.hidden = !st.runtime_installed || Boolean(st.model_installed) || Boolean(st.gated);
+    dlBtn.disabled = Boolean(st.download && st.download.active);
+    dlBtn.textContent = st.download && st.download.active
+      ? i18n.t("semantic.downloading", { pct: Math.round(st.download.percent || 0) })
+      : i18n.t("semantic.downloadSize", { size: sizeMb });
+  }
+  if (st.download && st.download.active && !_semanticPollTimer) {
+    _semanticPollTimer = setTimeout(() => {
+      _semanticPollTimer = null;
+      refreshSemanticStatus();
+    }, 900);
+  }
+}
+
+async function refreshSemanticStatus() {
+  try {
+    const resp = await fetch("/api/semantic/status");
+    if (!resp.ok) return;
+    const st = await resp.json();
+    syncSemanticUI(st);
+  } catch {
+    /* ignore */
+  }
+}
+
+async function triggerSemanticDownload() {
+  const modelSel = $("#settings-semantic-model");
+  const model_id = modelSel ? modelSel.value : undefined;
+  try {
+    const resp = await fetch("/api/semantic/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "start", model_id }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+$("#settings-semantic-model")?.addEventListener("change", async (e) => {
+  const model_id = e.target.value;
+  updateSemanticFlagIcon(model_id);
+  try {
+    const resp = await fetch("/api/semantic/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model_id }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+});
+
+$("#settings-semantic-download")?.addEventListener("click", triggerSemanticDownload);
+
+function setSemanticModelRowEnabled(enabled) {
+  const row = $("#settings-semantic-model-row");
+  const modelSel = $("#settings-semantic-model");
+  const dlBtn = $("#settings-semantic-download");
+  if (row) row.classList.toggle("is-disabled", !enabled);
+  if (modelSel) modelSel.disabled = !enabled;
+  if (dlBtn) {
+    const downloading = Boolean(_semanticStatus && _semanticStatus.download && _semanticStatus.download.active);
+    dlBtn.disabled = !enabled || downloading;
+  }
+}
+
+async function _onSemanticToggle(checked) {
+  if ($("#pref-semantic")) $("#pref-semantic").checked = checked;
+  if ($("#opt-semantic")) $("#opt-semantic").checked = checked;
+  setSemanticModelRowEnabled(checked);
+  if (_semanticStatus) _semanticStatus.enabled = checked;
+  try {
+    const resp = await fetch("/api/semantic/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: checked }),
+    });
+    if (resp.ok) {
+      const st = await resp.json();
+      syncSemanticUI(st);
+    }
+  } catch {
+    /* ignore */
+  }
+  if (checked && _semanticStatus && _semanticStatus.runtime_installed && !_semanticStatus.model_installed && !_semanticStatus.gated) {
+    triggerSemanticDownload();
+  }
+}
+
+refreshSemanticStatus();
+
+$("#pref-semantic")?.addEventListener("change", (e) => _onSemanticToggle(Boolean(e.target.checked)));
+$("#opt-semantic")?.addEventListener("change", (e) => _onSemanticToggle(Boolean(e.target.checked)));
+
+const WHATS_NEW_BANNER_KEY = "diffanydoc:banner-v082-semantic-dismissed";
+(function initWhatsNewBanner() {
+  const banner = $("#whats-new-banner");
+  if (!banner) return;
+  if (safeStorageGet(WHATS_NEW_BANNER_KEY) === "1") {
+    banner.hidden = true;
+    return;
+  }
+  $("#whats-new-close")?.addEventListener("click", () => {
+    banner.hidden = true;
+    safeStorageSet(WHATS_NEW_BANNER_KEY, "1");
+  });
+  $("#whats-new-try")?.addEventListener("click", () => {
+    const dlg = $("#settings-dialog");
+    if (dlg) {
+      loadAiStatus();
+      refreshSemanticStatus();
+      if (!dlg.open) dlg.showModal();
+      const target = $("#settings-semantic-model");
+      if (target) {
+        setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+      }
+    }
+  });
+})();
 
 async function saveAiConfigFromUI(customOverrides = null) {
   const domainEl = $("#settings-ai-domain");
@@ -6222,6 +6504,10 @@ function jumpToAiItemPage(item) {
 async function renderAiView() {
   const container = $("#ai-view");
   if (!container) return;
+  if (!(state.license && state.license.is_pro)) {
+    container.replaceChildren(buildProFeatureCard("ai"));
+    return;
+  }
   if (!state.aiStatus) {
     await loadAiStatus();
   }
@@ -6402,11 +6688,56 @@ async function renderAiView() {
   const layoutCount = items.filter((it) => it.category === "layout").length;
   const simPct = `${((compStats.similarity ?? 1) * 100).toFixed(1)}%`;
 
+function buildAiSummaryNodes(rawText) {
+  const text = String(rawText || "").trim();
+  if (!text) return [];
+
+  // Detect inline or multiline numbered lists: "Intro: 1. Foo 2. Bar"
+  const numSplit = text.split(/(?:^|\s+)(?=\d+\.\s+)/);
+  const numberedItems = numSplit.filter((part) => /^\d+\.\s+/.test(part.trim()));
+  if (numberedItems.length >= 2) {
+    const nodes = [];
+    const lead = numSplit[0] && !/^\d+\.\s+/.test(numSplit[0].trim()) ? numSplit[0].trim() : "";
+    if (lead) nodes.push(el("p", { class: "ai-summary-text ai-summary-lead", text: lead }));
+    nodes.push(
+      el(
+        "ol",
+        { class: "ai-summary-list" },
+        numberedItems.map((item) =>
+          el("li", { text: item.trim().replace(/^\d+\.\s+/, "") })
+        )
+      )
+    );
+    return nodes;
+  }
+
+  // Detect newline-separated bullet lists or paragraphs
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const bulletLines = lines.filter((l) => /^[-•*]\s+/.test(l));
+  if (bulletLines.length >= 2) {
+    const nodes = [];
+    const leadLines = lines.filter((l) => !/^[-•*]\s+/.test(l));
+    for (const lead of leadLines) {
+      nodes.push(el("p", { class: "ai-summary-text ai-summary-lead", text: lead }));
+    }
+    nodes.push(
+      el(
+        "ul",
+        { class: "ai-summary-list" },
+        bulletLines.map((b) => el("li", { text: b.replace(/^[-•*]\s+/, "") }))
+      )
+    );
+    return nodes;
+  }
+
+  return lines.map((line) => el("p", { class: "ai-summary-text", text: line }));
+}
+
   const summaryCard = el("div", { class: `ai-summary-card verdict-${analysis.verdict || "minor_changes"}` }, [
     el("div", { class: "ai-summary-top" }, [
       el("span", { class: `ai-verdict-badge verdict-${analysis.verdict || "minor_changes"}`, text: i18n.t(verdictKey) }),
     ]),
-    el("p", { class: "ai-summary-text", text: analysis.summary || "" }),
+    ...buildAiSummaryNodes(analysis.summary || ""),
   ]);
   container.appendChild(summaryCard);
 
@@ -6506,12 +6837,18 @@ $("#settings-ai-domain")?.addEventListener("change", (e) => {
   const dom = e.target.value || "general";
   const rec = AI_DOMAIN_RECOMMENDED[dom];
   const presetEl = $("#settings-ai-preset");
+  const hintEl = $("#settings-ai-domain-hint");
   if (rec && presetEl && presetEl.value !== "custom") {
     presetEl.value = rec;
-    if (state.aiStatus) syncSettingsAiUI(state.aiStatus);
+    if (state.aiStatus) {
+      if (!state.aiStatus.config) state.aiStatus.config = {};
+      state.aiStatus.config.domain = dom;
+      state.aiStatus.config.preset = rec;
+      syncSettingsAiUI(state.aiStatus);
+    }
     const opt = presetEl.selectedOptions && presetEl.selectedOptions[0];
-    if (opt) {
-      showToast(i18n.t("ai.domainRecommended", { model: opt.textContent }));
+    if (opt && hintEl) {
+      hintEl.textContent = i18n.t("ai.domainRecommended", { model: opt.textContent });
     }
   }
 });
@@ -6521,6 +6858,218 @@ $("#settings-ai-preset")?.addEventListener("change", (e) => {
   if (wrap) wrap.hidden = e.target.value !== "custom";
   if (state.aiStatus) syncSettingsAiUI(state.aiStatus);
 });
+/* ---------- Offline Ed25519 License Management ---------- */
+state.license = { active: false, is_pro: false, tier: "free" };
+
+const PRO_FEATURE_META = {
+  xray: { prefix: "xray.pro", preview: "/static/help/Screenshot_xrayView.png" },
+  ai: { prefix: "ai.pro", preview: null },
+  pdf: { prefix: "pdf.pro", preview: "/static/help/Screenshot_PDFReport.png" },
+  docx: { prefix: "docx.pro", preview: null },
+};
+
+function openLicenseInput() {
+  const proDlg = $("#pro-feature-dialog");
+  if (proDlg && proDlg.open) proDlg.close();
+  const dlg = $("#settings-dialog");
+  if (dlg && typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+  const input = $("#settings-license-input");
+  if (input) {
+    input.scrollIntoView({ block: "center" });
+    input.focus();
+  }
+}
+
+function buildProFeatureCard(feature = "xray", { inDialog = false } = {}) {
+  const meta = PRO_FEATURE_META[feature] || PRO_FEATURE_META.xray;
+  const p = meta.prefix;
+  const activateBtn = el("button", {
+    class: "suggested",
+    type: "button",
+    text: i18n.t("xray.pro.activate"),
+  });
+  activateBtn.addEventListener("click", openLicenseInput);
+  const buyLink = el("a", {
+    class: "flat",
+    href: "https://diffanydoc.com/#pricing",
+    target: "_blank",
+    rel: "noopener",
+    text: i18n.t("xray.pro.buy"),
+  });
+  const body = el("div", { class: "xray-pro-body" }, [
+    el("span", { class: "pro-badge", text: "PRO" }),
+    el("h3", { class: "xray-pro-title", text: i18n.t(`${p}.title`) }),
+    el("p", { class: "xray-pro-desc", text: i18n.t(`${p}.desc`) }),
+    el("ul", { class: "xray-pro-list" }, [
+      el("li", { text: i18n.t(`${p}.feat1`) }),
+      el("li", { text: i18n.t(`${p}.feat2`) }),
+      el("li", { text: i18n.t(`${p}.feat3`) }),
+    ]),
+    el("div", { class: "xray-pro-actions" }, [activateBtn, buyLink]),
+  ]);
+  const children = [body];
+  if (meta.preview) {
+    children.push(
+      el("figure", { class: "xray-pro-preview" }, [
+        el("img", {
+          src: meta.preview,
+          alt: i18n.t(`${p}.sampleCaption`),
+          loading: "lazy",
+        }),
+        el("figcaption", { text: i18n.t(`${p}.sampleCaption`) }),
+      ])
+    );
+  }
+  const classes = ["xray-pro-card"];
+  if (!meta.preview) classes.push("xray-pro-card--single");
+  if (inDialog) classes.push("xray-pro-card--dialog");
+  return el("div", { class: classes.join(" ") }, children);
+}
+
+function showProFeatureDialog(feature = "pdf") {
+  let dlg = $("#pro-feature-dialog");
+  if (!dlg) {
+    dlg = el("dialog", { id: "pro-feature-dialog", class: "pro-feature-dialog" });
+    dlg.addEventListener("click", (event) => {
+      if (event.target === dlg) dlg.close();
+    });
+    document.body.appendChild(dlg);
+  }
+  const closeBtn = el("button", {
+    class: "flat icon pro-feature-close",
+    type: "button",
+    "aria-label": i18n.t("action.close"),
+    title: i18n.t("action.close"),
+    text: "×",
+  });
+  closeBtn.addEventListener("click", () => dlg.close());
+  dlg.replaceChildren(closeBtn, buildProFeatureCard(feature, { inDialog: true }));
+  if (typeof dlg.showModal === "function" && !dlg.open) dlg.showModal();
+}
+
+function requireProUI(feature = "pdf") {
+  if (state.license && state.license.is_pro) return true;
+  if (PRO_FEATURE_META[feature]) {
+    showProFeatureDialog(feature);
+  } else {
+    showToast(i18n.t("settings.license.proRequired"), true);
+    openLicenseInput();
+  }
+  return false;
+}
+
+function buildXrayProCard() {
+  return buildProFeatureCard("xray");
+}
+
+function renderLicenseStatus(info) {
+  const wasPro = Boolean(state.license && state.license.is_pro);
+  state.license = info || { active: false, is_pro: false, tier: "free" };
+  const pill = $("#settings-license-pill");
+  const meta = $("#settings-license-meta");
+  const removeBtn = $("#settings-license-remove");
+  if (!pill) return;
+  const active = Boolean(info && info.active);
+  pill.className = `pref-status-pill ${active ? "installed" : "not-installed"}`;
+  pill.textContent = active
+    ? (info.tier_label || "Pro")
+    : i18n.t("settings.license.free");
+  if (meta) {
+    const parts = [];
+    if (active && info.org_name) parts.push(info.org_name);
+    if (active && info.is_b2b && info.seats) parts.push(`${info.seats} seats`);
+    if (active) {
+      parts.push(
+        info.expires_at
+          ? i18n.t("settings.license.validUntil", { date: info.expires_at })
+          : i18n.t("settings.license.lifetime")
+      );
+    }
+    meta.textContent = parts.length ? ` · ${parts.join(" · ")}` : "";
+  }
+  if (removeBtn) removeBtn.hidden = !active;
+  const aiGroup = $("#settings-ai-group");
+  if (aiGroup) {
+    aiGroup.classList.toggle("pro-locked", !active);
+    for (const ctrl of aiGroup.querySelectorAll("input, select, button")) {
+      ctrl.disabled = !active;
+    }
+  }
+  const aiBadge = $("#settings-ai-pro-badge");
+  if (aiBadge) aiBadge.hidden = active;
+  for (const badge of $$("[data-pro-badge]")) {
+    badge.hidden = active;
+  }
+  for (const node of $$("[data-pro-hide]")) {
+    node.hidden = active;
+  }
+  if (wasPro !== active && state.mode === "xray" && state.result) {
+    renderPages();
+  }
+  if (wasPro !== active && state.mode === "ai") {
+    renderAiView();
+  }
+}
+
+async function loadLicenseStatus() {
+  try {
+    const resp = await fetch("/api/license/status");
+    if (!resp.ok) return;
+    renderLicenseStatus(await resp.json());
+  } catch (_) {}
+}
+
+async function activateLicense() {
+  const input = $("#settings-license-input");
+  const msgEl = $("#settings-license-message");
+  const key = input ? input.value.trim() : "";
+  if (!key) {
+    if (msgEl) msgEl.textContent = i18n.t("settings.license.empty");
+    return;
+  }
+  try {
+    const resp = await fetch("/api/license/activate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    const data = await resp.json();
+    if (data && data.status) renderLicenseStatus(data.status);
+    if (resp.ok && data.ok) {
+      if (input) input.value = "";
+      if (msgEl) msgEl.textContent = i18n.t("settings.license.activated");
+      showToast(i18n.t("settings.license.activated"));
+    } else {
+      const errMsg = (data && data.message) || i18n.t("settings.license.invalid");
+      if (msgEl) msgEl.textContent = errMsg;
+      showToast(errMsg, true);
+    }
+  } catch (err) {
+    if (msgEl) msgEl.textContent = err.message || i18n.t("error.generic");
+  }
+}
+
+async function removeLicense() {
+  const msgEl = $("#settings-license-message");
+  try {
+    const resp = await fetch("/api/license", { method: "DELETE" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.status) renderLicenseStatus(data.status);
+    if (msgEl) msgEl.textContent = i18n.t("settings.license.removed");
+  } catch (_) {}
+}
+
+$("#settings-language-select")?.addEventListener("change", async (event) => {
+  const code = event.target.value;
+  safeStorageSet(LANG_KEY, code);
+  await loadLanguage(code);
+});
+$("#settings-license-buy")?.addEventListener("click", (event) => {
+  openExternal(event, $("#settings-license-buy").getAttribute("href"));
+});
+$("#settings-license-activate")?.addEventListener("click", activateLicense);
+$("#settings-license-remove")?.addEventListener("click", removeLicense);
 $("#settings-ai-save")?.addEventListener("click", () => saveAiConfigFromUI());
 $("#settings-ai-download")?.addEventListener("click", () => {
   const preset = $("#settings-ai-preset") ? $("#settings-ai-preset").value : "qwen-0.5b-q2";

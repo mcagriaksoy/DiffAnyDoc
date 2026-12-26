@@ -51,17 +51,15 @@ DIFF_MOD_BG = (254, 243, 199)
 DIFF_MOD_BORDER = (252, 211, 77)
 DIFF_MOD_TEXT = (146, 64, 14)
 
+from functools import lru_cache
+
 DIFF_SAME_BG = (255, 255, 255)
 DIFF_SAME_BORDER = (241, 245, 249)
 
-_FONT_CACHE: dict[tuple[int, bool, bool], ImageFont.ImageFont] = {}
 
-
+@lru_cache(maxsize=32)
 def _get_font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.ImageFont:
-    """Load system font with fallbacks and caching."""
-    key = (size, bold, mono)
-    if key in _FONT_CACHE:
-        return _FONT_CACHE[key]
+    """Load system font with fallbacks and bounded caching."""
 
     candidates: list[str] = []
     if mono:
@@ -95,15 +93,11 @@ def _get_font(size: int, bold: bool = False, mono: bool = False) -> ImageFont.Im
     for path in candidates:
         if os.path.exists(path):
             try:
-                font = ImageFont.truetype(path, size)
-                _FONT_CACHE[key] = font
-                return font
+                return ImageFont.truetype(path, size)
             except Exception:
                 continue
 
-    font = ImageFont.load_default()
-    _FONT_CACHE[key] = font
-    return font
+    return ImageFont.load_default()
 
 
 def _truncate_text(
