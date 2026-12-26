@@ -472,7 +472,7 @@
   let lang = location.pathname.includes("/tr") ? "tr" : (getPref("dad_lang") || "en");
   if (!I18N[lang]) lang = "en";
   let currentView = "text";
-  let latestVersion = "v0.8.1";
+  let latestVersion = "v1.0.0";
   let latestAssets = {};
 
   function applyVersion() {
